@@ -12,9 +12,9 @@
     public import Tagged
 
     extension Geometry {
-        public typealias X = Space::Coordinate.X<Space>.Value<Scalar>
-        public typealias Y = Space::Coordinate.Y<Space>.Value<Scalar>
-        public typealias Z = Space::Coordinate.Z<Space>.Value<Scalar>
+        public typealias X = Space::Space.Coordinate.X<Space>.Value<Scalar>
+        public typealias Y = Space::Space.Coordinate.Y<Space>.Value<Scalar>
+        public typealias Z = Space::Space.Coordinate.Z<Space>.Value<Scalar>
 
         /// A geometry-domain position backed by the canonical Point value.
         /// Space remains part of stored Tagged identity; no implicit affine transform is installed.
