@@ -36,8 +36,10 @@
                 .init(subpaths: [.init(startPoint: at(0, 0), segments: [line(at(0, 0), at(3, -1)), line(at(3, -1), at(-2, 5))], isClosed: true)]),
                 .init(subpaths: [.init(startPoint: at(9, 9), segments: [line(at(0, 0), at(3, -1))], isClosed: true)]),
                 .init(subpaths: [.init(startPoint: at(3, 1), segments: [.arc(arc)], isClosed: true)]),
-                .init(subpaths: [.init(startPoint: at(0, 0), segments: [.bezier(curve), line(at(2, 2), at(7, 0))], isClosed: true),
-                                 .init(startPoint: at(-0.0, 0), segments: [line(at(-0.0, 0), at(0, -0.0))])]),
+                .init(subpaths: [
+                    .init(startPoint: at(0, 0), segments: [.bezier(curve), line(at(2, 2), at(7, 0))], isClosed: true),
+                    .init(startPoint: at(-0.0, 0), segments: [line(at(-0.0, 0), at(0, -0.0))]),
+                ]),
                 .init(subpaths: [.init(startPoint: at(0, 0), segments: [line(at(0, 0), at(.nan, 1)), line(at(.nan, 1), at(4, 4))], isClosed: true)]),
                 .init(subpaths: [.init(startPoint: at(0, 0), segments: [.bezier(.init(controlPoints: [])), line(at(0, 0), at(1, 1))])]),
                 .init(subpaths: [.init(startPoint: at(0, 0), segments: [line(at(0, 0), at(1, 1)), .bezier(.init(controlPoints: []))], isClosed: true)]),
