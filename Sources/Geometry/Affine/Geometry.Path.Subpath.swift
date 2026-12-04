@@ -58,7 +58,9 @@
             segments: consuming [Geometry.Path.Segment],
             isClosed: Bool = false
         ) {
-            self.init(start: startPoint, segments: segments, isClosed: isClosed)
+            self.start = startPoint
+            self.segments = segments
+            self.isClosed = isClosed
         }
 
         @available(*, deprecated, renamed: "start")
