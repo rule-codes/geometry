@@ -4,6 +4,7 @@
     import Scale
 
     public import Numeric
+    public import Cardinal
 
     extension Geometry.Path.Subpath where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
@@ -15,12 +16,12 @@
         /// at the whole length or past it, the subpath itself.
         @inlinable
         public func prefix(length: Geometry.ArcLength) -> Self {
-            let bezierSegments = 100
+            let bezierSegments: Cardinal = 100
             var rest: Scalar = length.underlying
             guard rest < self.length(bezierSegments: bezierSegments).underlying else { return self }
             var pieces: [Geometry.Path.Segment] = segments
-            if isClosed, let end = endPoint, end != startPoint {
-                pieces.append(.line(Geometry.Line.Segment(start: end, end: startPoint)))
+            if isClosed, let end, end != start {
+                pieces.append(.line(Geometry.Line.Segment(start: end, end: start)))
             }
             var kept: [Geometry.Path.Segment] = []
             for piece in pieces {
@@ -34,7 +35,7 @@
                     rest = 0
                 }
             }
-            return Self(startPoint: startPoint, segments: kept, isClosed: false)
+            return Self(start: start, segments: kept, isClosed: false)
         }
     }
 #endif

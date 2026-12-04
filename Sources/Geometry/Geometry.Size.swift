@@ -211,3 +211,39 @@ extension Geometry.Size: ExpressibleByFloatLiteral where N == 1, Scalar: Express
         self.init([Scalar(floatLiteral: value)])
     }
 }
+
+extension Geometry.Size where Scalar: AdditiveArithmetic {
+
+    @inlinable
+    @_disfavoredOverload
+    public static func + (lhs: borrowing Self, rhs: borrowing Self) -> Self {
+        var result = InlineArray<N, Scalar>(repeating: .zero)
+        for i in 0..<N {
+            result[i] = lhs.dimensions[i] + rhs.dimensions[i]
+        }
+        return Self(result)
+    }
+
+    @inlinable
+    @_disfavoredOverload
+    public static func - (lhs: borrowing Self, rhs: borrowing Self) -> Self {
+        var result = InlineArray<N, Scalar>(repeating: .zero)
+        for i in 0..<N {
+            result[i] = lhs.dimensions[i] - rhs.dimensions[i]
+        }
+        return Self(result)
+    }
+}
+
+extension Geometry.Size where Scalar: SignedNumeric {
+
+    @inlinable
+    @_disfavoredOverload
+    public static prefix func - (value: borrowing Self) -> Self {
+        var result = InlineArray<N, Scalar>(repeating: .zero)
+        for i in 0..<N {
+            result[i] = -value.dimensions[i]
+        }
+        return Self(result)
+    }
+}

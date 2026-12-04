@@ -106,7 +106,7 @@
                 guard points[index] != next else { continue }
                 segments.append(.line(Geometry.Line.Segment(start: points[index], end: next)))
             }
-            self.init(subpaths: [Subpath(startPoint: points[0], segments: segments, isClosed: true)])
+            self.init(subpaths: [Subpath(start: points[0], segments: segments, isClosed: true)])
         }
     }
 #endif

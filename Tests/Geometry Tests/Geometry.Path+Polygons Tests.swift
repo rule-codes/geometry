@@ -1,7 +1,6 @@
 #if Affine
     import Direction
     @testable import Geometry
-    import Geometry_Test_Support
     import Testing
 
     private typealias Geo = Geometry<Double, Void>
@@ -15,7 +14,7 @@
 
     /// The corners a closed subpath of lines runs through, as a polygon.
     private func corners(_ subpath: Geo.Path.Subpath) -> Geo.Polygon {
-        Geo.Polygon(vertices: [subpath.startPoint] + subpath.segments.compactMap(\.endPoint))
+        Geo.Polygon(vertices: [subpath.start] + subpath.segments.compactMap(\.end))
     }
 
     @Suite
@@ -44,7 +43,7 @@
             let clockwise = Geo.Path(polygons, winding: .clockwise)
             #expect(clockwise.subpaths.allSatisfy { corners($0).isClockwise })
             zip(polygons, counterclockwise.subpaths).forEach { polygon, subpath in
-                #expect(subpath.startPoint == polygon.vertices[0])
+                #expect(subpath.start == polygon.vertices[0])
                 #expect(corners(subpath).area == polygon.area)
             }
         }

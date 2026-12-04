@@ -4,3 +4,11 @@
 @_exported public import Scale
 @_exported public import Space
 @_exported public import Tagged
+
+#if Affine
+    @_exported public import Affine
+    @_exported public import Displacement
+    @_exported public import Orthotope
+    @_exported public import Point
+    @_exported public import Segment
+#endif

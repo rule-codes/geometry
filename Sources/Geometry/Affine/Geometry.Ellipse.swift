@@ -1,5 +1,5 @@
 #if Affine
-    public import Matrix
+    import Matrix
     public import Affine
     public import Displacement
     import Point
@@ -20,22 +20,22 @@
 
             public var center: Point<2>
 
-            public var semiMajor: Length
+            public var semimajor: Length
 
-            public var semiMinor: Length
+            public var semiminor: Length
 
             public var rotation: Radian<Scalar>
 
             @inlinable
             public init(
                 center: consuming Point<2>,
-                semiMajor: consuming Length,
-                semiMinor: consuming Length,
+                semimajor: consuming Length,
+                semiminor: consuming Length,
                 rotation: consuming Radian<Scalar>
             ) {
                 self.center = center
-                self.semiMajor = semiMajor
-                self.semiMinor = semiMinor
+                self.semimajor = semimajor
+                self.semiminor = semiminor
                 self.rotation = rotation
             }
         }
@@ -46,29 +46,79 @@
     extension Geometry.Ellipse: Hashable where Scalar: Hashable {}
 
     #if !hasFeature(Embedded)
-        extension Geometry.Ellipse: Codable where Scalar: Codable {}
+        extension Geometry.Ellipse: Codable where Scalar: Codable {
+            private enum CodingKeys: String, CodingKey {
+                case center
+                case semimajor = "semiMajor"
+                case semiminor = "semiMinor"
+                case rotation
+            }
+        }
     #endif
+
+    extension Geometry.Ellipse {
+
+        @available(*, deprecated, renamed: "init(center:semimajor:semiminor:rotation:)")
+        @inlinable
+        public init(
+            center: consuming Geometry.Point<2>,
+            semiMajor: consuming Geometry.Length,
+            semiMinor: consuming Geometry.Length,
+            rotation: consuming Radian<Scalar>
+        ) {
+            self.init(center: center, semimajor: semiMajor, semiminor: semiMinor, rotation: rotation)
+        }
+
+        @available(*, deprecated, renamed: "semimajor")
+        @inlinable
+        public var semiMajor: Geometry.Length {
+            get { semimajor }
+            set { semimajor = newValue }
+        }
+
+        @available(*, deprecated, renamed: "semiminor")
+        @inlinable
+        public var semiMinor: Geometry.Length {
+            get { semiminor }
+            set { semiminor = newValue }
+        }
+    }
+
+    extension Geometry.Ellipse where Scalar: AdditiveArithmetic {
+
+        @available(*, deprecated, renamed: "init(semimajor:semiminor:)")
+        @inlinable
+        public init(semiMajor: Geometry.Length, semiMinor: Geometry.Length) {
+            self.init(semimajor: semiMajor, semiminor: semiMinor)
+        }
+
+        @available(*, deprecated, renamed: "init(center:semimajor:semiminor:)")
+        @inlinable
+        public init(center: Geometry.Point<2>, semiMajor: Geometry.Length, semiMinor: Geometry.Length) {
+            self.init(center: center, semimajor: semiMajor, semiminor: semiMinor)
+        }
+    }
 
     extension Geometry.Ellipse where Scalar: AdditiveArithmetic {
 
         @inlinable
         public init(
-            semiMajor: Geometry.Length,
-            semiMinor: Geometry.Length
+            semimajor: Geometry.Length,
+            semiminor: Geometry.Length
         ) {
-            self.init(center: .zero, semiMajor: semiMajor, semiMinor: semiMinor, rotation: Radian(_unchecked: .zero))
+            self.init(center: .zero, semimajor: semimajor, semiminor: semiminor, rotation: Radian(_unchecked: .zero))
         }
 
         @inlinable
         public init(
             center: Geometry.Point<2>,
-            semiMajor: Geometry.Length,
-            semiMinor: Geometry.Length
+            semimajor: Geometry.Length,
+            semiminor: Geometry.Length
         ) {
             self.init(
                 center: center,
-                semiMajor: semiMajor,
-                semiMinor: semiMinor,
+                semimajor: semimajor,
+                semiminor: semiminor,
                 rotation: Radian(_unchecked: Scalar.zero)
             )
         }
@@ -78,27 +128,34 @@
 
         @inlinable
         public static func circle(center: Geometry.Point<2>, radius: Geometry.Radius) -> Self {
-            Self(center: center, semiMajor: radius, semiMinor: radius, rotation: Radian(_unchecked: 0))
+            Self(center: center, semimajor: radius, semiminor: radius, rotation: Radian(_unchecked: 0))
         }
     }
 
     extension Geometry.Ellipse where Scalar: FloatingPoint {
 
+        /// The length of an axis, end to end: twice its semi-axis.
         @inlinable
-        public var majorAxis: Geometry.Length {
-            semiMajor * 2
+        public func axis(_ axis: Geometry.Ellipse.Axis) -> Geometry.Length {
+            switch axis {
+            case .major: semimajor * 2
+            case .minor: semiminor * 2
+            }
         }
 
+        @available(*, deprecated, message: "rewrite: axis(.major)")
         @inlinable
-        public var minorAxis: Geometry.Length {
-            semiMinor * 2
-        }
+        public var majorAxis: Geometry.Length { axis(.major) }
+
+        @available(*, deprecated, message: "rewrite: axis(.minor)")
+        @inlinable
+        public var minorAxis: Geometry.Length { axis(.minor) }
 
         @inlinable
         public var eccentricity: Scale<1, Scalar> {
 
-            let aSq = semiMajor * semiMajor
-            let bSq = semiMinor * semiMinor
+            let aSq = semimajor * semimajor
+            let bSq = semiminor * semiminor
 
             return sqrt((aSq - bSq) / aSq)
         }
@@ -106,8 +163,8 @@
         @inlinable
         public var focalDistance: Geometry.Distance {
 
-            let aSq = semiMajor * semiMajor
-            let bSq = semiMinor * semiMinor
+            let aSq = semimajor * semimajor
+            let bSq = semiminor * semiminor
             return sqrt(aSq - bSq)
         }
     }
@@ -146,8 +203,8 @@
 
         @inlinable
         public var perimeter: Geometry.Perimeter {
-            let a: Scalar = semiMajor.underlying
-            let b: Scalar = semiMinor.underlying
+            let a: Scalar = semimajor.underlying
+            let b: Scalar = semiminor.underlying
             let diff: Scalar = a - b
             let sum: Scalar = a + b
             let h: Scalar = (diff * diff) / (sum * sum)
@@ -160,7 +217,7 @@
 
         @inlinable
         public var isCircle: Bool {
-            semiMajor == semiMinor
+            semimajor == semiminor
         }
     }
 
@@ -186,8 +243,8 @@
         public func tangent(at t: Radian<Scalar>) -> Geometry.Vector<2> {
             let cosT: Scalar = t.cos.value
             let sinT: Scalar = t.sin.value
-            let a: Scalar = semiMajor.underlying
-            let b: Scalar = semiMinor.underlying
+            let a: Scalar = semimajor.underlying
+            let b: Scalar = semiminor.underlying
 
             let dx: Scalar = -a * sinT
             let dy: Scalar = b * cosT
@@ -215,8 +272,8 @@
         @inlinable
         public var boundingBox: Geometry.Rectangle {
 
-            let aSq = semiMajor * semiMajor
-            let bSq = semiMinor * semiMinor
+            let aSq = semimajor * semimajor
+            let bSq = semiminor * semiminor
 
             let cosSq = rotation.cos * rotation.cos
             let sinSq = rotation.sin * rotation.sin
@@ -239,8 +296,8 @@
         public init(_ circle: Geometry.Circle) {
             self.init(
                 center: circle.center,
-                semiMajor: circle.radius,
-                semiMinor: circle.radius,
+                semimajor: circle.radius,
+                semiminor: circle.radius,
                 rotation: Radian(_unchecked: .zero)
             )
         }
@@ -255,8 +312,8 @@
         ) throws(Failure) -> Self {
             return Self(
                 center: try relationship.translated(center, by: Displacement::Displacement(components: Vector::Vector(vector.components))),
-                semiMajor: semiMajor,
-                semiMinor: semiMinor,
+                semimajor: semimajor,
+                semiminor: semiminor,
                 rotation: rotation
             )
         }
@@ -265,8 +322,8 @@
         public func scaled(by factor: Scale<1, Scalar>) -> Self {
             Self(
                 center: center,
-                semiMajor: semiMajor * factor,
-                semiMinor: semiMinor * factor,
+                semimajor: semimajor * factor,
+                semiminor: semiminor * factor,
                 rotation: rotation
             )
         }
@@ -275,8 +332,8 @@
         public func rotated(by angle: Radian<Scalar>) -> Self {
             Self(
                 center: center,
-                semiMajor: semiMajor,
-                semiMinor: semiMinor,
+                semimajor: semimajor,
+                semiminor: semiminor,
                 rotation: rotation + angle
             )
         }
@@ -286,7 +343,7 @@
 
         @inlinable
         public static func area(of ellipse: Ellipse) -> Area {
-            Scale<1, Scalar>.pi * ellipse.semiMajor * ellipse.semiMinor
+            Scale<1, Scalar>.pi * ellipse.semimajor * ellipse.semiminor
         }
     }
 
@@ -303,8 +360,8 @@
             let localX: Scalar = dx * cosR + dy * sinR
             let localY: Scalar = -dx * sinR + dy * cosR
 
-            let a: Scalar = ellipse.semiMajor.underlying
-            let b: Scalar = ellipse.semiMinor.underlying
+            let a: Scalar = ellipse.semimajor.underlying
+            let b: Scalar = ellipse.semiminor.underlying
             let aSq: Scalar = a * a
             let bSq: Scalar = b * b
             let one: Scalar = 1
@@ -315,8 +372,8 @@
         public static func point(of ellipse: Ellipse, at t: Radian<Scalar>) -> Point<2> {
             let cosT: Scalar = t.cos.value
             let sinT: Scalar = t.sin.value
-            let a: Scalar = ellipse.semiMajor.underlying
-            let b: Scalar = ellipse.semiMinor.underlying
+            let a: Scalar = ellipse.semimajor.underlying
+            let b: Scalar = ellipse.semiminor.underlying
 
             let x: Scalar = a * cosT
             let y: Scalar = b * sinT
@@ -343,8 +400,8 @@
         ) throws(E) {
             self.init(
                 center: try Geometry<Scalar, Space>.Point<2>(other.center, transform),
-                semiMajor: try other.semiMajor.map(transform),
-                semiMinor: try other.semiMinor.map(transform),
+                semimajor: try other.semimajor.map(transform),
+                semiminor: try other.semiminor.map(transform),
                 rotation: Radian(_unchecked: try transform(other.rotation.underlying))
             )
         }
@@ -355,668 +412,10 @@
         ) throws(E) -> Geometry<Result, Space>.Ellipse {
             .init(
                 center: try center.map(transform),
-                semiMajor: try semiMajor.map(transform),
-                semiMinor: try semiMinor.map(transform),
+                semimajor: try semimajor.map(transform),
+                semiminor: try semiminor.map(transform),
                 rotation: Radian(_unchecked: try transform(rotation.underlying))
             )
-        }
-    }
-
-    extension Geometry.Ellipse {
-
-        public struct Arc {
-
-            public var center: Geometry.Point<2>
-
-            public var semiMajor: Geometry.Length
-
-            public var semiMinor: Geometry.Length
-
-            public var rotation: Radian<Scalar>
-
-            public var startAngle: Radian<Scalar>
-
-            public var endAngle: Radian<Scalar>
-
-            @inlinable
-            public init(
-                center: consuming Geometry.Point<2>,
-                semiMajor: consuming Geometry.Length,
-                semiMinor: consuming Geometry.Length,
-                rotation: consuming Radian<Scalar>,
-                startAngle: consuming Radian<Scalar>,
-                endAngle: consuming Radian<Scalar>
-            ) {
-                self.center = center
-                self.semiMajor = semiMajor
-                self.semiMinor = semiMinor
-                self.rotation = rotation
-                self.startAngle = startAngle
-                self.endAngle = endAngle
-            }
-        }
-    }
-
-    extension Geometry.Ellipse.Arc: Sendable where Scalar: Sendable {}
-    extension Geometry.Ellipse.Arc: Equatable where Scalar: Equatable {}
-    extension Geometry.Ellipse.Arc: Hashable where Scalar: Hashable {}
-
-    #if !hasFeature(Embedded)
-        extension Geometry.Ellipse.Arc: Codable where Scalar: Codable {}
-    #endif
-
-    extension Geometry.Ellipse.Arc where Scalar: AdditiveArithmetic & Comparable {
-
-        @inlinable
-        public var sweep: Radian<Scalar> {
-            endAngle - startAngle
-        }
-
-        @inlinable
-        public var isCounterClockwise: Bool {
-            sweep.underlying > .zero
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @inlinable
-        public var isFullEllipse: Bool {
-            abs(sweep.underlying) >= Radian<Scalar>.pi.two.underlying
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @inlinable
-        public var startPoint: Geometry.Point<2> {
-            point(at: Scale(0))
-        }
-
-        @inlinable
-        public var endPoint: Geometry.Point<2> {
-            point(at: Scale(1))
-        }
-
-        @inlinable
-        public var midPoint: Geometry.Point<2> {
-            point(at: Scale(0.5))
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @inlinable
-        public func point(at t: Scale<1, Scalar>) -> Geometry.Point<2> {
-            let angle = startAngle + t * sweep
-            return pointAtAngle(angle)
-        }
-
-        @inlinable
-        func pointAtAngle(_ angle: Radian<Scalar>) -> Geometry.Point<2> {
-            let cosT = angle.cos
-            let sinT = angle.sin
-
-            let a = semiMajor.underlying
-            let b = semiMinor.underlying
-            let x = a * cosT.value
-            let y = b * sinT.value
-
-            let cosR = rotation.cos
-            let sinR = rotation.sin
-
-            return Geometry.Point(
-                x: center.x + Geometry.Width(x * cosR.value - y * sinR.value),
-                y: center.y + Geometry.Height(x * sinR.value + y * cosR.value)
-            )
-        }
-
-        @inlinable
-        public func tangent(at t: Scale<1, Scalar>) -> Geometry.Vector<2> {
-            let angle = startAngle + t * sweep
-            let cosT = angle.cos
-            let sinT = angle.sin
-
-            let a = semiMajor.underlying
-            let b = semiMinor.underlying
-            let dx = -a * sinT.value
-            let dy = b * cosT.value
-
-            let cosR = rotation.cos
-            let sinR = rotation.sin
-
-            let sign: Scalar = sweep.underlying >= 0 ? 1 : -1
-
-            return Geometry.Vector(
-                dx: Geometry.Dx(sign * (dx * cosR.value - dy * sinR.value)),
-                dy: Geometry.Dy(sign * (dx * sinR.value + dy * cosR.value))
-            )
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @inlinable
-        public func length(segments: Int = 100) -> Geometry.ArcLength {
-            guard segments > 0 else { return .zero }
-
-            var total: Geometry.ArcLength = .zero
-            var prev = startPoint
-
-            (1...segments).forEach { i in
-                let t = Scale<1, Scalar>(Scalar(i) / Scalar(segments))
-                let current = point(at: t)
-                total += prev.distance(to: current)
-                prev = current
-            }
-
-            return total
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @inlinable
-        public var boundingBox: Geometry.Rectangle {
-
-            if isFullEllipse {
-                return Geometry.Ellipse(
-                    center: center,
-                    semiMajor: semiMajor,
-                    semiMinor: semiMinor,
-                    rotation: rotation
-                ).boundingBox
-            }
-
-            let p0 = startPoint
-            let p1 = endPoint
-
-            var minX = min(p0.x.underlying, p1.x.underlying)
-            var maxX = max(p0.x.underlying, p1.x.underlying)
-            var minY = min(p0.y.underlying, p1.y.underlying)
-            var maxY = max(p0.y.underlying, p1.y.underlying)
-
-            let a = semiMajor.underlying
-            let b = semiMinor.underlying
-            let phi = rotation.underlying
-
-            let tanPhi = Scalar._tan(phi)
-            let xExtremaAngle = Scalar._atan2(-b * tanPhi, a)
-
-            let yExtremaAngle = Scalar._atan2(b, a * tanPhi)
-
-            for baseAngle in [xExtremaAngle, xExtremaAngle + .pi, yExtremaAngle, yExtremaAngle + .pi] {
-                if containsAngle(Radian(_unchecked: baseAngle)) {
-                    let pt = pointAtAngle(Radian(_unchecked: baseAngle))
-                    minX = min(minX, pt.x.underlying)
-                    maxX = max(maxX, pt.x.underlying)
-                    minY = min(minY, pt.y.underlying)
-                    maxY = max(maxY, pt.y.underlying)
-                }
-            }
-
-            return Geometry.Rectangle(
-                llx: Geometry.X(minX),
-                lly: Geometry.Y(minY),
-                urx: Geometry.X(maxX),
-                ury: Geometry.Y(maxY)
-            )
-        }
-
-        @inlinable
-        func containsAngle(_ angle: Radian<Scalar>) -> Bool {
-            let a = angle.underlying
-            let s = startAngle.underlying
-            let e = endAngle.underlying
-            let sweepVal = sweep.underlying
-
-            let twoPi = Scalar.pi * 2
-            let normA = a - (a / twoPi).rounded(.down) * twoPi
-            let normS = s - (s / twoPi).rounded(.down) * twoPi
-            let normE = e - (e / twoPi).rounded(.down) * twoPi
-
-            guard sweepVal >= 0 else {
-                guard normS >= normE else { return normA <= normS || normA >= normE }
-                return normA <= normS && normA >= normE
-            }
-            guard normS <= normE else { return normA >= normS || normA <= normE }
-            return normA >= normS && normA <= normE
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @inlinable
-        public func contains(_ point: Geometry.Point<2>) -> Bool {
-
-            let dx = point.x.underlying - center.x.underlying
-            let dy = point.y.underlying - center.y.underlying
-
-            let cosR = rotation.cos.value
-            let sinR = rotation.sin.value
-            let localX = dx * cosR + dy * sinR
-            let localY = -dx * sinR + dy * cosR
-
-            let a = semiMajor.underlying
-            let b = semiMinor.underlying
-            let aSq: Scalar = a * a
-            let bSq: Scalar = b * b
-            let xTerm: Scalar = (localX * localX) / aSq
-            let yTerm: Scalar = (localY * localY) / bSq
-            let ellipseVal: Scalar = xTerm + yTerm
-
-            let tolerance: Scalar = Scalar.ulpOfOne * 1000
-            guard abs(ellipseVal - 1) < tolerance else { return false }
-
-            let pointAngle = Radian(_unchecked: Scalar._atan2(localY / b, localX / a))
-            return containsAngle(pointAngle)
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @inlinable
-        public init?(
-            from start: Geometry.Point<2>,
-            to end: Geometry.Point<2>,
-            rx: Geometry.Length,
-            ry: Geometry.Length,
-            xAxisRotation: Radian<Scalar>,
-            extent: Geometry.Ellipse.Arc.Extent,
-            direction: Geometry.Ellipse.Arc.Direction
-        ) {
-
-            let x1 = start.x.underlying
-            let y1 = start.y.underlying
-            let x2 = end.x.underlying
-            let y2 = end.y.underlying
-
-            if x1 == x2 && y1 == y2 { return nil }
-
-            var rxVal = abs(rx.underlying)
-            var ryVal = abs(ry.underlying)
-
-            if rxVal == 0 || ryVal == 0 { return nil }
-
-            let phi = xAxisRotation.underlying
-            let cosPhi = Scalar._cos(phi)
-            let sinPhi = Scalar._sin(phi)
-
-            let dx = (x1 - x2) / 2
-            let dy = (y1 - y2) / 2
-            let x1Prime = cosPhi * dx + sinPhi * dy
-            let y1Prime = -sinPhi * dx + cosPhi * dy
-
-            let rxSqInit: Scalar = rxVal * rxVal
-            let rySqInit: Scalar = ryVal * ryVal
-            let lambdaX: Scalar = (x1Prime * x1Prime) / rxSqInit
-            let lambdaY: Scalar = (y1Prime * y1Prime) / rySqInit
-            let lambda: Scalar = lambdaX + lambdaY
-            if lambda > 1 {
-                let sqrtLambda = Scalar._sqrt(lambda)
-                rxVal *= sqrtLambda
-                ryVal *= sqrtLambda
-            }
-
-            let rxSq: Scalar = rxVal * rxVal
-            let rySq: Scalar = ryVal * ryVal
-            let x1PrimeSq: Scalar = x1Prime * x1Prime
-            let y1PrimeSq: Scalar = y1Prime * y1Prime
-
-            let sqNumerator: Scalar = rxSq * rySq - rxSq * y1PrimeSq - rySq * x1PrimeSq
-            let sqDenominator: Scalar = rxSq * y1PrimeSq + rySq * x1PrimeSq
-            var sq: Scalar = sqNumerator / sqDenominator
-            sq = max(0, sq)
-            var sqrtVal: Scalar = Scalar._sqrt(sq)
-
-            if (extent == .major) == (direction == .positive) {
-                sqrtVal = -sqrtVal
-            }
-
-            let cxPrime: Scalar = sqrtVal * rxVal * y1Prime / ryVal
-            let cyPrime: Scalar = sqrtVal * ryVal * x1Prime / rxVal * (-1)
-
-            let midX = (x1 + x2) / 2
-            let midY = (y1 + y2) / 2
-            let cx = cosPhi * cxPrime - sinPhi * cyPrime + midX
-            let cy = sinPhi * cxPrime + cosPhi * cyPrime + midY
-
-            let ux: Scalar = 1
-            let uy: Scalar = 0
-            let vx = (x1Prime - cxPrime) / rxVal
-            let vy = (y1Prime - cyPrime) / ryVal
-
-            let startAngleVal = Self.angleBetween(ux: ux, uy: uy, vx: vx, vy: vy)
-
-            let wx = (-x1Prime - cxPrime) / rxVal
-            let wy = (-y1Prime - cyPrime) / ryVal
-
-            var dTheta = Self.angleBetween(ux: vx, uy: vy, vx: wx, vy: wy)
-
-            if direction == .negative && dTheta > 0 {
-                dTheta -= Scalar.pi * 2
-            } else if direction == .positive && dTheta < 0 {
-                dTheta += Scalar.pi * 2
-            }
-
-            let endAngleVal: Scalar = startAngleVal + dTheta
-            self.init(
-                center: Geometry.Point(x: Geometry.X(cx), y: Geometry.Y(cy)),
-                semiMajor: Geometry.Length(rxVal),
-                semiMinor: Geometry.Length(ryVal),
-                rotation: xAxisRotation,
-                startAngle: Radian(_unchecked: startAngleVal),
-                endAngle: Radian(_unchecked: endAngleVal)
-            )
-        }
-
-        @inlinable
-        static func angleBetween(ux: Scalar, uy: Scalar, vx: Scalar, vy: Scalar) -> Scalar {
-            let dot = ux * vx + uy * vy
-            let lenU = Scalar._sqrt(ux * ux + uy * uy)
-            let lenV = Scalar._sqrt(vx * vx + vy * vy)
-            var cosAngle = dot / (lenU * lenV)
-
-            cosAngle = max(-1, min(1, cosAngle))
-            let angle = Scalar._acos(cosAngle)
-
-            let cross = ux * vy - uy * vx
-            return cross >= 0 ? angle : -angle
-        }
-    }
-
-    extension Array {
-
-        @inlinable
-        public init<Scalar: BinaryFloatingPoint & Numeric.Transcendental, Space>(
-            ellipticalArc arc: Geometry<Scalar, Space>.Ellipse.Arc
-        ) where Element == Geometry<Scalar, Space>.Bezier {
-            let sweepRaw = arc.sweep.underlying
-            guard abs(sweepRaw) > 0 else {
-                self = []
-                return
-            }
-
-            let maxAngle = Scalar.pi / 2
-
-            let segmentDemand = (abs(sweepRaw) / maxAngle).rounded(.up)
-            guard arc.startAngle.underlying.isFinite,
-                arc.endAngle.underlying.isFinite,
-                sweepRaw.isFinite,
-                segmentDemand <= Scalar(Geometry<Scalar, Space>.arcBezierSegmentLimit)
-            else {
-                self = []
-                return
-            }
-
-            let segmentCount = Int(segmentDemand)
-            let segmentAngle = sweepRaw / Scalar(segmentCount)
-
-            var beziers: [Geometry<Scalar, Space>.Bezier] = []
-            beziers.reserveCapacity(segmentCount)
-
-            var currentAngle = arc.startAngle
-
-            for _ in 0..<segmentCount {
-                let nextAngle: Radian<Scalar> = currentAngle + Radian(_unchecked: segmentAngle)
-
-                let bezier = Self.ellipticalArcSegmentToBezier(
-                    arc: arc,
-                    from: currentAngle,
-                    to: nextAngle
-                )
-                beziers.append(bezier)
-
-                currentAngle = nextAngle
-            }
-
-            self = beziers
-        }
-
-        @inlinable
-        static func ellipticalArcSegmentToBezier<
-            Scalar: BinaryFloatingPoint & Numeric.Transcendental,
-            Space
-        >(
-            arc: Geometry<Scalar, Space>.Ellipse.Arc,
-            from startAngle: Radian<Scalar>,
-            to endAngle: Radian<Scalar>
-        ) -> Geometry<Scalar, Space>.Bezier where Element == Geometry<Scalar, Space>.Bezier {
-            let sweepRaw = (endAngle - startAngle).underlying
-            let halfSweepRaw = sweepRaw / 2
-
-            let k = Scalar(4.0 / 3.0) * Scalar._tan(halfSweepRaw / 2)
-
-            let cx = arc.center.x.underlying
-            let cy = arc.center.y.underlying
-            let a = arc.semiMajor.underlying
-            let b = arc.semiMinor.underlying
-            let phi = arc.rotation.underlying
-            let cosPhi = Scalar._cos(phi)
-            let sinPhi = Scalar._sin(phi)
-
-            let cosStart = Scalar._cos(startAngle.underlying)
-            let sinStart = Scalar._sin(startAngle.underlying)
-            let cosEnd = Scalar._cos(endAngle.underlying)
-            let sinEnd = Scalar._sin(endAngle.underlying)
-
-            let ux0 = a * cosStart
-            let uy0 = b * sinStart
-            let p0x = cx + ux0 * cosPhi - uy0 * sinPhi
-            let p0y = cy + ux0 * sinPhi + uy0 * cosPhi
-
-            let ux3 = a * cosEnd
-            let uy3 = b * sinEnd
-            let p3x = cx + ux3 * cosPhi - uy3 * sinPhi
-            let p3y = cy + ux3 * sinPhi + uy3 * cosPhi
-
-            let t0x = -a * sinStart
-            let t0y = b * cosStart
-            let t1x = -a * sinEnd
-            let t1y = b * cosEnd
-
-            let rt0x = t0x * cosPhi - t0y * sinPhi
-            let rt0y = t0x * sinPhi + t0y * cosPhi
-            let rt1x = t1x * cosPhi - t1y * sinPhi
-            let rt1y = t1x * sinPhi + t1y * cosPhi
-
-            let p1x = p0x + k * rt0x
-            let p1y = p0y + k * rt0y
-            let p2x = p3x - k * rt1x
-            let p2y = p3y - k * rt1y
-
-            let p0 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p0x),
-                y: Geometry<Scalar, Space>.Y(p0y)
-            )
-            let p1 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p1x),
-                y: Geometry<Scalar, Space>.Y(p1y)
-            )
-            let p2 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p2x),
-                y: Geometry<Scalar, Space>.Y(p2y)
-            )
-            let p3 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p3x),
-                y: Geometry<Scalar, Space>.Y(p3y)
-            )
-
-            return .cubic(
-                from: p0,
-                control1: p1,
-                control2: p2,
-                to: p3
-            )
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: FloatingPoint {
-
-        @inlinable
-        public func translated<Failure: Swift::Error>(
-            by vector: Geometry.Vector<2>,
-            using relationship: Affine<Geometry.Point<2>, Displacement::Displacement<2, Scalar>, Failure>
-        ) throws(Failure) -> Self {
-            return Self(
-                center: try relationship.translated(center, by: Displacement::Displacement(components: Vector::Vector(vector.components))),
-                semiMajor: semiMajor,
-                semiMinor: semiMinor,
-                rotation: rotation,
-                startAngle: startAngle,
-                endAngle: endAngle
-            )
-        }
-
-        @inlinable
-        public func scaled(by factor: Scale<1, Scalar>) -> Self {
-            Self(
-                center: center,
-                semiMajor: semiMajor * factor,
-                semiMinor: semiMinor * factor,
-                rotation: rotation,
-                startAngle: startAngle,
-                endAngle: endAngle
-            )
-        }
-
-        @inlinable
-        public var reversed: Self {
-            Self(
-                center: center,
-                semiMajor: semiMajor,
-                semiMinor: semiMinor,
-                rotation: rotation,
-                startAngle: endAngle,
-                endAngle: startAngle
-            )
-        }
-    }
-
-    extension Geometry.Ellipse.Arc {
-
-        @inlinable
-        public init<U, E: Swift::Error>(
-            _ other: borrowing Geometry<U, Space>.Ellipse.Arc,
-            _ transform: (U) throws(E) -> Scalar
-        ) throws(E) {
-            self.init(
-                center: try Geometry<Scalar, Space>.Point<2>(other.center, transform),
-                semiMajor: try other.semiMajor.map(transform),
-                semiMinor: try other.semiMinor.map(transform),
-                rotation: Radian(_unchecked: try transform(other.rotation.underlying)),
-                startAngle: Radian(_unchecked: try transform(other.startAngle.underlying)),
-                endAngle: Radian(_unchecked: try transform(other.endAngle.underlying))
-            )
-        }
-
-        @inlinable
-        public func map<Result, E: Swift::Error>(
-            _ transform: (Scalar) throws(E) -> Result
-        ) throws(E) -> Geometry<Result, Space>.Ellipse.Arc {
-            .init(
-                center: try center.map(transform),
-                semiMajor: try semiMajor.map(transform),
-                semiMinor: try semiMinor.map(transform),
-                rotation: Radian(_unchecked: try transform(rotation.underlying)),
-                startAngle: Radian(_unchecked: try transform(startAngle.underlying)),
-                endAngle: Radian(_unchecked: try transform(endAngle.underlying))
-            )
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: BinaryFloatingPoint {
-
-        @inlinable
-        public init(_ arc: Geometry.Arc) {
-            self.init(
-                center: arc.center,
-                semiMajor: arc.radius,
-                semiMinor: arc.radius,
-                rotation: .zero,
-                startAngle: arc.startAngle,
-                endAngle: arc.endAngle
-            )
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        /// The image of the two semi-axis vectors is split as rotation(outer) · diagonal(q + r, q − r) · rotation(inner).
-        @inlinable
-        public func transformed<Target>(
-            by map: Matrix::Matrix<2, 3, Scalar>,
-            to space: Target.Type
-        ) -> Geometry<Scalar, Target>.Ellipse.Arc {
-            let frame = self.frame
-            let axes = Matrix::Matrix<2, 2, Scalar>(
-                rows: [[frame.major.x, frame.minor.x], [frame.major.y, frame.minor.y]]
-            )
-            let image = map.linear.multiplied(by: axes)
-            let e = (image[0, 0] + image[1, 1]) / 2
-            let f = (image[0, 0] - image[1, 1]) / 2
-            let g = (image[1, 0] + image[0, 1]) / 2
-            let h = (image[1, 0] - image[0, 1]) / 2
-            let q = (e * e + h * h).squareRoot()
-            let r = (f * f + g * g).squareRoot()
-            let first = Scalar.atan2(g, f)
-            let second = Scalar.atan2(h, e)
-            let inner = (second - first) / 2
-            let outer = (second + first) / 2
-            let minor = q - r
-            let sense: Scalar = minor < 0 ? -1 : 1
-            return Geometry<Scalar, Target>.Ellipse.Arc(
-                center: center.transformed(by: map, to: space),
-                semiMajor: Geometry<Scalar, Target>.Length(q + r),
-                semiMinor: Geometry<Scalar, Target>.Length(abs(minor)),
-                rotation: Radian(_unchecked: outer),
-                startAngle: Radian(_unchecked: sense * (startAngle.underlying + inner)),
-                endAngle: Radian(_unchecked: sense * (endAngle.underlying + inner))
-            )
-        }
-
-        @inlinable
-        public func transformed(by map: Matrix::Matrix<2, 3, Scalar>) -> Self {
-            transformed(by: map, to: Space.self)
-        }
-    }
-
-    extension Geometry.Ellipse.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        /// The centre and the two semi-axis vectors: the point at angle t is `center + major · cos t + minor · sin t`.
-        @inlinable
-        var frame: (center: (x: Scalar, y: Scalar), major: (x: Scalar, y: Scalar), minor: (x: Scalar, y: Scalar)) {
-            let cosine = Scalar.cos(rotation.underlying)
-            let sine = Scalar.sin(rotation.underlying)
-            let a = semiMajor.underlying
-            let b = semiMinor.underlying
-            return ((center[0], center[1]), (a * cosine, a * sine), (-b * sine, b * cosine))
-        }
-
-        /// How many quarter turns the sweep starts, or `nil` where conversion to Bézier curves gives no segments.
-        @inlinable
-        var quarters: Int? {
-            let sweep = self.sweep.underlying
-            guard startAngle.underlying.isFinite, endAngle.underlying.isFinite, sweep.isFinite, sweep != 0
-            else { return nil }
-            let demand = (abs(sweep) / (Scalar.pi / 2)).rounded(.up)
-            guard demand <= Scalar(Geometry.arcBezierSegmentLimit) else { return nil }
-            return Int(demand)
-        }
-
-        /// How many equal steps keep every chord within `tolerance` of the arc, at most 65536.
-        ///
-        /// A chord of a quarter turn is already within a tolerance as long as the radius.
-        @inlinable
-        func steps(tolerance: Scalar) -> Int? {
-            guard let quarters else { return nil }
-            let radius = max(abs(semiMajor.underlying), abs(semiMinor.underlying))
-            guard radius.isFinite else { return nil }
-            guard tolerance < radius else { return quarters }
-            let step = 2 * Scalar.acos(1 - tolerance / radius)
-            let demand = (abs(sweep.underlying) / step).rounded(.up)
-            guard demand < 65536 else { return 65536 }
-            return max(Int(demand), quarters)
         }
     }
 

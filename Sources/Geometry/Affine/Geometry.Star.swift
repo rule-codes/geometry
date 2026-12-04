@@ -135,7 +135,7 @@
             self.init(
                 subpaths: [
                     Subpath(
-                        startPoint: corners[0],
+                        start: corners[0],
                         segments: zip(corners, corners.dropFirst() + corners.prefix(1)).map { start, end in
                             .line(Geometry.Line.Segment(start: start, end: end))
                         },

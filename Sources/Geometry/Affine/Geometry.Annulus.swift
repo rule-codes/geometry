@@ -93,17 +93,24 @@
             Geometry.Radius((inner.underlying + outer.underlying) / 2)
         }
 
-        /// The circle of the outer edge.
+        /// The circle of one edge of the band: `.outer` its outer edge, `.inner` the edge of the hole.
         @inlinable
-        public var outerCircle: Geometry.Circle {
-            Geometry.Circle(center: center, radius: outer)
+        public func circle(_ edge: Geometry.Annulus.Edge) -> Geometry.Circle {
+            switch edge {
+            case .inner: Geometry.Circle(center: center, radius: inner)
+            case .outer: Geometry.Circle(center: center, radius: outer)
+            }
         }
 
-        /// The circle of the hole.
+        /// The circle of the outer edge.
+        @available(*, deprecated, message: "rewrite: circle(.outer)")
         @inlinable
-        public var innerCircle: Geometry.Circle {
-            Geometry.Circle(center: center, radius: inner)
-        }
+        public var outerCircle: Geometry.Circle { circle(.outer) }
+
+        /// The circle of the hole.
+        @available(*, deprecated, message: "rewrite: circle(.inner)")
+        @inlinable
+        public var innerCircle: Geometry.Circle { circle(.inner) }
 
         /// The area between the two circles: π(outer² − inner²).
         @inlinable

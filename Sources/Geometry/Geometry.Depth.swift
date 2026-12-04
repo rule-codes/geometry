@@ -75,3 +75,35 @@ extension Geometry.Depth {
         Geometry<Result, Space>.Depth(try transform(value))
     }
 }
+
+extension Geometry.Depth where Scalar: SignedNumeric {
+
+    @inlinable
+    public static prefix func - (value: borrowing Self) -> Self {
+        Self(-value.value)
+    }
+}
+
+extension Geometry.Depth where Scalar: AdditiveArithmetic {
+
+    @inlinable
+    @_disfavoredOverload
+    public static func + (lhs: borrowing Self, rhs: borrowing Self) -> Self {
+        Self(lhs.value + rhs.value)
+    }
+
+    @inlinable
+    @_disfavoredOverload
+    public static func - (lhs: borrowing Self, rhs: borrowing Self) -> Self {
+        Self(lhs.value - rhs.value)
+    }
+}
+
+extension Geometry.Depth: Comparable where Scalar: Comparable {
+
+    @inlinable
+    @_disfavoredOverload
+    public static func < (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
+        lhs.value < rhs.value
+    }
+}

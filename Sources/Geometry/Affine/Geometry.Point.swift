@@ -1,10 +1,10 @@
 #if Affine
     public import Matrix
-    @_exported public import Affine
-    @_exported public import Point
-    @_exported public import Displacement
-    @_exported public import Orthotope
-    @_exported public import Segment
+    public import Affine
+    public import Point
+    public import Displacement
+    import Orthotope
+    import Segment
     public import Vector
     public import Space
     public import Scale

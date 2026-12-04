@@ -88,8 +88,15 @@
             Geometry.distance(from: self, to: point)
         }
 
+        @available(*, deprecated, renamed: "closest(to:)")
         @inlinable
         public func closestPoint(to point: Geometry.Point<2>) -> Geometry.Point<2> {
+            closest(to: point)
+        }
+
+        /// The point of the ray nearest to `point`: its foot on the ray, or the origin when that lies behind it.
+        @inlinable
+        public func closest(to point: Geometry.Point<2>) -> Geometry.Point<2> {
 
             let lenSq = direction.dx * direction.dx + direction.dy * direction.dy
             guard lenSq > .zero else { return origin }
@@ -268,26 +275,6 @@
                 origin: try origin.map(transform),
                 direction: try direction.map(transform)
             )
-        }
-    }
-
-    extension Geometry where Scalar: FloatingPoint {
-
-        public enum Direction {
-            case right, up, left, down
-        }
-    }
-
-    extension Geometry.Direction where Scalar: FloatingPoint {
-
-        @inlinable
-        public var unitVector: Geometry.Vector<2> {
-            switch self {
-            case .right: return Geometry.Vector(dx: .init(_unchecked: 1), dy: .init(_unchecked: 0))
-            case .up: return Geometry.Vector(dx: .init(_unchecked: 0), dy: .init(_unchecked: 1))
-            case .left: return Geometry.Vector(dx: .init(_unchecked: -1), dy: .init(_unchecked: 0))
-            case .down: return Geometry.Vector(dx: .init(_unchecked: 0), dy: .init(_unchecked: -1))
-            }
         }
     }
 

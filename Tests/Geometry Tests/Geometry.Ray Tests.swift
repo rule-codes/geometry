@@ -4,7 +4,6 @@
     import Scale
     import Quantizer
     @testable import Geometry
-    import Geometry_Test_Support
     import Testing
 
     @testable import Affine

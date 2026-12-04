@@ -61,7 +61,7 @@
             func `A path's distance is the distance to its nearest side, negative inside under the nonzero rule`() throws {
                 let square = Plane.Path(subpaths: [
                     .init(
-                        startPoint: point(-20, -10),
+                        start: point(-20, -10),
                         segments: [
                             .line(.init(start: point(-20, -10), end: point(20, -10))),
                             .line(.init(start: point(20, -10), end: point(20, 10))),
@@ -204,7 +204,7 @@
                 #expect(path.subpaths.count == 1 && path.subpaths[0].isClosed)
                 var pieces = 0
                 for segment in path.subpaths[0].segments {
-                    guard let start = segment.startPoint, let end = segment.endPoint else { continue }
+                    guard let start = segment.start, let end = segment.end else { continue }
                     pieces += 1
                     #expect(abs(region.distance(to: start)) < 1e-9)
                     let middle = point((start.x.underlying + end.x.underlying) / 2, (start.y.underlying + end.y.underlying) / 2)
@@ -224,9 +224,9 @@
                     var best = Double.infinity
                     var foot = (x: x, y: y)
                     for subpath in path.subpaths {
-                        var corners = [(x: subpath.startPoint[0], y: subpath.startPoint[1])]
+                        var corners = [(x: subpath.start[0], y: subpath.start[1])]
                         for segment in subpath.segments {
-                            guard let end = segment.endPoint else { continue }
+                            guard let end = segment.end else { continue }
                             corners.append((end[0], end[1]))
                         }
                         for (index, start) in corners.enumerated() {
@@ -264,7 +264,7 @@
             fileprivate static func ring(_ corners: [(Double, Double)]) -> Plane.Path.Subpath {
                 let points = corners.map { point($0.0, $0.1) }
                 return .init(
-                    startPoint: points[0],
+                    start: points[0],
                     segments: zip(points, points.dropFirst()).map { .line(.init(start: $0, end: $1)) },
                     isClosed: true
                 )
@@ -276,7 +276,7 @@
                     let hole = ring([(-5, -4), (-5, 4), (5, 4), (5, -4)])
                     let curved = Plane.Path(subpaths: [
                         .init(
-                            startPoint: point(-12, 0),
+                            start: point(-12, 0),
                             segments: [
                                 .bezier(.cubic(from: point(-12, 0), control1: point(-12, 14), control2: point(12, 14), to: point(12, 0))),
                                 .bezier(.quadratic(from: point(12, 0), control: point(0, -9), to: point(-12, 0))),
@@ -284,7 +284,7 @@
                             isClosed: true
                         )
                     ])
-                    let bare = Plane.Path(subpaths: [.init(startPoint: point(3, 3), segments: [], isClosed: false)])
+                    let bare = Plane.Path(subpaths: [.init(start: point(3, 3), segments: [], isClosed: false)])
                     return [
                         .rectangle(box, radius: 4),
                         .superellipse(.init(box, radius: 6, exponent: 5)),

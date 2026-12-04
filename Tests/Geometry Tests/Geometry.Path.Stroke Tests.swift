@@ -1,7 +1,6 @@
 #if Affine
     import Direction
     @testable import Geometry
-    import Geometry_Test_Support
     import Numeric
     import Scale
     import Testing
@@ -15,7 +14,7 @@
         corners.indices.dropFirst().forEach { index in
             segments.append(.line(.init(start: at(corners[index - 1].0, corners[index - 1].1), end: at(corners[index].0, corners[index].1))))
         }
-        return .init(subpaths: [.init(startPoint: at(corners[0].0, corners[0].1), segments: segments, isClosed: closed)])
+        return .init(subpaths: [.init(start: at(corners[0].0, corners[0].1), segments: segments, isClosed: closed)])
     }
 
     private func pen(_ width: Double, _ join: Geo.Path.Stroke.Join, _ cap: Geo.Path.Stroke.Cap) -> Geo.Path.Stroke {
@@ -188,8 +187,8 @@
 
             @Test
             func `A curve is stroked along its flattening, inside the tolerance of the true stroke`() throws {
-                let arc = Geo.Arc(center: at(0, 0), radius: 10, startAngle: .zero, endAngle: .pi.two)
-                let ring = Geo.Path(subpaths: [.init(startPoint: at(10, 0), segments: [.arc(arc)], isClosed: true)])
+                let arc = Geo.Arc(center: at(0, 0), radius: 10, start: .zero, end: .pi.two)
+                let ring = Geo.Path(subpaths: [.init(start: at(10, 0), segments: [.arc(arc)], isClosed: true)])
                 let outline = try ring.stroked(pen(2, .bevel, .butt), tolerance: 0.01)
                 [0.0, 0.05, 0.4, 1.3, 2.2, 3.1, 4.7, 6.2].forEach { direction in
                     let unit = (x: Double.cos(direction), y: Double.sin(direction))
@@ -203,8 +202,8 @@
             @Test
             func `Vertices that flattening put inside a curve take round joins whatever join is asked`() throws {
                 // A tight circle under a wide pen: flattening makes 23 chords, so a bevel at each vertex would cut 0.09 deep.
-                let arc = Geo.Arc(center: at(0, 0), radius: 1, startAngle: .zero, endAngle: .pi.two)
-                let ring = Geo.Path(subpaths: [.init(startPoint: at(1, 0), segments: [.arc(arc)], isClosed: true)])
+                let arc = Geo.Arc(center: at(0, 0), radius: 1, start: .zero, end: .pi.two)
+                let ring = Geo.Path(subpaths: [.init(start: at(1, 0), segments: [.arc(arc)], isClosed: true)])
                 let flat = try ring.flattened(tolerance: 0.01)
                 #expect(flat.segmentCount == 23)
                 let outline = try ring.stroked(pen(20, .bevel, .butt), tolerance: 0.01)
@@ -233,7 +232,7 @@
                 #expect(!square.contains(at(4.01, 4), rule: .nonzero))
                 #expect(square.winding(around: at(3, 4)) == 1)
                 #expect(try dot.stroked(pen(2, .bevel, .butt), tolerance: 0.01).isEmpty)
-                let bare = Geo.Path(subpaths: [.init(startPoint: at(3, 4), segments: [], isClosed: false)])
+                let bare = Geo.Path(subpaths: [.init(start: at(3, 4), segments: [], isClosed: false)])
                 #expect(try bare.stroked(pen(2, .round, .round), tolerance: 0.01).isEmpty)
             }
 

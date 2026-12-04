@@ -27,7 +27,7 @@
         /// stroked, not filled. Its sweep is kept as given, so an arc of more than a turn runs round again.
         @inlinable
         public init(_ arc: Geometry.Arc) {
-            self.init(subpaths: [Subpath(startPoint: arc.startPoint, segments: [.arc(arc)], isClosed: false)])
+            self.init(subpaths: [Subpath(start: arc.point(at: 0), segments: [.arc(arc)], isClosed: false)])
         }
 
         /// The pie slice of an arc: one closed subpath from the arc's centre straight out to its start
@@ -38,11 +38,11 @@
             let turn: Scalar = 2 * Scalar.pi
             let sweep: Scalar = Swift.min(Swift.max(arc.sweep.underlying, -turn), turn)
             var held = arc
-            held.endAngle = Radian(_unchecked: arc.startAngle.underlying + sweep)
+            held.end = Radian(_unchecked: arc.start.underlying + sweep)
             self.init(subpaths: [
                 Subpath(
-                    startPoint: held.center,
-                    segments: [.line(.init(start: held.center, end: held.startPoint)), .arc(held)],
+                    start: held.center,
+                    segments: [.line(.init(start: held.center, end: held.point(at: 0))), .arc(held)],
                     isClosed: true
                 )
             ])

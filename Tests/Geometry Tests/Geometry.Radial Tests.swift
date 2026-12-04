@@ -2,7 +2,6 @@
     import Cardinal
     import Direction
     @testable import Geometry
-    import Geometry_Test_Support
     import Numeric
     import Scale
     import Testing

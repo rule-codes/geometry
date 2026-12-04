@@ -1,7 +1,6 @@
 #if Affine
     import Direction
     @testable import Geometry
-    import Geometry_Test_Support
     import Matrix
     import Numeric
     import Scale
@@ -29,7 +28,7 @@
         corners.indices.dropFirst().forEach { index in
             segments.append(line(corners[index - 1].0, corners[index - 1].1, corners[index].0, corners[index].1))
         }
-        return .init(startPoint: at(corners[0].0, corners[0].1), segments: segments, isClosed: true)
+        return .init(start: at(corners[0].0, corners[0].1), segments: segments, isClosed: true)
     }
 
     private func square(_ low: Double, _ high: Double, clockwise: Bool = false) -> Geo.Path.Subpath {
@@ -38,8 +37,8 @@
     }
 
     private func circle(radius: Double, turns: Double = 1) -> Geo.Path.Subpath {
-        let arc = Geo.Arc(center: at(0, 0), radius: .init(radius), startAngle: .zero, endAngle: Radian(_unchecked: 2 * Double.pi * turns))
-        return .init(startPoint: at(radius, 0), segments: [.arc(arc)], isClosed: true)
+        let arc = Geo.Arc(center: at(0, 0), radius: .init(radius), start: .zero, end: Radian(_unchecked: 2 * Double.pi * turns))
+        return .init(start: at(radius, 0), segments: [.arc(arc)], isClosed: true)
     }
 
     private let maps: [Map] = [
@@ -66,7 +65,7 @@
                 let path = Geo.Path(Geo.Rectangle(llx: 1, lly: 2, urx: 5, ury: 4))
                 #expect(path.subpaths.count == 1)
                 #expect(path.subpaths[0].isClosed)
-                #expect(path.subpaths[0].startPoint == at(1, 2))
+                #expect(path.subpaths[0].start == at(1, 2))
                 #expect(path.subpaths[0].segments == [line(1, 2, 5, 2), line(5, 2, 5, 4), line(5, 4, 1, 4), line(1, 4, 1, 2)])
                 #expect(path.winding(around: at(3, 3)) == 1)
                 #expect(path == Geo.Path(Geo.Rectangle(llx: 1, lly: 2, urx: 5, ury: 4), radius: 0))
@@ -80,13 +79,13 @@
                 let path = Geo.Path(rectangle, radius: 2)
                 let subpath = try #require(path.subpaths.first)
                 #expect(path.subpaths.count == 1 && subpath.isClosed && subpath.segments.count == 8)
-                #expect(subpath.startPoint == at(2, 0))
-                var pen = subpath.startPoint
+                #expect(subpath.start == at(2, 0))
+                var pen = subpath.start
                 for segment in subpath.segments {
-                    #expect(near(try #require(segment.startPoint), pen))
-                    pen = try #require(segment.endPoint)
+                    #expect(near(try #require(segment.start), pen))
+                    pen = try #require(segment.end)
                 }
-                #expect(near(pen, subpath.startPoint))
+                #expect(near(pen, subpath.start))
                 let centres = [at(8, 2), at(8, 4), at(2, 4), at(2, 2)]
                 let arcs = subpath.segments.compactMap { segment -> Geo.Arc? in
                     if case .arc(let arc) = segment { return arc }
@@ -109,7 +108,7 @@
                 let pill = Geo.Path(Geo.Rectangle(llx: 0, lly: 0, urx: 10, ury: 4), radius: 100)
                 #expect(pill == Geo.Path(Geo.Rectangle(llx: 0, lly: 0, urx: 10, ury: 4), radius: 2))
                 let flat = try pill.flattened(tolerance: 0.001)
-                let reach = flat.subpaths[0].segments.compactMap(\.endPoint).map { point -> Double in
+                let reach = flat.subpaths[0].segments.compactMap(\.end).map { point -> Double in
                     let x = Swift.min(Swift.max(point[0], 2), 8)
                     return ((point[0] - x) * (point[0] - x) + (point[1] - 2) * (point[1] - 2)).squareRoot()
                 }
@@ -121,12 +120,12 @@
                 let path = Geo.Path(Geo.Circle(center: at(3, -1), radius: 2))
                 #expect(path.subpaths.count == 1)
                 #expect(path.subpaths[0].isClosed)
-                #expect(path.subpaths[0].startPoint == at(5, -1))
-                #expect(path.subpaths[0].segments == [.arc(.fullCircle(center: at(3, -1), radius: 2))])
+                #expect(path.subpaths[0].start == at(5, -1))
+                #expect(path.subpaths[0].segments == [.arc(.circle(center: at(3, -1), radius: 2))])
                 #expect(path.contains(at(3, -1), rule: .nonzero) && path.contains(at(4.4, -2.4), rule: .nonzero))
                 #expect(!path.contains(at(4.5, -2.5), rule: .nonzero))
                 let flat = try path.flattened(tolerance: 0.001)
-                let distances = flat.subpaths[0].segments.compactMap(\.endPoint).map { point in
+                let distances = flat.subpaths[0].segments.compactMap(\.end).map { point in
                     ((point[0] - 3) * (point[0] - 3) + (point[1] + 1) * (point[1] + 1)).squareRoot()
                 }
                 #expect(distances.allSatisfy { abs($0 - 2) < 1e-9 })
@@ -138,16 +137,16 @@
                 let path = Geo.Path(rectangle, lowerLeft: 2, lowerRight: 2, upperRight: 0, upperLeft: 0)
                 let subpath = try #require(path.subpaths.first)
                 #expect(path.subpaths.count == 1 && subpath.isClosed && subpath.segments.count == 6)
-                #expect(subpath.startPoint == at(2, 0))
+                #expect(subpath.start == at(2, 0))
                 #expect(subpath.segments[2] == line(10, 2, 10, 6))
                 #expect(subpath.segments[3] == line(10, 6, 0, 6))
                 #expect(subpath.segments[4] == line(0, 6, 0, 2))
-                var pen = subpath.startPoint
+                var pen = subpath.start
                 for segment in subpath.segments {
-                    #expect(near(try #require(segment.startPoint), pen))
-                    pen = try #require(segment.endPoint)
+                    #expect(near(try #require(segment.start), pen))
+                    pen = try #require(segment.end)
                 }
-                #expect(near(pen, subpath.startPoint))
+                #expect(near(pen, subpath.start))
                 #expect(!path.contains(at(0.5, 0.5), rule: .nonzero) && !path.contains(at(9.5, 0.5), rule: .nonzero))
                 #expect(path.contains(at(0.1, 5.9), rule: .nonzero) && path.contains(at(9.9, 5.9), rule: .nonzero))
             }
@@ -168,11 +167,11 @@
                 let vertices = [at(0, 0), at(4, 0), at(4, 3), at(1, 4)]
                 let path = try #require(Geo.Path.loop(through: vertices))
                 let subpath = try #require(path.subpaths.first)
-                #expect(path.subpaths.count == 1 && subpath.isClosed && subpath.startPoint == vertices[0])
+                #expect(path.subpaths.count == 1 && subpath.isClosed && subpath.start == vertices[0])
                 #expect(subpath.segments.count == 4)
                 for (index, segment) in subpath.segments.enumerated() {
-                    #expect(segment.startPoint == vertices[index])
-                    #expect(segment.endPoint == vertices[(index + 1) % 4])
+                    #expect(segment.start == vertices[index])
+                    #expect(segment.end == vertices[(index + 1) % 4])
                 }
                 let first = Geo.Bezier.cubic(
                     from: at(0, 0),
@@ -237,22 +236,22 @@
             @Test(arguments: maps)
             func `An elliptical arc maps to the elliptical arc through the moved points`(map: Matrix<2, 3, Double>) {
                 let arcs = [
-                    Geo.Ellipse.Arc(center: at(1, -2), semiMajor: 3, semiMinor: 1.5, rotation: Radian(_unchecked: 0.4), startAngle: Radian(_unchecked: 0.3), endAngle: Radian(_unchecked: 2.9)),
-                    Geo.Ellipse.Arc(center: at(0, 0), semiMajor: 1, semiMinor: 2, rotation: .zero, startAngle: Radian(_unchecked: 1), endAngle: Radian(_unchecked: -8)),
+                    Geo.Ellipse.Arc(center: at(1, -2), semimajor: 3, semiminor: 1.5, rotation: Radian(_unchecked: 0.4), start: Radian(_unchecked: 0.3), end: Radian(_unchecked: 2.9)),
+                    Geo.Ellipse.Arc(center: at(0, 0), semimajor: 1, semiminor: 2, rotation: .zero, start: Radian(_unchecked: 1), end: Radian(_unchecked: -8)),
                 ]
                 arcs.forEach { arc in
                     let image = arc.transformed(by: map)
                     parameters.forEach { parameter in
                         #expect(near(image.point(at: Scale(parameter)), arc.point(at: Scale(parameter)).transformed(by: map)))
                     }
-                    #expect(image.semiMajor >= image.semiMinor)
-                    #expect(image.semiMinor >= 0)
+                    #expect(image.semimajor >= image.semiminor)
+                    #expect(image.semiminor >= 0)
                 }
             }
 
             @Test
             func `A reflection reverses the sweep and a rotation keeps it`() {
-                let arc = Geo.Ellipse.Arc(center: at(0, 0), semiMajor: 2, semiMinor: 1, rotation: .zero, startAngle: .zero, endAngle: Radian(_unchecked: 1))
+                let arc = Geo.Ellipse.Arc(center: at(0, 0), semimajor: 2, semiminor: 1, rotation: .zero, start: .zero, end: Radian(_unchecked: 1))
                 #expect(arc.isCounterClockwise)
                 #expect(arc.transformed(by: Map(rows: [[0, -1, 0], [1, 0, 0]])).isCounterClockwise)
                 #expect(!arc.transformed(by: Map(rows: [[1, 0, 0], [0, -1, 0]])).isCounterClockwise)
@@ -260,7 +259,7 @@
 
             @Test(arguments: maps)
             func `A circular arc maps to an elliptical arc through the moved points`(map: Matrix<2, 3, Double>) {
-                let arc = Geo.Arc(center: at(2, 1), radius: 3, startAngle: Radian(_unchecked: -0.5), endAngle: Radian(_unchecked: 4))
+                let arc = Geo.Arc(center: at(2, 1), radius: 3, start: Radian(_unchecked: -0.5), end: Radian(_unchecked: 4))
                 let image = arc.transformed(by: map)
                 parameters.forEach { parameter in
                     #expect(near(image.point(at: Scale(parameter)), arc.point(at: Scale(parameter)).transformed(by: map)))
@@ -269,21 +268,21 @@
 
             @Test
             func `A circular arc read as an elliptical arc has the same points`() {
-                let arc = Geo.Arc(center: at(2, 1), radius: 3, startAngle: Radian(_unchecked: -0.5), endAngle: Radian(_unchecked: 4))
+                let arc = Geo.Arc(center: at(2, 1), radius: 3, start: Radian(_unchecked: -0.5), end: Radian(_unchecked: 4))
                 let ellipse = Geo.Ellipse.Arc(arc)
                 parameters.forEach { parameter in
                     #expect(near(ellipse.point(at: Scale(parameter)), arc.point(at: Scale(parameter))))
                 }
-                #expect(ellipse.startAngle == arc.startAngle)
-                #expect(ellipse.endAngle == arc.endAngle)
+                #expect(ellipse.start == arc.start)
+                #expect(ellipse.end == arc.end)
             }
 
             @Test
             func `A singular map flattens an arc onto a segment and still moves its points`() {
                 let map = Map(rows: [[1, 2, 1], [2, 4, 0]])
-                let arc = Geo.Arc(center: at(0, 0), radius: 1, startAngle: .zero, endAngle: Radian(_unchecked: 5))
+                let arc = Geo.Arc(center: at(0, 0), radius: 1, start: .zero, end: Radian(_unchecked: 5))
                 let image = arc.transformed(by: map)
-                #expect(abs(image.semiMinor.underlying) < 1e-12)
+                #expect(abs(image.semiminor.underlying) < 1e-12)
                 parameters.forEach { parameter in
                     #expect(near(image.point(at: Scale(parameter)), arc.point(at: Scale(parameter)).transformed(by: map)))
                 }
@@ -292,18 +291,18 @@
             @Test
             func `A path keeps its subpaths, their order, their closedness and its lines and curves`() {
                 let curve = Geo.Bezier.quadratic(from: at(1, 0), control: at(2, 2), to: at(3, 0))
-                let arc = Geo.Arc(center: at(0, 0), radius: 1, startAngle: .zero, endAngle: .pi.full)
-                let ellipse = Geo.Ellipse.Arc(center: at(0, 0), semiMajor: 2, semiMinor: 1, rotation: .zero, startAngle: .zero, endAngle: .pi.half)
+                let arc = Geo.Arc(center: at(0, 0), radius: 1, start: .zero, end: .pi.full)
+                let ellipse = Geo.Ellipse.Arc(center: at(0, 0), semimajor: 2, semiminor: 1, rotation: .zero, start: .zero, end: .pi.half)
                 let path = Geo.Path(subpaths: [
-                    .init(startPoint: at(0, 0), segments: [line(0, 0, 1, 0), .bezier(curve)], isClosed: true),
-                    .init(startPoint: at(1, 0), segments: [.arc(arc), .ellipticalArc(ellipse)], isClosed: false),
-                    .init(startPoint: at(9, 9), segments: [], isClosed: false),
+                    .init(start: at(0, 0), segments: [line(0, 0, 1, 0), .bezier(curve)], isClosed: true),
+                    .init(start: at(1, 0), segments: [.arc(arc), .ellipticalArc(ellipse)], isClosed: false),
+                    .init(start: at(9, 9), segments: [], isClosed: false),
                 ])
                 let map = Map(rows: [[2, 0, 10], [0, 3, 20]])
                 let image: Geometry<Double, Page>.Path = path.transformed(by: map, to: Page.self)
                 #expect(image.subpaths.map(\.isClosed) == [true, false, false])
                 #expect(image.subpaths.map(\.segments.count) == [2, 2, 0])
-                #expect(image.subpaths.map(\.startPoint) == [.init([10, 20]), .init([12, 20]), .init([28, 47])])
+                #expect(image.subpaths.map(\.start) == [.init([10, 20]), .init([12, 20]), .init([28, 47])])
                 #expect(image.subpaths[0].segments[0] == .line(.init(start: .init([10, 20]), end: .init([12, 20]))))
                 #expect(image.subpaths[0].segments[1] == .bezier(curve.transformed(by: map, to: Page.self)))
                 #expect(image.subpaths[1].segments[0] == .ellipticalArc(arc.transformed(by: map, to: Page.self)))
@@ -313,7 +312,7 @@
             @Test
             func `The identity returns lines and curves unchanged, and maps compose`() {
                 let curve = Geo.Bezier.cubic(from: at(1, 0), control1: at(2, 2), control2: at(3, -1), to: at(4, 0))
-                let path = Geo.Path(subpaths: [.init(startPoint: at(0, 0), segments: [line(0, 0, 1, 0), .bezier(curve)], isClosed: true)])
+                let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(0, 0, 1, 0), .bezier(curve)], isClosed: true)])
                 #expect(path.transformed(by: .identity) == path)
                 let first = Map(rows: [[2, 1, 3], [0, 4, -1]])
                 let second = Map(rows: [[0, -1, 5], [1, 2, 8]])
@@ -329,7 +328,7 @@
         struct `Flattening replaces curves by lines within a tolerance` {
             @Test
             func `Lines stay as they are`() throws {
-                let path = Geo.Path(subpaths: [square(0, 4), .init(startPoint: at(1, 1), segments: [line(1, 1, 2, 5)], isClosed: false)])
+                let path = Geo.Path(subpaths: [square(0, 4), .init(start: at(1, 1), segments: [line(1, 1, 2, 5)], isClosed: false)])
                 #expect(try path.flattened(tolerance: 0.5) == path)
             }
 
@@ -337,12 +336,12 @@
             func `A curve becomes lines whose vertices lie on it and that stay within the tolerance`() throws {
                 // (−1, 1), (0, −1), (1, 1) is the parabola y = x².
                 let curve = Geo.Bezier.quadratic(from: at(-1, 1), control: at(0, -1), to: at(1, 1))
-                let path = Geo.Path(subpaths: [.init(startPoint: at(-1, 1), segments: [.bezier(curve)], isClosed: true)])
+                let path = Geo.Path(subpaths: [.init(start: at(-1, 1), segments: [.bezier(curve)], isClosed: true)])
                 let flat = try path.flattened(tolerance: 0.001)
                 let segments = flat.subpaths[0].segments
                 #expect(flat.subpaths.count == 1)
                 #expect(flat.subpaths[0].isClosed)
-                #expect(flat.subpaths[0].startPoint == at(-1, 1))
+                #expect(flat.subpaths[0].start == at(-1, 1))
                 #expect(segments.count >= 16)
                 var previous = at(-1, 1)
                 segments.forEach { segment in
@@ -364,7 +363,7 @@
             @Test
             func `A looser tolerance gives fewer lines, down to the chord`() throws {
                 let curve = Geo.Bezier.quadratic(from: at(-1, 1), control: at(0, -1), to: at(1, 1))
-                let path = Geo.Path(subpaths: [.init(startPoint: at(-1, 1), segments: [.bezier(curve)], isClosed: false)])
+                let path = Geo.Path(subpaths: [.init(start: at(-1, 1), segments: [.bezier(curve)], isClosed: false)])
                 let fine = try path.flattened(tolerance: 0.0001).segmentCount
                 let coarse = try path.flattened(tolerance: 0.01).segmentCount
                 #expect(fine > coarse)
@@ -376,7 +375,7 @@
             func `A control point beyond the chord's ends is not mistaken for flat`() throws {
                 // All four control points are on the x axis, but the curve runs out to x = 3 and back.
                 let curve = Geo.Bezier.cubic(from: at(0, 0), control1: at(8, 0), control2: at(-4, 0), to: at(1, 0))
-                let path = Geo.Path(subpaths: [.init(startPoint: at(0, 0), segments: [.bezier(curve)], isClosed: false)])
+                let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [.bezier(curve)], isClosed: false)])
                 let flat = try path.flattened(tolerance: 0.01)
                 #expect(flat.segmentCount > 2)
                 var reach = 0.0
@@ -384,7 +383,7 @@
                     if case .line(let piece) = segment { reach = max(reach, piece.end[0]) }
                 }
                 #expect(reach > 2)
-                #expect(flat.subpaths[0].endPoint == at(1, 0))
+                #expect(flat.subpaths[0].end == at(1, 0))
             }
 
             @Test
@@ -403,7 +402,7 @@
                     let middle = (x: (piece.start[0] + piece.end[0]) / 2, y: (piece.start[1] + piece.end[1]) / 2)
                     #expect((middle.x * middle.x + middle.y * middle.y).squareRoot() >= 10 - 0.01)
                 }
-                #expect(near(try #require(flat.subpaths[0].endPoint), at(10, 0)))
+                #expect(near(try #require(flat.subpaths[0].end), at(10, 0)))
             }
 
             @Test
@@ -416,8 +415,8 @@
 
             @Test
             func `An elliptical arc is flattened by its longer radius`() throws {
-                let arc = Geo.Ellipse.Arc(center: at(0, 0), semiMajor: 10, semiMinor: 1, rotation: .zero, startAngle: .zero, endAngle: .pi.half)
-                let path = Geo.Path(subpaths: [.init(startPoint: at(10, 0), segments: [.ellipticalArc(arc)], isClosed: false)])
+                let arc = Geo.Ellipse.Arc(center: at(0, 0), semimajor: 10, semiminor: 1, rotation: .zero, start: .zero, end: .pi.half)
+                let path = Geo.Path(subpaths: [.init(start: at(10, 0), segments: [.ellipticalArc(arc)], isClosed: false)])
                 let flat = try path.flattened(tolerance: 0.01)
                 flat.subpaths[0].segments.forEach { segment in
                     guard case .line(let piece) = segment else { return }
@@ -425,24 +424,24 @@
                     #expect(abs(piece.end[0] * piece.end[0] / 100 + piece.end[1] * piece.end[1] - 1) < 1e-9)
                     #expect((middle.x * middle.x + middle.y * middle.y).squareRoot() >= 1 - 0.001)
                 }
-                #expect(near(try #require(flat.subpaths[0].endPoint), at(0, 1)))
+                #expect(near(try #require(flat.subpaths[0].end), at(0, 1)))
             }
 
             @Test
             func `A gap longer than the tolerance gets a joining line, a shorter one is closed up`() throws {
-                let path = Geo.Path(subpaths: [.init(startPoint: at(0, 0), segments: [line(0, 0, 1, 0), line(1, 3, 2, 3)], isClosed: false)])
+                let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(0, 0, 1, 0), line(1, 3, 2, 3)], isClosed: false)])
                 #expect(try path.flattened(tolerance: 0.5).subpaths[0].segments == [line(0, 0, 1, 0), line(1, 0, 1, 3), line(1, 3, 2, 3)])
                 #expect(try path.flattened(tolerance: 5).subpaths[0].segments == [line(0, 0, 1, 0), line(1, 0, 2, 3)])
-                let late = Geo.Path(subpaths: [.init(startPoint: at(0, 0), segments: [line(4, 0, 5, 0)], isClosed: false)])
+                let late = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(4, 0, 5, 0)], isClosed: false)])
                 #expect(try late.flattened(tolerance: 0.5).subpaths[0].segments == [line(0, 0, 4, 0), line(4, 0, 5, 0)])
             }
 
             @Test
             func `Segments that convert to no Bézier curve add nothing`() throws {
-                let still = Geo.Arc(center: at(5, 5), radius: 1, startAngle: Radian(_unchecked: 1), endAngle: Radian(_unchecked: 1))
-                let endless = Geo.Arc(center: at(5, 5), radius: 1, startAngle: .zero, endAngle: Radian(_unchecked: .infinity))
+                let still = Geo.Arc(center: at(5, 5), radius: 1, start: Radian(_unchecked: 1), end: Radian(_unchecked: 1))
+                let endless = Geo.Arc(center: at(5, 5), radius: 1, start: .zero, end: Radian(_unchecked: .infinity))
                 let lone = Geo.Bezier(controlPoints: [at(7, 7)])
-                let path = Geo.Path(subpaths: [.init(startPoint: at(0, 0), segments: [.arc(still), .arc(endless), .bezier(lone), line(0, 0, 1, 0)], isClosed: false)])
+                let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [.arc(still), .arc(endless), .bezier(lone), line(0, 0, 1, 0)], isClosed: false)])
                 #expect(try path.flattened(tolerance: 0.1).subpaths[0].segments == [line(0, 0, 1, 0)])
             }
 
@@ -497,7 +496,7 @@
 
             @Test
             func `An open subpath counts as closed by a straight line`() {
-                let open = Geo.Path(subpaths: [.init(startPoint: at(0, 0), segments: [line(0, 0, 4, 0), line(4, 0, 0, 4)], isClosed: false)])
+                let open = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(0, 0, 4, 0), line(4, 0, 0, 4)], isClosed: false)])
                 #expect(open.winding(around: at(1, 1)) == 1)
                 #expect(open.winding(around: at(3, 3)) == 0)
             }
@@ -505,12 +504,12 @@
             @Test
             func `A gap between segments counts as a straight line`() {
                 // The right side, from (4, 0) up to (4, 4), is a gap between the two segments.
-                let gapped = Geo.Path(subpaths: [.init(startPoint: at(0, 0), segments: [line(0, 0, 4, 0), line(4, 4, 0, 4)], isClosed: true)])
+                let gapped = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(0, 0, 4, 0), line(4, 4, 0, 4)], isClosed: true)])
                 #expect(gapped.winding(around: at(2, 2)) == 1)
                 #expect(gapped.winding(around: at(3.999, 2)) == 1)
                 #expect(gapped.winding(around: at(4.001, 2)) == 0)
                 // Here the first segment starts away from the subpath's start, at the top of the left side.
-                let late = Geo.Path(subpaths: [.init(startPoint: at(0, 0), segments: [line(0, 4, 4, 4), line(4, 4, 4, 0)], isClosed: true)])
+                let late = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(0, 4, 4, 4), line(4, 4, 4, 0)], isClosed: true)])
                 #expect(late.winding(around: at(2, 2)) == -1)
                 #expect(late.winding(around: at(-0.001, 2)) == 0)
             }
@@ -527,8 +526,8 @@
             @Test(arguments: [-0.5, 0.9, 2.0, 4.1])
             func `An arc is followed exactly wherever it starts`(start: Double) {
                 // The pieces of this arc straddle the axis directions, where the circle reaches furthest.
-                let arc = Geo.Arc(center: at(0, 0), radius: 1, startAngle: Radian(_unchecked: start), endAngle: Radian(_unchecked: start + 2 * Double.pi))
-                let path = Geo.Path(subpaths: [.init(startPoint: arc.startPoint, segments: [.arc(arc)], isClosed: true)])
+                let arc = Geo.Arc(center: at(0, 0), radius: 1, start: Radian(_unchecked: start), end: Radian(_unchecked: start + 2 * Double.pi))
+                let path = Geo.Path(subpaths: [.init(start: arc.point(at: 0), segments: [.arc(arc)], isClosed: true)])
                 [(1.0, 0.0), (0, 1), (-1, 0), (0, -1)].forEach { unit in
                     #expect(path.winding(around: at(0.999 * unit.0, 0.999 * unit.1)) == 1)
                     #expect(path.winding(around: at(1.001 * unit.0, 1.001 * unit.1)) == 0)
@@ -538,7 +537,7 @@
             @Test
             func `A curve that is one point winds around nothing, even that point`() {
                 let still = Geo.Bezier.cubic(from: at(1, 1), control1: at(1, 1), control2: at(1, 1), to: at(1, 1))
-                let path = Geo.Path(subpaths: [.init(startPoint: at(1, 1), segments: [.bezier(still)], isClosed: true)])
+                let path = Geo.Path(subpaths: [.init(start: at(1, 1), segments: [.bezier(still)], isClosed: true)])
                 #expect(path.winding(around: at(1, 1)) == 0)
                 #expect(path.winding(around: at(0, 0)) == 0)
             }
@@ -553,8 +552,8 @@
 
             @Test
             func `A half disc is bounded by its arc and its closing line`() {
-                let arc = Geo.Arc(center: at(0, 0), radius: 1, startAngle: .zero, endAngle: .pi.full)
-                let path = Geo.Path(subpaths: [.init(startPoint: at(1, 0), segments: [.arc(arc)], isClosed: true)])
+                let arc = Geo.Arc(center: at(0, 0), radius: 1, start: .zero, end: .pi.full)
+                let path = Geo.Path(subpaths: [.init(start: at(1, 0), segments: [.arc(arc)], isClosed: true)])
                 #expect(path.winding(around: at(0, 0.5)) == 1)
                 #expect(path.winding(around: at(0.7, 0.7)) == 1)
                 #expect(path.winding(around: at(0.71, 0.71)) == 0)
@@ -564,8 +563,8 @@
             @Test
             func `A rotated elliptical arc is followed exactly`() {
                 let turn = 0.5
-                let arc = Geo.Ellipse.Arc(center: at(3, 4), semiMajor: 2, semiMinor: 1, rotation: Radian(_unchecked: turn), startAngle: .zero, endAngle: .pi.two)
-                let path = Geo.Path(subpaths: [.init(startPoint: arc.startPoint, segments: [.ellipticalArc(arc)], isClosed: true)])
+                let arc = Geo.Ellipse.Arc(center: at(3, 4), semimajor: 2, semiminor: 1, rotation: Radian(_unchecked: turn), start: .zero, end: .pi.two)
+                let path = Geo.Path(subpaths: [.init(start: arc.point(at: 0), segments: [.ellipticalArc(arc)], isClosed: true)])
                 let major = (x: Double.cos(turn), y: Double.sin(turn))
                 let minor = (x: -Double.sin(turn), y: Double.cos(turn))
                 #expect(path.winding(around: at(3 + 1.99999 * major.x, 4 + 1.99999 * major.y)) == 1)
@@ -578,7 +577,7 @@
             func `A Bézier curve is followed exactly`(x: Double) {
                 // The parabola y = x² from (−1, 1) to (1, 1), closed along y = 1.
                 let curve = Geo.Bezier.quadratic(from: at(-1, 1), control: at(0, -1), to: at(1, 1))
-                let path = Geo.Path(subpaths: [.init(startPoint: at(-1, 1), segments: [.bezier(curve)], isClosed: true)])
+                let path = Geo.Path(subpaths: [.init(start: at(-1, 1), segments: [.bezier(curve)], isClosed: true)])
                 #expect(path.winding(around: at(x, x * x + 1e-9)) == 1)
                 #expect(path.winding(around: at(x, x * x - 1e-9)) == 0)
                 #expect(path.winding(around: at(x, 1 + 1e-9)) == 0)
@@ -587,7 +586,7 @@
             @Test
             func `A cubic with a loop winds around the loop`() {
                 let curve = Geo.Bezier.cubic(from: at(0, 0), control1: at(4, 3), control2: at(-3, 3), to: at(1, 0))
-                let path = Geo.Path(subpaths: [.init(startPoint: at(0, 0), segments: [.bezier(curve)], isClosed: true)])
+                let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [.bezier(curve)], isClosed: true)])
                 let flat = Geo.Path(subpaths: [polygon([(0, 0), (4, 3), (-3, 3), (1, 0)])])
                 #expect(path.winding(around: at(0.5, 0.2)) == -1)
                 #expect(path.winding(around: at(0.5, 1.6)) == 1)
@@ -598,8 +597,8 @@
             @Test(arguments: maps)
             func `Moving path and point together keeps the number, and a reflection negates it`(map: Matrix<2, 3, Double>) {
                 let curve = Geo.Bezier.cubic(from: at(4, 0), control1: at(4, 3), control2: at(1, 4), to: at(0, 4))
-                let arc = Geo.Arc(center: at(0, 0), radius: 4, startAngle: .pi.half, endAngle: Radian(_unchecked: 1.5 * Double.pi))
-                let path = Geo.Path(subpaths: [.init(startPoint: at(4, 0), segments: [.bezier(curve), .arc(arc), line(0, -4, 4, 0)], isClosed: true), square(-1, 1)])
+                let arc = Geo.Arc(center: at(0, 0), radius: 4, start: .pi.half, end: Radian(_unchecked: 1.5 * Double.pi))
+                let path = Geo.Path(subpaths: [.init(start: at(4, 0), segments: [.bezier(curve), .arc(arc), line(0, -4, 4, 0)], isClosed: true), square(-1, 1)])
                 let sign = map.linear.determinant < 0 ? -1 : 1
                 let moved = path.transformed(by: map)
                 [at(0, 0), at(2, 2), at(-3, 0.5), at(3.2, 3.2), at(-5, 0), at(1.5, -1.5), at(3, -2)].forEach { point in
@@ -615,7 +614,7 @@
                 #expect(path.winding(around: at(.nan, 1)) == 0)
                 #expect(path.winding(around: at(1, .infinity)) == 0)
                 #expect(Geo.Path(subpaths: []).winding(around: at(0, 0)) == 0)
-                #expect(Geo.Path(subpaths: [.init(startPoint: at(0, 0), segments: [], isClosed: true)]).winding(around: at(0, 0)) == 0)
+                #expect(Geo.Path(subpaths: [.init(start: at(0, 0), segments: [], isClosed: true)]).winding(around: at(0, 0)) == 0)
             }
 
             @Test(arguments: Winding.Rule.allCases)
@@ -639,42 +638,42 @@
 
             @Test(arguments: parameters)
             func `Each subpath keeps that share of its own length, from its start`(share: Double) {
-                let polyline = Geo.Path.Subpath(startPoint: at(0, 0), segments: [line(0, 0, 3, 0), line(3, 0, 3, 4)], isClosed: false)
+                let polyline = Geo.Path.Subpath(start: at(0, 0), segments: [line(0, 0, 3, 0), line(3, 0, 3, 4)], isClosed: false)
                 let path = Geo.Path(subpaths: [polyline, square(0, 2), circle(radius: 2)])
                 let trimmed = path.trimmed(to: Scale(share))
                 #expect(trimmed.subpaths.count == 3)
                 zip(path.subpaths, trimmed.subpaths).forEach { whole, part in
-                    #expect(part.startPoint == whole.startPoint)
+                    #expect(part.start == whole.start)
                     #expect(abs(part.length().underlying - share * whole.length().underlying) < 1e-9)
                 }
             }
 
             @Test
             func `Lines and arcs are cut exactly, and the closing line counts as a segment`() throws {
-                let polyline = Geo.Path.Subpath(startPoint: at(0, 0), segments: [line(0, 0, 3, 0), line(3, 0, 3, 4)], isClosed: false)
+                let polyline = Geo.Path.Subpath(start: at(0, 0), segments: [line(0, 0, 3, 0), line(3, 0, 3, 4)], isClosed: false)
                 let half = polyline.prefix(length: 5)
                 #expect(half.segments.count == 2 && !half.isClosed)
-                #expect(near(try #require(half.endPoint), at(3, 2)))
+                #expect(near(try #require(half.end), at(3, 2)))
                 let closed = square(0, 2).prefix(length: 7)
                 #expect(closed.segments.count == 4 && !closed.isClosed)
-                #expect(near(try #require(closed.endPoint), at(0, 1)))
+                #expect(near(try #require(closed.end), at(0, 1)))
                 let quarter = circle(radius: 2).prefix(length: .init(Double.pi))
-                #expect(near(try #require(quarter.endPoint), at(0, 2)))
+                #expect(near(try #require(quarter.end), at(0, 2)))
             }
 
             @Test
             func `A curve is cut where the length along it reaches the share`() throws {
                 let curve = Geo.Bezier(controlPoints: [at(0, 0), at(1, 3), at(4, 3), at(5, 0)])
-                let subpath = Geo.Path.Subpath(startPoint: at(0, 0), segments: [.bezier(curve)], isClosed: false)
+                let subpath = Geo.Path.Subpath(start: at(0, 0), segments: [.bezier(curve)], isClosed: false)
                 let whole = subpath.length().underlying
                 let part = subpath.prefix(length: .init(whole * 0.3))
                 #expect(abs(part.length().underlying - whole * 0.3) < 1e-9)
                 let mirrored = subpath.prefix(length: .init(whole * 0.5))
-                #expect(near(try #require(mirrored.endPoint), at(2.5, 2.25), within: 1e-3))
-                let ellipse = Geo.Ellipse.Arc(center: at(0, 0), semiMajor: 3, semiMinor: 1, rotation: .zero, startAngle: .zero, endAngle: Radian(_unchecked: Double.pi))
-                let arc = Geo.Path.Subpath(startPoint: at(3, 0), segments: [.ellipticalArc(ellipse)], isClosed: false)
+                #expect(near(try #require(mirrored.end), at(2.5, 2.25), within: 1e-3))
+                let ellipse = Geo.Ellipse.Arc(center: at(0, 0), semimajor: 3, semiminor: 1, rotation: .zero, start: .zero, end: Radian(_unchecked: Double.pi))
+                let arc = Geo.Path.Subpath(start: at(3, 0), segments: [.ellipticalArc(ellipse)], isClosed: false)
                 let top = arc.prefix(length: .init(arc.length().underlying / 2))
-                #expect(near(try #require(top.endPoint), at(0, 1), within: 1e-3))
+                #expect(near(try #require(top.end), at(0, 1), within: 1e-3))
             }
 
             @Test
@@ -684,7 +683,7 @@
                 #expect(path.trimmed(to: Scale(3)) == path)
                 let none = path.trimmed(to: Scale(0))
                 #expect(none.subpaths.allSatisfy { $0.segments.isEmpty && !$0.isClosed })
-                #expect(none.subpaths.map(\.startPoint) == path.subpaths.map(\.startPoint))
+                #expect(none.subpaths.map(\.start) == path.subpaths.map(\.start))
                 #expect(path.trimmed(to: Scale(-1)) == none)
                 #expect(length(path.trimmed(to: Scale(0.5))) > 0)
             }

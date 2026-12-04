@@ -6,7 +6,6 @@
     @testable import Geometry
     import Affine
     import Space
-    import Geometry_Test_Support
     import Linear
     import Testing
 
@@ -268,16 +267,16 @@
             let b: Geometry<Double, Void>.Rectangle = .init(x: 50, y: 50, width: 50, height: 50)
 
             let union = a.union(b)
-            #expect(union.minX == 0)
-            #expect(union.minY == 0)
-            #expect(union.maxX == 100)
-            #expect(union.maxY == 100)
+            #expect(union.llx == 0)
+            #expect(union.lly == 0)
+            #expect(union.urx == 100)
+            #expect(union.ury == 100)
         }
 
         @Test
         func `Rectangle inset`() {
             let rect: Geometry<Double, Void>.Rectangle = .init(x: 0, y: 0, width: 100, height: 100)
-            let inset = rect.insetBy(dx: 10, dy: 20)
+            let inset = rect.inset(dx: 10, dy: 20)
 
             #expect(inset.llx == 10)
             #expect(inset.lly == 20)
@@ -288,8 +287,8 @@
         @Test
         func `Rectangle center`() {
             let rect: Geometry<Double, Void>.Rectangle = .init(x: 0, y: 0, width: 100, height: 100)
-            #expect(rect.midX == 50)
-            #expect(rect.midY == 50)
+            #expect(rect.center.x == 50)
+            #expect(rect.center.y == 50)
             #expect(rect.center.x == 50)
             #expect(rect.center.y == 50)
         }

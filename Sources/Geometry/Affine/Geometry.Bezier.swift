@@ -1,4 +1,5 @@
 #if Affine
+    public import Cardinal
     public import Matrix
     public import Affine
     public import Displacement
@@ -28,34 +29,6 @@
 
     extension Geometry.Bezier: Sendable where Scalar: Sendable {}
 
-    extension Geometry.Bezier {
-
-        public struct Segment {
-
-            public let start: Geometry.Point<2>
-
-            public let control1: Geometry.Point<2>
-
-            public let control2: Geometry.Point<2>
-
-            public let end: Geometry.Point<2>
-
-            @inlinable
-            public init(
-                start: Geometry.Point<2>,
-                control1: Geometry.Point<2>,
-                control2: Geometry.Point<2>,
-                end: Geometry.Point<2>
-            ) {
-                self.start = start
-                self.control1 = control1
-                self.control2 = control2
-                self.end = end
-            }
-        }
-    }
-
-    extension Geometry.Bezier.Segment: Sendable where Scalar: Sendable {}
     extension Geometry.Bezier: Equatable where Scalar: Equatable {}
     extension Geometry.Bezier: Hashable where Scalar: Hashable {}
 
@@ -67,16 +40,24 @@
 
         @inlinable
 
-        public var degree: Int { max(0, controlPoints.count - 1) }
+        public var degree: Int { controlPoints.indices.last ?? 0 }
 
         @inlinable
         public var isValid: Bool { controlPoints.count >= 2 }
 
         @inlinable
-        public var startPoint: Geometry.Point<2>? { controlPoints.first }
+        public var start: Geometry.Point<2>? { controlPoints.first }
+
+        @available(*, deprecated, renamed: "start")
+        @inlinable
+        public var startPoint: Geometry.Point<2>? { start }
 
         @inlinable
-        public var endPoint: Geometry.Point<2>? { controlPoints.last }
+        public var end: Geometry.Point<2>? { controlPoints.last }
+
+        @available(*, deprecated, renamed: "end")
+        @inlinable
+        public var endPoint: Geometry.Point<2>? { end }
     }
 
     extension Geometry.Bezier {
@@ -173,19 +154,40 @@
             return (Self(controlPoints: leftPoints), Self(controlPoints: rightPoints))
         }
 
+        /// The points at `segments` + 1 evenly spaced parameters, from 0 to 1; empty for zero segments.
+        @inlinable
+        public func subdivide(into segments: Cardinal) -> [Geometry.Point<2>] {
+            .init(subdividing: self, into: segments)
+        }
+
+        @available(*, deprecated, message: "rewrite: subdivide(into: Cardinal(UInt(clamping: $0)))")
+        @_disfavoredOverload
         @inlinable
         public func subdivide(into segments: Int) -> [Geometry.Point<2>] {
-            .init(subdividing: self, into: segments)
+            subdivide(into: Cardinal(UInt(clamping: segments)))
         }
     }
 
     extension Array {
 
+        @available(*, deprecated, message: "rewrite: .init(subdividing: $0, into: Cardinal(UInt(clamping: $1)))")
+        @_disfavoredOverload
         @inlinable
         public init<Scalar: FloatingPoint, Space>(
             subdividing bezier: Geometry<Scalar, Space>.Bezier,
             into segments: Int
         ) where Element == Geometry<Scalar, Space>.Point<2> {
+            self.init(subdividing: bezier, into: Cardinal(UInt(clamping: segments)))
+        }
+
+        /// The points of `bezier` at `segments` + 1 evenly spaced parameters, from 0 to 1; empty for zero
+        /// segments.
+        @inlinable
+        public init<Scalar: FloatingPoint, Space>(
+            subdividing bezier: Geometry<Scalar, Space>.Bezier,
+            into count: Cardinal
+        ) where Element == Geometry<Scalar, Space>.Point<2> {
+            let segments = Int(bitPattern: count)
             guard segments > 0 else {
                 self = []
                 return
@@ -234,8 +236,16 @@
 
     extension Geometry.Bezier where Scalar: FloatingPoint {
 
+        @available(*, deprecated, message: "rewrite: length(segments: Cardinal(UInt(clamping: $0)))")
+        @_disfavoredOverload
         @inlinable
-        public func length(segments: Int = 100) -> Geometry.ArcLength {
+        public func length(segments: Int) -> Geometry.ArcLength {
+            length(segments: Cardinal(UInt(clamping: segments)))
+        }
+
+        /// The length of the polyline through `segments` + 1 points of the curve; zero for zero segments.
+        @inlinable
+        public func length(segments: Cardinal = 100) -> Geometry.ArcLength {
             let points = subdivide(into: segments)
             guard points.count >= 2 else { return .zero }
 
@@ -262,7 +272,7 @@
 
         @inlinable
         public func scaled(by factor: Scale<1, Scalar>) -> Self? {
-            guard let start = startPoint else { return nil }
+            guard let start else { return nil }
             return scaled(by: factor, about: start)
         }
 
@@ -293,8 +303,8 @@
 
             let cx: Scalar = ellipse.center.x.underlying
             let cy: Scalar = ellipse.center.y.underlying
-            let a: Scalar = ellipse.semiMajor.underlying
-            let b: Scalar = ellipse.semiMinor.underlying
+            let a: Scalar = ellipse.semimajor.underlying
+            let b: Scalar = ellipse.semiminor.underlying
             let cosR: Scalar = ellipse.rotation.cos.value
             let sinR: Scalar = ellipse.rotation.sin.value
 
@@ -364,7 +374,7 @@
         public static func derivative(of bezier: Bezier, at t: Scale<1, Scalar>) -> Vector<2>? {
             guard bezier.controlPoints.count >= 2 else { return nil }
 
-            let n = Scalar(bezier.controlPoints.count - 1)
+            let n = Scalar(bezier.controlPoints.dropFirst().count)
 
             var derivPoints: [Point<2>] = []
             derivPoints.reserveCapacity(bezier.controlPoints.dropLast().count)

@@ -5,7 +5,6 @@
     import Quantizer
     @testable import Geometry
     import Affine
-    import Geometry_Test_Support
     import Linear
     import Testing
 
@@ -325,7 +324,7 @@
                     start: .init(x: 0, y: 0),
                     end: .init(x: 3, y: 4)
                 )
-                #expect(Geometry.lengthSquared(of: segment) == 25)
+                #expect(Geometry.vector(of: segment).lengthSquared == 25)
             }
 
             @Test

@@ -21,21 +21,21 @@
 
             public var radius: Radius
 
-            public var startAngle: Radian<Scalar>
+            public var start: Radian<Scalar>
 
-            public var endAngle: Radian<Scalar>
+            public var end: Radian<Scalar>
 
             @inlinable
             public init(
                 center: consuming Point<2>,
                 radius: consuming Radius,
-                startAngle: consuming Radian<Scalar>,
-                endAngle: consuming Radian<Scalar>
+                start: consuming Radian<Scalar>,
+                end: consuming Radian<Scalar>
             ) {
                 self.center = center
                 self.radius = radius
-                self.startAngle = startAngle
-                self.endAngle = endAngle
+                self.start = start
+                self.end = end
             }
         }
     }
@@ -50,49 +50,111 @@
     extension Geometry.Arc: Hashable where Scalar: Hashable {}
 
     #if !hasFeature(Embedded)
-        extension Geometry.Arc: Codable where Scalar: Codable {}
+        extension Geometry.Arc: Codable where Scalar: Codable {
+            private enum CodingKeys: String, CodingKey {
+                case center, radius
+                case start = "startAngle"
+                case end = "endAngle"
+            }
+        }
     #endif
 
+    extension Geometry.Arc {
+
+        @available(*, deprecated, renamed: "init(center:radius:start:end:)")
+        @inlinable
+        public init(
+            center: consuming Geometry.Point<2>,
+            radius: consuming Geometry.Radius,
+            startAngle: consuming Radian<Scalar>,
+            endAngle: consuming Radian<Scalar>
+        ) {
+            self.init(center: center, radius: radius, start: startAngle, end: endAngle)
+        }
+
+        @available(*, deprecated, renamed: "start")
+        @inlinable
+        public var startAngle: Radian<Scalar> {
+            get { start }
+            set { start = newValue }
+        }
+
+        @available(*, deprecated, renamed: "end")
+        @inlinable
+        public var endAngle: Radian<Scalar> {
+            get { end }
+            set { end = newValue }
+        }
+    }
+
     extension Geometry.Arc where Scalar: BinaryFloatingPoint {
+
+        @available(*, deprecated, renamed: "semicircle(center:radius:start:)")
+        @inlinable
+        public static func semicircle(
+            center: Geometry.Point<2>,
+            radius: Geometry.Radius,
+            startAngle: Radian<Scalar>
+        ) -> Self {
+            semicircle(center: center, radius: radius, start: startAngle)
+        }
 
         @inlinable
         public static func semicircle(
             center: Geometry.Point<2>,
             radius: Geometry.Radius,
-            startAngle: Radian<Scalar> = .zero
+            start: Radian<Scalar> = .zero
         ) -> Self {
             Self(
                 center: center,
                 radius: radius,
-                startAngle: startAngle,
-                endAngle: startAngle + .pi.full
+                start: start,
+                end: start + .pi.full
             )
         }
     }
 
     extension Geometry.Arc where Scalar: BinaryFloatingPoint {
 
+        @available(*, deprecated, renamed: "circle(center:radius:)")
         @inlinable
         public static func fullCircle(center: Geometry.Point<2>, radius: Geometry.Radius) -> Self {
+            circle(center: center, radius: radius)
+        }
+
+        /// The whole circle, as an arc from angle zero once around counterclockwise.
+        @inlinable
+        public static func circle(center: Geometry.Point<2>, radius: Geometry.Radius) -> Self {
             Self(
                 center: center,
                 radius: radius,
-                startAngle: .zero,
-                endAngle: .pi.two
+                start: .zero,
+                end: .pi.two
             )
         }
 
+        @available(*, deprecated, renamed: "quadrant(center:radius:start:)")
         @inlinable
         public static func quarterCircle(
             center: Geometry.Point<2>,
             radius: Geometry.Radius,
             startAngle: Radian<Scalar> = .zero
         ) -> Self {
+            quadrant(center: center, radius: radius, start: startAngle)
+        }
+
+        /// A quarter of the circle, from `start` a quarter turn counterclockwise.
+        @inlinable
+        public static func quadrant(
+            center: Geometry.Point<2>,
+            radius: Geometry.Radius,
+            start: Radian<Scalar> = .zero
+        ) -> Self {
             Self(
                 center: center,
                 radius: radius,
-                startAngle: startAngle,
-                endAngle: startAngle + .pi.half
+                start: start,
+                end: start + .pi.half
             )
         }
     }
@@ -101,7 +163,7 @@
 
         @inlinable
         public var sweep: Radian<Scalar> {
-            endAngle - startAngle
+            end - start
         }
 
         @inlinable
@@ -120,26 +182,29 @@
 
     extension Geometry.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
+        @available(*, deprecated, message: "rewrite: point(at: 0)")
         @inlinable
         public var startPoint: Geometry.Point<2> {
 
             Geometry.Point(
-                x: center.x + radius * startAngle.cos,
-                y: center.y + radius * startAngle.sin
+                x: center.x + radius * start.cos,
+                y: center.y + radius * start.sin
             )
         }
 
+        @available(*, deprecated, message: "rewrite: point(at: 1)")
         @inlinable
         public var endPoint: Geometry.Point<2> {
             Geometry.Point(
-                x: center.x + radius * endAngle.cos,
-                y: center.y + radius * endAngle.sin
+                x: center.x + radius * end.cos,
+                y: center.y + radius * end.sin
             )
         }
 
+        @available(*, deprecated, message: "rewrite: point(at: 0.5)")
         @inlinable
         public var midPoint: Geometry.Point<2> {
-            let midAngle = (startAngle + endAngle) / 2
+            let midAngle = (start + end) / 2
             return Geometry.Point(
                 x: center.x + radius * midAngle.cos,
                 y: center.y + radius * midAngle.sin
@@ -149,9 +214,10 @@
 
     extension Geometry.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
+        /// The point a share `t` of the way along the arc: its start at 0, its end at 1, both exactly.
         @inlinable
         public func point(at t: Scale<1, Scalar>) -> Geometry.Point<2> {
-            let angle = startAngle + t * sweep
+            let angle = t.value == 1 ? end : start + t * sweep
             return Geometry.Point(
                 x: center.x + radius * angle.cos,
                 y: center.y + radius * angle.sin
@@ -160,7 +226,7 @@
 
         @inlinable
         public func tangent(at t: Scale<1, Scalar>) -> Geometry.Vector<2> {
-            let angle = startAngle + t * sweep
+            let angle = start + t * sweep
 
             let sign: Scalar = sweep.underlying >= 0 ? 1 : -1
             return Geometry.Vector(
@@ -182,13 +248,20 @@
     extension Geometry.Arc where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
         @inlinable
-        public var boundingBox: Geometry.Rectangle { Geometry.boundingBox(of: self) }
+        public var boundingBox: Geometry.Rectangle { Geometry.bounds(of: self) }
     }
 
     extension Geometry where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
+        @available(*, deprecated, renamed: "bounds(of:)")
         @inlinable
         public static func boundingBox(of arc: Arc) -> Rectangle {
+            bounds(of: arc)
+        }
+
+        /// The smallest rectangle that holds the arc.
+        @inlinable
+        public static func bounds(of arc: Arc) -> Rectangle {
             let cx = arc.center.x.underlying
             let cy = arc.center.y.underlying
             let r = arc.radius.underlying
@@ -202,13 +275,13 @@
                 )
             }
 
-            var minX = min(arc.startPoint.x.underlying, arc.endPoint.x.underlying)
-            var maxX = max(arc.startPoint.x.underlying, arc.endPoint.x.underlying)
-            var minY = min(arc.startPoint.y.underlying, arc.endPoint.y.underlying)
-            var maxY = max(arc.startPoint.y.underlying, arc.endPoint.y.underlying)
+            var minX = min(arc.point(at: 0).x.underlying, arc.point(at: 1).x.underlying)
+            var maxX = max(arc.point(at: 0).x.underlying, arc.point(at: 1).x.underlying)
+            var minY = min(arc.point(at: 0).y.underlying, arc.point(at: 1).y.underlying)
+            var maxY = max(arc.point(at: 0).y.underlying, arc.point(at: 1).y.underlying)
 
-            let start = arc.startAngle.normalized
-            let end = arc.endAngle.normalized
+            let start = arc.start.normalized
+            let end = arc.end.normalized
             let sweep = arc.sweep.underlying
 
             func containsAngle(_ angle: Radian<Scalar>) -> Bool {
@@ -266,8 +339,8 @@
         @inlinable
         func angleIsInArc(_ angle: Radian<Scalar>) -> Bool {
             let normAngle = angle.normalized
-            let normStart = startAngle.normalized
-            let normEnd = endAngle.normalized
+            let normStart = start.normalized
+            let normEnd = end.normalized
 
             guard sweep.underlying >= 0 else {
                 guard normStart >= normEnd else {
@@ -297,8 +370,8 @@
             let maxAngle = Scalar.pi / 2
 
             let segmentDemand = (abs(sweepRaw) / maxAngle).rounded(.up)
-            guard arc.startAngle.underlying.isFinite,
-                arc.endAngle.underlying.isFinite,
+            guard arc.start.underlying.isFinite,
+                arc.end.underlying.isFinite,
                 sweepRaw.isFinite,
                 segmentDemand <= Scalar(Geometry<Scalar, Space>.arcBezierSegmentLimit)
             else {
@@ -312,7 +385,7 @@
             var beziers: [Geometry<Scalar, Space>.Bezier] = []
             beziers.reserveCapacity(segmentCount)
 
-            var currentAngle = arc.startAngle
+            var currentAngle = arc.start
 
             for _ in 0..<segmentCount {
                 let nextAngle: Radian<Scalar> = currentAngle + Radian(_unchecked: segmentAngle)
@@ -336,10 +409,10 @@
             Space
         >(
             arc: Geometry<Scalar, Space>.Arc,
-            from startAngle: Radian<Scalar>,
-            to endAngle: Radian<Scalar>
+            from start: Radian<Scalar>,
+            to end: Radian<Scalar>
         ) -> Geometry<Scalar, Space>.Bezier where Element == Geometry<Scalar, Space>.Bezier {
-            let sweepRaw = (endAngle - startAngle).underlying
+            let sweepRaw = (end - start).underlying
             let halfSweepRaw = sweepRaw / 2
 
             let halfAngle = Radian<Scalar>(_unchecked: halfSweepRaw / 2)
@@ -349,10 +422,10 @@
             let cy = arc.center.y.underlying
             let r = arc.radius.underlying
 
-            let cosStart = startAngle.cos.value
-            let sinStart = startAngle.sin.value
-            let cosEnd = endAngle.cos.value
-            let sinEnd = endAngle.sin.value
+            let cosStart = start.cos.value
+            let sinStart = start.sin.value
+            let cosEnd = end.cos.value
+            let sinEnd = end.sin.value
 
             let p0x = cx + r * cosStart
             let p0y = cy + r * sinStart
@@ -405,8 +478,8 @@
             return Self(
                 center: try relationship.translated(center, by: Displacement::Displacement(components: Vector::Vector(vector.components))),
                 radius: radius,
-                startAngle: startAngle,
-                endAngle: endAngle
+                start: start,
+                end: end
             )
         }
 
@@ -415,14 +488,14 @@
             Self(
                 center: center,
                 radius: radius * factor,
-                startAngle: startAngle,
-                endAngle: endAngle
+                start: start,
+                end: end
             )
         }
 
         @inlinable
         public var reversed: Self {
-            Self(center: center, radius: radius, startAngle: endAngle, endAngle: startAngle)
+            Self(center: center, radius: radius, start: end, end: start)
         }
     }
 
@@ -436,8 +509,8 @@
             self.init(
                 center: try Geometry<Scalar, Space>.Point<2>(other.center, transform),
                 radius: try other.radius.map(transform),
-                startAngle: Radian(_unchecked: try transform(other.startAngle.underlying)),
-                endAngle: Radian(_unchecked: try transform(other.endAngle.underlying))
+                start: Radian(_unchecked: try transform(other.start.underlying)),
+                end: Radian(_unchecked: try transform(other.end.underlying))
             )
         }
 
@@ -448,8 +521,8 @@
             .init(
                 center: try center.map(transform),
                 radius: try radius.map(transform),
-                startAngle: Radian(_unchecked: try transform(startAngle.underlying)),
-                endAngle: Radian(_unchecked: try transform(endAngle.underlying))
+                start: Radian(_unchecked: try transform(start.underlying)),
+                end: Radian(_unchecked: try transform(end.underlying))
             )
         }
     }

@@ -5,7 +5,6 @@
     import Quantizer
     @testable import Geometry
     import Space
-    import Geometry_Test_Support
     import Testing
 
     @testable import Affine
@@ -122,7 +121,7 @@
 
             @Test
             func `Circle from non-circular ellipse returns nil`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiMajor: 10, semiMinor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
                 let circle = Geometry<Double, Void>.Circle(ellipse)
                 #expect(circle == nil)
             }
@@ -182,7 +181,7 @@
                     center: .init(x: 10, y: 20),
                     radius: 5
                 )
-                let bbox = Geometry.boundingBox(of: circle)
+                let bbox = Geometry.bounds(of: circle)
                 #expect(bbox.llx == X(5))
                 #expect(bbox.lly == Y(15))
                 #expect(bbox.urx == X(15))
@@ -263,14 +262,14 @@
             func `Contains interior using containsInterior`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 10)
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 3, y: 4)
-                #expect(circle.containsInterior(point))
+                #expect(circle.contains(point, edge: .excluded))
             }
 
             @Test
             func `Boundary point not strictly interior`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 3, y: 4)
-                #expect(!circle.containsInterior(point))
+                #expect(!circle.contains(point, edge: .excluded))
             }
 
             @Test
@@ -324,7 +323,7 @@
             func `Closest point to exterior point`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
                 let exterior: Geometry<Double, Void>.Point<2> = .init(x: 10, y: 0)
-                let closest = circle.closestPoint(to: exterior)
+                let closest = circle.closest(to: exterior)
                 #expect(isApprox(closest.x, X(5)))
                 #expect(isApprox(closest.y, Y(0)))
             }
@@ -332,7 +331,7 @@
             @Test
             func `Closest point when query point is at center`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let closest = circle.closestPoint(to: circle.center)
+                let closest = circle.closest(to: circle.center)
 
                 #expect(isApprox(closest.x, X(5)))
                 #expect(isApprox(closest.y, Y(0)))
@@ -541,7 +540,7 @@
             @Test
             func `Bezier start point`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let startPoint = circle.bezierStartPoint
+                let startPoint = circle.point(at: .zero)
                 #expect(isApprox(startPoint.x, X(5)))
                 #expect(isApprox(startPoint.y, Y(0)))
             }

@@ -13,9 +13,6 @@ let package = Package(
     ],
     products: [
         .library(name: "Geometry", targets: ["Geometry"]),
-        .library(name: "Geometry Standard Library Integration", targets: ["Geometry Standard Library Integration"]),
-        .library(name: "Geometry Foundation Library Integration", targets: ["Geometry Foundation Library Integration"]),
-        .library(name: "Geometry Test Support", targets: ["Geometry Test Support"]),
         .library(name: "Geometry Boundary", targets: ["Geometry Boundary"]),
     ],
     traits: [
@@ -96,48 +93,24 @@ let package = Package(
             ],
             path: "Sources/Geometry"
         ),
-        .target(
-            name: "Geometry Standard Library Integration",
-            dependencies: [
-                .target(name: "Geometry")
-            ],
-            path: "Sources/Geometry Standard Library Integration"
-        ),
-        .target(
-            name: "Geometry Foundation Library Integration",
-            dependencies: [
-                .target(name: "Geometry"),
-                .target(name: "Geometry Standard Library Integration"),
-            ],
-            path: "Sources/Geometry Foundation Library Integration"
-        ),
-        .target(
-            name: "Geometry Test Support",
-            dependencies: [
-                .target(name: "Geometry")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Geometry Tests",
             dependencies: [
-                .target(name: "Geometry")
-            ],
-            path: "Tests/Geometry Tests"
-        ),
-        .testTarget(
-            name: "Geometry Affine Integration Tests",
-            dependencies: [
-                .target(name: "Geometry"), .target(name: "Geometry Test Support"), .product(name: "Affine", package: "affine"),
-                .product(name: "Space", package: "space"), .product(name: "Linear", package: "linear"),
+                .target(name: "Geometry"),
+                .product(name: "Affine", package: "affine"),
+                .product(name: "Space", package: "space"),
+                .product(name: "Linear", package: "linear"),
                 .product(name: "Numeric", package: "numeric"),
-                .product(name: "Quantizer", package: "quantizer"), .product(name: "Scale", package: "scale"),
+                .product(name: "Quantizer", package: "quantizer"),
+                .product(name: "Scale", package: "scale"),
                 .product(name: "Displacement", package: "displacement"),
-                .product(name: "Vector", package: "vector"), .product(name: "Segment", package: "segment"),
-                .product(name: "Matrix", package: "matrix"), .product(name: "Direction", package: "direction"),
+                .product(name: "Vector", package: "vector"),
+                .product(name: "Segment", package: "segment"),
+                .product(name: "Matrix", package: "matrix"),
+                .product(name: "Direction", package: "direction"),
                 .product(name: "Cardinal", package: "cardinal"),
             ],
-            path: "Tests/Geometry Affine Integration Tests"
+            path: "Tests/Geometry Tests"
         ),
         .target(
             name: "Geometry Boundary",

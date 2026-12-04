@@ -1,7 +1,6 @@
 #if Affine
     import Direction
     @testable import Geometry
-    import Geometry_Test_Support
     import Numeric
     import Testing
 
@@ -17,23 +16,23 @@
         Geo.Arc(
             center: center,
             radius: .init(radius),
-            startAngle: Radian(_unchecked: start),
-            endAngle: Radian(_unchecked: start + sweep)
+            start: Radian(_unchecked: start),
+            end: Radian(_unchecked: start + sweep)
         )
     }
 
     private func area(_ path: Geo.Path) throws(Geo.Path.Error) -> Double {
         let flat = try path.flattened(tolerance: 1e-5)
         return flat.subpaths.reduce(0) { total, subpath in
-            var points = [subpath.startPoint]
-            points.append(contentsOf: subpath.segments.compactMap(\.endPoint))
-            points.append(subpath.startPoint)
+            var points = [subpath.start]
+            points.append(contentsOf: subpath.segments.compactMap(\.end))
+            points.append(subpath.start)
             return total + zip(points, points.dropFirst()).reduce(0) { $0 + ($1.0[0] * $1.1[1] - $1.1[0] * $1.0[1]) / 2 }
         }
     }
 
     @Suite
-    struct `Geometry.Path arc and sector Tests` {
+    struct `Sector Tests` {
         static let sweeps = [0.4, Double.pi / 2, -2.2, 2 * Double.pi, 3 * Double.pi]
 
         @Test(arguments: sweeps)
@@ -42,8 +41,8 @@
             let path = Geo.Path(arc)
             let subpath = path.subpaths[0]
             #expect(path.subpaths.count == 1 && !subpath.isClosed)
-            #expect(near(subpath.startPoint, at(2 + 3 * Double.cos(0.7), -1 + 3 * Double.sin(0.7))))
-            let end = try #require(subpath.endPoint)
+            #expect(near(subpath.start, at(2 + 3 * Double.cos(0.7), -1 + 3 * Double.sin(0.7))))
+            let end = try #require(subpath.end)
             #expect(near(end, at(2 + 3 * Double.cos(0.7 + sweep), -1 + 3 * Double.sin(0.7 + sweep))))
         }
 
@@ -57,7 +56,7 @@
         func `A sector's area is half the radius squared times its sweep`(sweep: Double) throws {
             let path = Geo.Path(sector: arc(at(1, 4), 2, from: 0.3, through: sweep))
             #expect(path.subpaths.count == 1 && path.subpaths[0].isClosed)
-            #expect(path.subpaths[0].startPoint == at(1, 4))
+            #expect(path.subpaths[0].start == at(1, 4))
             #expect(abs(abs(try area(path)) - 2 * abs(sweep)) < 1e-3)
             #expect(try area(path) * sweep > 0)
         }

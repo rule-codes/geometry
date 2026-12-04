@@ -5,7 +5,6 @@
     import Quantizer
     @testable import Geometry
     import Space
-    import Geometry_Test_Support
     import Testing
 
     private enum TestSpace: Quantizer::Quantized {}

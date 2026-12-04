@@ -28,6 +28,8 @@
 
         /// Samples a Catmull-Rom spline through `points` with spacing `step`.
         @inlinable
+        // swift-linter:disable:next compound identifier
+        // REASON: the spline is named for Edwin Catmull and Raphael Rom (1974); `catmullRom` is that name.
         public static func catmullRom(
             _ points: [Geometry.Point<2>],
             closure: Closure,
