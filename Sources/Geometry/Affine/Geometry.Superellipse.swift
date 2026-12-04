@@ -85,7 +85,7 @@
                     points.append(at(x, y))
                     return
                 }
-                for step in 0...count {
+                (0...count).forEach { step in
                     let angle = (Scalar(quarter) + Scalar(step) / Scalar(count)) * Scalar.pi / 2
                     let c = Scalar.cos(angle)
                     let s = Scalar.sin(angle)

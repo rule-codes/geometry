@@ -57,7 +57,7 @@
                 var container = try decoder.unkeyedContainer()
                 let first = try container.decode(Geometry.Point<2>.self)
                 var verts = InlineArray<N, Geometry.Point<2>>(repeating: first)
-                for i in 1..<N {
+                try (1..<N).forEach { i in
                     verts[i] = try container.decode(Geometry.Point<2>.self)
                 }
                 self.vertices = verts
@@ -65,7 +65,7 @@
 
             public func encode(to encoder: any Encoder) throws {
                 var container = encoder.unkeyedContainer()
-                for i in 0..<N {
+                try (0..<N).forEach { i in
                     try container.encode(vertices[i])
                 }
             }

@@ -20,7 +20,7 @@ let package = Package(
     ],
     traits: [
         .trait(name: "Boundary", description: "Boundary integration", enabledTraits: ["Affine"]),
-        .trait(name: "Affine", description: "Affine integration")
+        .trait(name: "Affine", description: "Affine integration"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/inset", branch: "main"),
