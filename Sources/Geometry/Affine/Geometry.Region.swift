@@ -114,15 +114,18 @@
             case .ball(let circle):
                 let radius = abs(circle.radius.underlying)
                 return (circle.center[0] - radius, circle.center[1] - radius, circle.center[0] + radius, circle.center[1] + radius)
+
             case .superellipse(let shape):
                 let rectangle = shape.rectangle
                 let xs = (rectangle.llx.underlying, rectangle.urx.underlying)
                 let ys = (rectangle.lly.underlying, rectangle.ury.underlying)
                 return (Swift.min(xs.0, xs.1), Swift.min(ys.0, ys.1), Swift.max(xs.0, xs.1), Swift.max(ys.0, ys.1))
+
             case .rectangle(let rectangle, _):
                 let xs = (rectangle.llx.underlying, rectangle.urx.underlying)
                 let ys = (rectangle.lly.underlying, rectangle.ury.underlying)
                 return (Swift.min(xs.0, xs.1), Swift.min(ys.0, ys.1), Swift.max(xs.0, xs.1), Swift.max(ys.0, ys.1))
+
             case .path(let path):
                 var box: (Scalar, Scalar, Scalar, Scalar)?
                 for subpath in path.subpaths {
@@ -134,6 +137,7 @@
                     }
                 }
                 return box
+
             case .union(let regions, let radius):
                 var box: (Scalar, Scalar, Scalar, Scalar)?
                 for region in regions {
