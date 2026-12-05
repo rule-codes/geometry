@@ -17,7 +17,7 @@
         func `The edge is the outer radius toward a point and the inner toward a notch`() throws {
             let star = try #require(Geo.Star(points: 5, outer: 2, inner: 0.8))
             (0..<10).forEach { index in
-                let angle = Radian<Double>(Double.pi * Double(index) / 5)
+                let angle = Angle.Radian.Value<Double>(Double.pi * Double(index) / 5)
                 let expected = index.isMultiple(of: 2) ? 2.0 : 0.8
                 #expect(abs(star.radius(at: angle).underlying - expected) < 1e-12)
             }
@@ -29,7 +29,7 @@
             let corners = star.vertices
             (1..<20).forEach { step in
                 let angle = Double.pi / 6 * Double(step) / 20
-                let reach = star.radius(at: Radian(angle)).underlying
+                let reach = star.radius(at: Angle.Radian.Value(angle)).underlying
                 let (x, y) = (reach * Double.cos(angle), reach * Double.sin(angle))
                 let (a, b) = (corners[0], corners[1])
                 let cross = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])
@@ -41,17 +41,17 @@
         func `The edge repeats with each point and mirrors about it`() throws {
             let star = try #require(Geo.Star(points: 3, outer: 1, inner: 0.5))
             for angle in [0.1, 0.7, 1.3, -0.4, 9.0] {
-                let here = star.radius(at: Radian(angle)).underlying
-                #expect(abs(here - star.radius(at: Radian(angle + 2 * Double.pi / 3)).underlying) < 1e-12)
-                #expect(abs(here - star.radius(at: Radian(-angle)).underlying) < 1e-12)
+                let here = star.radius(at: Angle.Radian.Value(angle)).underlying
+                #expect(abs(here - star.radius(at: Angle.Radian.Value(angle + 2 * Double.pi / 3)).underlying) < 1e-12)
+                #expect(abs(here - star.radius(at: Angle.Radian.Value(-angle)).underlying) < 1e-12)
             }
         }
 
         @Test
         func `With the inner radius at the polygon's inradius the star is the regular polygon`() throws {
-            let square = try #require(Geo.Star(points: 4, outer: 1, inner: .init(Double.cos(Double.pi / 4))))
+            let square = try #require(Geo.Star(points: 4, outer: 1, inner: .quantized(Double.cos(Double.pi / 4))))
             for angle in stride(from: 0.0, through: 1.5, by: 0.1) {
-                let reach = square.radius(at: Radian(angle)).underlying
+                let reach = square.radius(at: Angle.Radian.Value(angle)).underlying
                 #expect(abs(reach * Double.cos(angle - Double.pi / 4) - Double.cos(Double.pi / 4)) < 1e-12)
             }
         }

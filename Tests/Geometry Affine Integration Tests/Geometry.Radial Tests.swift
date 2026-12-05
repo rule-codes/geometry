@@ -19,7 +19,7 @@
     struct `Geometry.Radial Tests` {
         @Test
         func `Samples lie at the radius in evenly spread directions, the first on the positive x axis`() {
-            let wobble = Geo.Radial { angle in .init(2 + Double.cos(3 * angle.underlying)) }
+            let wobble = Geo.Radial { angle in .quantized(2 + Double.cos(3 * angle.underlying)) }
             let center = at(1, -2)
             let corners = wobble.vertices(about: center, count: 12)
             #expect(corners.count == 12)
@@ -35,7 +35,7 @@
         func `A circle has its radius in every direction`() {
             let circle = Geo.Radial(radius: 3)
             for angle in [0.0, 0.4, 2.0, -5.0] {
-                #expect(circle.radius(at: Radian(angle)) == 3)
+                #expect(circle.radius(at: Angle.Radian.Value(angle)) == 3)
             }
         }
 
@@ -54,14 +54,14 @@
             let from = Geo.Radial(radius: 1)
             let to = Geo.Radial(star)
             for angle in [0.0, 0.3, 1.1, 4.0] {
-                let r0 = from.radius(at: Radian(angle)).underlying
-                let r1 = to.radius(at: Radian(angle)).underlying
+                let r0 = from.radius(at: Angle.Radian.Value(angle)).underlying
+                let r1 = to.radius(at: Angle.Radian.Value(angle)).underlying
                 for t in [0.0, 0.25, 1.0, 1.5, -0.5] {
-                    let mixed = from.mixed(to: to, at: Scale(t)).radius(at: Radian(angle)).underlying
+                    let mixed = from.mixed(to: to, at: Scale(t)).radius(at: Angle.Radian.Value(angle)).underlying
                     #expect(abs(mixed - (r0 + t * (r1 - r0))) < 1e-12)
                 }
-                #expect(from.mixed(to: to, at: Scale(0)).radius(at: Radian(angle)).underlying == r0)
-                #expect(from.mixed(to: to, at: Scale(1)).radius(at: Radian(angle)).underlying == r1)
+                #expect(from.mixed(to: to, at: Scale(0)).radius(at: Angle.Radian.Value(angle)).underlying == r0)
+                #expect(from.mixed(to: to, at: Scale(1)).radius(at: Angle.Radian.Value(angle)).underlying == r1)
             }
         }
 
@@ -69,19 +69,19 @@
         func `Turning by a whole turn is the curve itself, and turns add`() throws {
             let star = Geo.Radial(try #require(Geo.Star(points: 5, outer: 2, inner: 0.8)))
             for angle in [0.0, 0.3, 1.1, 4.0, -2.5] {
-                let r = star.radius(at: Radian(angle)).underlying
-                #expect(abs(star.rotated(by: Radian(2 * Double.pi)).radius(at: Radian(angle)).underlying - r) < 1e-12)
-                let twice = star.rotated(by: Radian(0.4)).rotated(by: Radian(0.9)).radius(at: Radian(angle)).underlying
-                #expect(abs(twice - star.rotated(by: Radian(1.3)).radius(at: Radian(angle)).underlying) < 1e-12)
+                let r = star.radius(at: Angle.Radian.Value(angle)).underlying
+                #expect(abs(star.rotated(by: Angle.Radian.Value(2 * Double.pi)).radius(at: Angle.Radian.Value(angle)).underlying - r) < 1e-12)
+                let twice = star.rotated(by: Angle.Radian.Value(0.4)).rotated(by: Angle.Radian.Value(0.9)).radius(at: Angle.Radian.Value(angle)).underlying
+                #expect(abs(twice - star.rotated(by: Angle.Radian.Value(1.3)).radius(at: Angle.Radian.Value(angle)).underlying) < 1e-12)
             }
         }
 
         @Test
         func `Turning moves the curve counterclockwise`() throws {
             let star = try #require(Geo.Star(points: 4, outer: 2, inner: 1))
-            let turned = Geo.Radial(star).rotated(by: Radian(Double.pi / 4))
-            #expect(abs(turned.radius(at: Radian(Double.pi / 4)).underlying - 2) < 1e-12)
-            #expect(abs(turned.radius(at: Radian(0)).underlying - 1) < 1e-12)
+            let turned = Geo.Radial(star).rotated(by: Angle.Radian.Value(Double.pi / 4))
+            #expect(abs(turned.radius(at: Angle.Radian.Value(Double.pi / 4)).underlying - 2) < 1e-12)
+            #expect(abs(turned.radius(at: Angle.Radian.Value(0)).underlying - 1) < 1e-12)
         }
 
         @Test
@@ -93,13 +93,13 @@
             zip(corners, scaled).forEach { corner, far in
                 #expect(near(far, at(2 + 2.5 * (corner[0] - 2), 3 + 2.5 * (corner[1] - 3))))
             }
-            #expect(star.scaled(by: Scale(1)).radius(at: Radian(0.7)) == star.radius(at: Radian(0.7)))
+            #expect(star.scaled(by: Scale(1)).radius(at: Angle.Radian.Value(0.7)) == star.radius(at: Angle.Radian.Value(0.7)))
         }
 
         @Test
         func `A radial curve is Sendable, so a mixed one can cross into a task`() async {
             let mixed = Geo.Radial(radius: 1).mixed(to: Geo.Radial(radius: 3), at: Scale(0.5))
-            async let reach = mixed.radius(at: Radian(1)).underlying
+            async let reach = mixed.radius(at: Angle.Radian.Value(1)).underlying
             #expect(await reach == 2)
         }
 

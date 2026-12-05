@@ -20,31 +20,31 @@
 
     private func isApprox(_ a: X, _ b: X, tol: Double = 1e-4) -> Bool {
         let diff = a - b
-        let tolerance = Dx(tol)
+        let tolerance = Dx.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Y, _ b: Y, tol: Double = 1e-4) -> Bool {
         let diff = a - b
-        let tolerance = Dy(tol)
+        let tolerance = Dy.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: GeoFloat.X, _ b: GeoFloat.X, tol: Float = 1e-4) -> Bool {
         let diff = a - b
-        let tolerance = Linear<Float, Void>.Dx(tol)
+        let tolerance = Linear<Float, Void>.Dx.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: GeoFloat.Y, _ b: GeoFloat.Y, tol: Float = 1e-4) -> Bool {
         let diff = a - b
-        let tolerance = Linear<Float, Void>.Dy(tol)
+        let tolerance = Linear<Float, Void>.Dy.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Length, _ b: Length, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Length(tol)
+        let tolerance = Length.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
@@ -309,22 +309,22 @@
     struct `Radian Tests` {
         @Test
         func `Radian zero`() {
-            let zero: Radian<Double> = .zero
+            let zero: Angle.Radian.Value<Double> = .zero
             #expect(zero == 0)
         }
 
         @Test
         func `Radian arithmetic`() {
-            let a: Radian<Double> = .init(_unchecked: 1.0)
-            let b: Radian<Double> = .init(_unchecked: 2.0)
+            let a: Angle.Radian.Value<Double> = .init(_unchecked: 1.0)
+            let b: Angle.Radian.Value<Double> = .init(_unchecked: 2.0)
             let sum = a + b
             #expect(sum == 3.0)
         }
 
         @Test
         func `Radian comparable`() {
-            let a: Radian<Double> = .init(_unchecked: 1.0)
-            let b: Radian<Double> = .init(_unchecked: 2.0)
+            let a: Angle.Radian.Value<Double> = .init(_unchecked: 1.0)
+            let b: Angle.Radian.Value<Double> = .init(_unchecked: 2.0)
             #expect(a < b)
         }
     }
@@ -333,28 +333,28 @@
     struct `Degree Tests` {
         @Test
         func `Degree zero`() {
-            let zero: Degree<Double> = .zero
+            let zero: Angle.Degree.Value<Double> = .zero
             #expect(zero == 0)
         }
 
         @Test
         func `Degree arithmetic`() {
-            let a: Degree<Double> = .init(45)
-            let b: Degree<Double> = .init(45)
+            let a: Angle.Degree.Value<Double> = .init(45)
+            let b: Angle.Degree.Value<Double> = .init(45)
             let sum = a + b
             #expect(sum == 90)
         }
 
         @Test
         func `Degree comparable`() {
-            let a: Degree<Double> = .init(45)
-            let b: Degree<Double> = .init(90)
+            let a: Angle.Degree.Value<Double> = .init(45)
+            let b: Angle.Degree.Value<Double> = .init(90)
             #expect(a < b)
         }
 
         @Test
         func `Degree literal`() {
-            let deg: Degree<Double> = 90.0
+            let deg: Angle.Degree.Value<Double> = 90.0
             #expect(deg == 90)
         }
     }
@@ -553,14 +553,14 @@
 
         @Test
         func `Height negation`() {
-            let h: Geometry<Double, Void>.Height = .init(10)
+            let h: Geometry<Double, Void>.Height = .quantized(10)
             let neg = -h
             #expect(neg == -10)
         }
 
         @Test
         func `Length multiplication and division`() {
-            let len: Geometry<Double, Void>.Length = .init(10)
+            let len: Geometry<Double, Void>.Length = .quantized(10)
             let scaled: Geometry<Double, Void>.Length = len * 2.0
             #expect(isApprox(scaled, Length(20)))
             let scaled2: Geometry<Double, Void>.Length = 2.0 * len
@@ -571,14 +571,14 @@
 
         @Test
         func `X negation`() {
-            let x: Geometry<Double, Void>.X = .init(10)
+            let x: Geometry<Double, Void>.X = .quantized(10)
             #expect((-x) == -10)
 
         }
 
         @Test
         func `Y negation`() {
-            let y: Geometry<Double, Void>.Y = .init(10)
+            let y: Geometry<Double, Void>.Y = .quantized(10)
             #expect((-y) == -10)
 
         }

@@ -130,7 +130,7 @@
     extension Geometry.Ball where N == 2, Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
         @inlinable
-        public func point(at angle: Radian<Scalar>) -> Geometry.Point<2> {
+        public func point(at angle: Angle.Radian.Value<Scalar>) -> Geometry.Point<2> {
 
             Geometry.Point(
                 x: center.x + radius * angle.cos,
@@ -139,12 +139,12 @@
         }
 
         @inlinable
-        public func tangent(at angle: Radian<Scalar>) -> Geometry.Vector<2> {
+        public func tangent(at angle: Angle.Radian.Value<Scalar>) -> Geometry.Vector<2> {
             let c = angle.cos.value
             let s = angle.sin.value
             return Geometry.Vector(
-                dx: Linear<Scalar, Space>.Dx(-s),
-                dy: Linear<Scalar, Space>.Dy(c)
+                dx: Linear<Scalar, Space>.Dx.quantized(-s),
+                dy: Linear<Scalar, Space>.Dy.quantized(c)
             )
         }
 
@@ -156,14 +156,14 @@
             let r = radius.underlying
             guard len > 0 else {
                 return Geometry.Point(
-                    x: Geometry<Scalar, Space>.X(center.x.underlying + r),
+                    x: Geometry<Scalar, Space>.X.quantized(center.x.underlying + r),
                     y: center.y
                 )
             }
             let scale = r / len
             return Geometry.Point(
-                x: Geometry<Scalar, Space>.X(center.x.underlying + vx * scale),
-                y: Geometry<Scalar, Space>.Y(center.y.underlying + vy * scale)
+                x: Geometry<Scalar, Space>.X.quantized(center.x.underlying + vx * scale),
+                y: Geometry<Scalar, Space>.Y.quantized(center.y.underlying + vy * scale)
             )
         }
     }

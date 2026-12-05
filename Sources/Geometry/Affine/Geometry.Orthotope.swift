@@ -439,7 +439,7 @@
         /// corner's coordinate and 1 the far side's, and a fraction outside 0…1 lies outside the orthotope.
         @inlinable
         public func point(at fractions: Scale<N, Scalar>) -> Geometry.Point<N> {
-            .init(InlineArray { center[$0] - halfExtents[$0] + 2 * halfExtents[$0] * fractions[$0] })
+            .init(InlineArray { center[$0] - halfExtents[$0] + 2 * halfExtents[$0] * fractions[Ordinal(UInt($0))] })
         }
     }
 

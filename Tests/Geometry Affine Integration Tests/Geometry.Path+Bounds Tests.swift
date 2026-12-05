@@ -27,7 +27,7 @@
     struct `Geometry.Path bounding box` {
         @Test
         func `A path's box, read in place, is bit for bit the box of its Béziers`() {
-            let arc = Geo.Arc(center: at(1, 1), radius: 2, startAngle: .zero, endAngle: Radian(_unchecked: 2.5))
+            let arc = Geo.Arc(center: at(1, 1), radius: 2, startAngle: .zero, endAngle: Angle.Radian.Value(_unchecked: 2.5))
             let curve = Geo.Bezier.cubic(from: at(0, 0), control1: at(-3, 4), control2: at(5, -2), to: at(2, 2))
             let paths: [Geo.Path] = [
                 .init(subpaths: []),

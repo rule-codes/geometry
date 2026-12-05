@@ -8,7 +8,7 @@
     import Geometry_Test_Support
     import Testing
 
-    private enum TestSpace: Quantizer::Quantized {}
+    private enum TestSpace: Quantizable {}
 
     extension TestSpace {
         typealias Scalar = Double
@@ -32,10 +32,10 @@
             @Test
             func `computed corners are quantized`() {
                 let rect = QGeometry.Rectangle(
-                    x: .init(84.0),
-                    y: .init(100.0),
-                    width: .init(65.4),
-                    height: .init(43.6)
+                    x: .quantized(84.0),
+                    y: .quantized(100.0),
+                    width: .quantized(65.4),
+                    height: .quantized(43.6)
                 )
 
                 #expect(rect.llx.ticks == 8400)
@@ -46,33 +46,33 @@
 
             @Test
             func `adjacent rectangles align exactly`() {
-                let startY: QGeometry.Y = .init(84.0)
-                let rowHeight: QGeometry.Height = .init(21.8)
+                let startY: QGeometry.Y = .quantized(84.0)
+                let rowHeight: QGeometry.Height = .quantized(21.8)
 
                 let row1 = QGeometry.Rectangle(
-                    x: .init(0),
+                    x: .quantized(0),
                     y: startY,
-                    width: .init(100),
+                    width: .quantized(100),
                     height: rowHeight
                 )
                 let row2 = QGeometry.Rectangle(
-                    x: .init(0),
+                    x: .quantized(0),
                     y: row1.ury,
-                    width: .init(100),
+                    width: .quantized(100),
                     height: rowHeight
                 )
                 let row3 = QGeometry.Rectangle(
-                    x: .init(0),
+                    x: .quantized(0),
                     y: row2.ury,
-                    width: .init(100),
+                    width: .quantized(100),
                     height: rowHeight
                 )
 
-                let spanHeight: QGeometry.Height = .init(65.4)
+                let spanHeight: QGeometry.Height = .quantized(65.4)
                 let span = QGeometry.Rectangle(
-                    x: .init(0),
+                    x: .quantized(0),
                     y: startY,
-                    width: .init(100),
+                    width: .quantized(100),
                     height: spanHeight
                 )
 
@@ -81,25 +81,25 @@
 
             @Test
             func `accumulated row heights match span`() {
-                let startY: QGeometry.Y = .init(84.0)
-                let rowHeight: QGeometry.Height = .init(21.8)
+                let startY: QGeometry.Y = .quantized(84.0)
+                let rowHeight: QGeometry.Height = .quantized(21.8)
 
                 let row1 = QGeometry.Rectangle(
-                    x: .init(0),
+                    x: .quantized(0),
                     y: startY,
-                    width: .init(100),
+                    width: .quantized(100),
                     height: rowHeight
                 )
                 let row2 = QGeometry.Rectangle(
-                    x: .init(0),
+                    x: .quantized(0),
                     y: row1.ury,
-                    width: .init(100),
+                    width: .quantized(100),
                     height: rowHeight
                 )
                 let row3 = QGeometry.Rectangle(
-                    x: .init(0),
+                    x: .quantized(0),
                     y: row2.ury,
-                    width: .init(100),
+                    width: .quantized(100),
                     height: rowHeight
                 )
 
@@ -107,11 +107,11 @@
                 #expect(row2.ury.ticks == 12760)
                 #expect(row3.ury.ticks == 14940)
 
-                let spanHeight: QGeometry.Height = .init(65.4)
+                let spanHeight: QGeometry.Height = .quantized(65.4)
                 let span = QGeometry.Rectangle(
-                    x: .init(0),
+                    x: .quantized(0),
                     y: startY,
-                    width: .init(100),
+                    width: .quantized(100),
                     height: spanHeight
                 )
                 #expect(span.ury.ticks == 14940)

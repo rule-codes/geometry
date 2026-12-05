@@ -21,16 +21,16 @@
 
             public var radius: Radius
 
-            public var startAngle: Radian<Scalar>
+            public var startAngle: Angle.Radian.Value<Scalar>
 
-            public var endAngle: Radian<Scalar>
+            public var endAngle: Angle.Radian.Value<Scalar>
 
             @inlinable
             public init(
                 center: consuming Point<2>,
                 radius: consuming Radius,
-                startAngle: consuming Radian<Scalar>,
-                endAngle: consuming Radian<Scalar>
+                startAngle: consuming Angle.Radian.Value<Scalar>,
+                endAngle: consuming Angle.Radian.Value<Scalar>
             ) {
                 self.center = center
                 self.radius = radius
@@ -59,7 +59,7 @@
         public static func semicircle(
             center: Geometry.Point<2>,
             radius: Geometry.Radius,
-            startAngle: Radian<Scalar> = .zero
+            startAngle: Angle.Radian.Value<Scalar> = .zero
         ) -> Self {
             Self(
                 center: center,
@@ -86,7 +86,7 @@
         public static func quarterCircle(
             center: Geometry.Point<2>,
             radius: Geometry.Radius,
-            startAngle: Radian<Scalar> = .zero
+            startAngle: Angle.Radian.Value<Scalar> = .zero
         ) -> Self {
             Self(
                 center: center,
@@ -100,7 +100,7 @@
     extension Geometry.Arc where Scalar: AdditiveArithmetic & Comparable {
 
         @inlinable
-        public var sweep: Radian<Scalar> {
+        public var sweep: Angle.Radian.Value<Scalar> {
             endAngle - startAngle
         }
 
@@ -114,7 +114,7 @@
 
         @inlinable
         public var isFullCircle: Bool {
-            abs(sweep.underlying) >= Radian<Scalar>.pi.two.underlying
+            abs(sweep.underlying) >= Angle.Radian.Value<Scalar>.pi.two.underlying
         }
     }
 
@@ -164,8 +164,8 @@
 
             let sign: Scalar = sweep.underlying >= 0 ? 1 : -1
             return Geometry.Vector(
-                dx: Linear<Scalar, Space>.Dx(-sign * angle.sin.value),
-                dy: Linear<Scalar, Space>.Dy(sign * angle.cos.value)
+                dx: Linear<Scalar, Space>.Dx.quantized(-sign * angle.sin.value),
+                dy: Linear<Scalar, Space>.Dy.quantized(sign * angle.cos.value)
             )
         }
     }
@@ -195,10 +195,10 @@
 
             if arc.isFullCircle {
                 return Rectangle(
-                    llx: X(cx - r),
-                    lly: Y(cy - r),
-                    urx: X(cx + r),
-                    ury: Y(cy + r)
+                    llx: X.quantized(cx - r),
+                    lly: Y.quantized(cy - r),
+                    urx: X.quantized(cx + r),
+                    ury: Y.quantized(cy + r)
                 )
             }
 
@@ -211,7 +211,7 @@
             let end = arc.endAngle.normalized
             let sweep = arc.sweep.underlying
 
-            func containsAngle(_ angle: Radian<Scalar>) -> Bool {
+            func containsAngle(_ angle: Angle.Radian.Value<Scalar>) -> Bool {
                 let a = angle.underlying
                 let s = start.underlying
                 let e = end.underlying
@@ -223,27 +223,27 @@
                 return a >= s && a <= e
             }
 
-            if containsAngle(Radian<Scalar>.zero) {
+            if containsAngle(Angle.Radian.Value<Scalar>.zero) {
                 maxX = max(maxX, cx + r)
             }
 
-            if containsAngle(Radian<Scalar>.pi.half) {
+            if containsAngle(Angle.Radian.Value<Scalar>.pi.half) {
                 maxY = max(maxY, cy + r)
             }
 
-            if containsAngle(Radian(_unchecked: Scalar.pi)) {
+            if containsAngle(Angle.Radian.Value(_unchecked: Scalar.pi)) {
                 minX = min(minX, cx - r)
             }
 
-            if containsAngle(Radian(_unchecked: Scalar.pi * 1.5)) {
+            if containsAngle(Angle.Radian.Value(_unchecked: Scalar.pi * 1.5)) {
                 minY = min(minY, cy - r)
             }
 
             return Rectangle(
-                llx: X(minX),
-                lly: Y(minY),
-                urx: X(maxX),
-                ury: Y(maxY)
+                llx: X.quantized(minX),
+                lly: Y.quantized(minY),
+                urx: X.quantized(maxX),
+                ury: Y.quantized(maxY)
             )
         }
     }
@@ -258,13 +258,13 @@
 
             let dx = point.x - center.x
             let dy = point.y - center.y
-            let pointAngle: Radian<Scalar> = Radian.atan2(y: dy, x: dx)
+            let pointAngle: Angle.Radian.Value<Scalar> = Angle.Radian.Value.atan2(y: dy, x: dx)
 
             return angleIsInArc(pointAngle)
         }
 
         @inlinable
-        func angleIsInArc(_ angle: Radian<Scalar>) -> Bool {
+        func angleIsInArc(_ angle: Angle.Radian.Value<Scalar>) -> Bool {
             let normAngle = angle.normalized
             let normStart = startAngle.normalized
             let normEnd = endAngle.normalized
@@ -315,7 +315,7 @@
             var currentAngle = arc.startAngle
 
             for _ in 0..<segmentCount {
-                let nextAngle: Radian<Scalar> = currentAngle + Radian(_unchecked: segmentAngle)
+                let nextAngle: Angle.Radian.Value<Scalar> = currentAngle + Angle.Radian.Value(_unchecked: segmentAngle)
 
                 let bezier = Self.arcSegmentToBezier(
                     arc: arc,
@@ -336,13 +336,13 @@
             Space
         >(
             arc: Geometry<Scalar, Space>.Arc,
-            from startAngle: Radian<Scalar>,
-            to endAngle: Radian<Scalar>
+            from startAngle: Angle.Radian.Value<Scalar>,
+            to endAngle: Angle.Radian.Value<Scalar>
         ) -> Geometry<Scalar, Space>.Bezier where Element == Geometry<Scalar, Space>.Bezier {
             let sweepRaw = (endAngle - startAngle).underlying
             let halfSweepRaw = sweepRaw / 2
 
-            let halfAngle = Radian<Scalar>(_unchecked: halfSweepRaw / 2)
+            let halfAngle = Angle.Radian.Value<Scalar>(_unchecked: halfSweepRaw / 2)
             let k = Scalar(4.0 / 3.0) * halfAngle.tan.value
 
             let cx = arc.center.x.underlying
@@ -370,20 +370,20 @@
             let p2y = p3y - k * r * t1y
 
             let p0 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p0x),
-                y: Geometry<Scalar, Space>.Y(p0y)
+                x: Geometry<Scalar, Space>.X.quantized(p0x),
+                y: Geometry<Scalar, Space>.Y.quantized(p0y)
             )
             let p1 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p1x),
-                y: Geometry<Scalar, Space>.Y(p1y)
+                x: Geometry<Scalar, Space>.X.quantized(p1x),
+                y: Geometry<Scalar, Space>.Y.quantized(p1y)
             )
             let p2 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p2x),
-                y: Geometry<Scalar, Space>.Y(p2y)
+                x: Geometry<Scalar, Space>.X.quantized(p2x),
+                y: Geometry<Scalar, Space>.Y.quantized(p2y)
             )
             let p3 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p3x),
-                y: Geometry<Scalar, Space>.Y(p3y)
+                x: Geometry<Scalar, Space>.X.quantized(p3x),
+                y: Geometry<Scalar, Space>.Y.quantized(p3y)
             )
 
             return .cubic(
@@ -436,8 +436,8 @@
             self.init(
                 center: try Geometry<Scalar, Space>.Point<2>(other.center, transform),
                 radius: try other.radius.map(transform),
-                startAngle: Radian(_unchecked: try transform(other.startAngle.underlying)),
-                endAngle: Radian(_unchecked: try transform(other.endAngle.underlying))
+                startAngle: Angle.Radian.Value(_unchecked: try transform(other.startAngle.underlying)),
+                endAngle: Angle.Radian.Value(_unchecked: try transform(other.endAngle.underlying))
             )
         }
 
@@ -448,8 +448,8 @@
             .init(
                 center: try center.map(transform),
                 radius: try radius.map(transform),
-                startAngle: Radian(_unchecked: try transform(startAngle.underlying)),
-                endAngle: Radian(_unchecked: try transform(endAngle.underlying))
+                startAngle: Angle.Radian.Value(_unchecked: try transform(startAngle.underlying)),
+                endAngle: Angle.Radian.Value(_unchecked: try transform(endAngle.underlying))
             )
         }
     }

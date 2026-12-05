@@ -22,31 +22,31 @@
 
     private func isApprox(_ a: X, _ b: X, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dx(tol)
+        let tolerance = Dx.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Y, _ b: Y, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dy(tol)
+        let tolerance = Dy.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Dx, _ b: Dx, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dx(tol)
+        let tolerance = Dx.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Dy, _ b: Dy, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dy(tol)
+        let tolerance = Dy.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Distance, _ b: Distance, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Distance(tol)
+        let tolerance = Distance.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
@@ -54,9 +54,9 @@
         return abs(a - b) < tol
     }
 
-    private func isApprox(_ a: Radian<Double>, _ b: Radian<Double>, tol: Double = 1e-10) -> Bool {
+    private func isApprox(_ a: Angle.Radian.Value<Double>, _ b: Angle.Radian.Value<Double>, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        return diff > Radian(_unchecked: -tol) && diff < Radian(_unchecked: tol)
+        return diff > Angle.Radian.Value(_unchecked: -tol) && diff < Angle.Radian.Value(_unchecked: tol)
     }
 
     enum `Geometry.Ellipse Tests` {}
@@ -257,7 +257,7 @@
             @Test
             func `Perimeter approximation for circle`() {
                 let circle: Geometry<Double, Void>.Ellipse = .circle(center: .zero, radius: 5)
-                #expect(isApprox(circle.perimeter, Distance(10 * .pi), tol: 0.01))
+                #expect(isApprox(circle.perimeter, Distance.quantized(10 * .pi), tol: 0.01))
             }
         }
     }
@@ -461,8 +461,8 @@
                         semiMajor: 5,
                         semiMinor: 3,
                         rotation: .zero,
-                        startAngle: Radian(_unchecked: c.start),
-                        endAngle: Radian(_unchecked: c.end)
+                        startAngle: Angle.Radian.Value(_unchecked: c.start),
+                        endAngle: Angle.Radian.Value(_unchecked: c.end)
                     )
                     #expect([Geometry<Double, Void>.Bezier](ellipticalArc: arc).count == c.segments, "\(c.start) to \(c.end)")
                 }

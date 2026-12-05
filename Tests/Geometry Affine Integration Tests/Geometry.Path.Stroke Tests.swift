@@ -19,7 +19,7 @@
     }
 
     private func pen(_ width: Double, _ join: Geo.Path.Stroke.Join, _ cap: Geo.Path.Stroke.Cap) -> Geo.Path.Stroke {
-        .init(width: .init(width), join: join, cap: cap)
+        .init(width: .quantized(width), join: join, cap: cap)
     }
 
     /// The distance from a point to the nearest point of the straight run through the corners.
@@ -269,7 +269,7 @@
                     #expect(throws: Geo.Path.Error.limit) { try path.stroked(pen(2, .miter(limit: Scale(limit)), .round), tolerance: 0.01) }
                 }
                 [0, -1, Double.nan, Double.infinity].forEach { tolerance in
-                    #expect(throws: Geo.Path.Error.tolerance) { try path.stroked(pen(2, .round, .round), tolerance: .init(tolerance)) }
+                    #expect(throws: Geo.Path.Error.tolerance) { try path.stroked(pen(2, .round, .round), tolerance: .quantized(tolerance)) }
                 }
                 #expect(throws: Never.self) { try path.stroked(pen(2, .miter(limit: 1), .round), tolerance: 0.01) }
             }

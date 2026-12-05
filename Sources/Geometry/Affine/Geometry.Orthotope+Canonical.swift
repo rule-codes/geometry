@@ -5,7 +5,7 @@
     public import Magnitude
     public import Tagged
 
-    extension Geometry.Orthotope where Scalar: Magnitude::Scalar {
+    extension Geometry.Orthotope where Scalar: Magnitude.Scalar {
         public init(_ box: Tagged<Space, Orthotope::Orthotope<N, Scalar>>) {
             self.init(
                 center: Geometry.Point(.init(_unchecked: box.underlying.center)),

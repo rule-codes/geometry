@@ -41,7 +41,7 @@
 
         @inlinable
         public subscript(index: Int) -> Scalar {
-            get { position.underlying[index] }
+            get { position.underlying[Ordinal(UInt(index))] }
             set {
                 var values = coordinates
                 values[index] = newValue

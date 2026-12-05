@@ -23,37 +23,37 @@
 
     private func isApprox(_ a: X, _ b: X, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dx(tol)
+        let tolerance = Dx.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Y, _ b: Y, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dy(tol)
+        let tolerance = Dy.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Dx, _ b: Dx, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dx(tol)
+        let tolerance = Dx.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Dy, _ b: Dy, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dy(tol)
+        let tolerance = Dy.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Distance, _ b: Distance, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Distance(tol)
+        let tolerance = Distance.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Width, _ b: Width, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Width(tol)
+        let tolerance = Width.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
@@ -141,13 +141,13 @@
             @Test
             func `Circle circumference`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 1)
-                #expect(isApprox(circle.circumference, Distance(2 * .pi)))
+                #expect(isApprox(circle.circumference, Distance.quantized(2 * .pi)))
             }
 
             @Test
             func `Circle area using property`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 2)
-                #expect(isApprox(circle.area, Area(4 * .pi)))
+                #expect(isApprox(circle.area, Area.quantized(4 * .pi)))
             }
 
             @Test
@@ -173,7 +173,7 @@
             func `Geometry.area(of:) for circle`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 3)
                 let area = Geometry.area(of: circle)
-                #expect(isApprox(area, Area(9 * .pi)))
+                #expect(isApprox(area, Area.quantized(9 * .pi)))
             }
 
             @Test
@@ -362,7 +362,7 @@
             @Test
             func `Tangent is perpendicular to radius`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let angle: Radian = .init(_unchecked: Double.pi / 3)
+                let angle: Angle.Radian.Value = .init(_unchecked: Double.pi / 3)
                 let point = circle.point(at: angle)
                 let tangent = circle.tangent(at: angle)
 

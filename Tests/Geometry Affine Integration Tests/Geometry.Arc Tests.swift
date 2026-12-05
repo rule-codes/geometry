@@ -23,37 +23,37 @@
 
     private func isApprox(_ a: X, _ b: X, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dx(tol)
+        let tolerance = Dx.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Y, _ b: Y, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dy(tol)
+        let tolerance = Dy.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Dx, _ b: Dx, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dx(tol)
+        let tolerance = Dx.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Dy, _ b: Dy, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dy(tol)
+        let tolerance = Dy.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Distance, _ b: Distance, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Distance(tol)
+        let tolerance = Distance.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
-    private func isApprox(_ a: Radian<Double>, _ b: Radian<Double>, tol: Double = 1e-10) -> Bool {
+    private func isApprox(_ a: Angle.Radian.Value<Double>, _ b: Angle.Radian.Value<Double>, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        return diff > Radian(_unchecked: -tol) && diff < Radian(_unchecked: tol)
+        return diff > Angle.Radian.Value(_unchecked: -tol) && diff < Angle.Radian.Value(_unchecked: tol)
     }
 
     private func isApproxScalar(_ a: Double, _ b: Double, tol: Double = 1e-10) -> Bool {
@@ -296,19 +296,19 @@
             @Test
             func `Length of semicircle`() {
                 let arc: Geometry<Double, Void>.Arc = .semicircle(center: .zero, radius: 5)
-                #expect(isApprox(arc.length, Distance(5 * Double.pi)))
+                #expect(isApprox(arc.length, Distance.quantized(5 * Double.pi)))
             }
 
             @Test
             func `Length of full circle`() {
                 let arc: Geometry<Double, Void>.Arc = .fullCircle(center: .zero, radius: 5)
-                #expect(isApprox(arc.length, Distance(10 * Double.pi)))
+                #expect(isApprox(arc.length, Distance.quantized(10 * Double.pi)))
             }
 
             @Test
             func `Length of quarter circle`() {
                 let arc: Geometry<Double, Void>.Arc = .quarterCircle(center: .zero, radius: 4)
-                #expect(isApprox(arc.length, Distance(2 * Double.pi)))
+                #expect(isApprox(arc.length, Distance.quantized(2 * Double.pi)))
             }
         }
     }
@@ -357,8 +357,8 @@
                 let x = 5 * Double.math.cos(Double.pi / 4)
                 let y = 5 * Double.math.sin(Double.pi / 4)
                 let point: Geometry<Double, Void>.Point<2> = .init(
-                    x: Geometry<Double, Void>.X(x),
-                    y: Geometry<Double, Void>.Y(y)
+                    x: Geometry<Double, Void>.X.quantized(x),
+                    y: Geometry<Double, Void>.Y.quantized(y)
                 )
                 #expect(arc.contains(point))
             }
@@ -496,7 +496,7 @@
             ]
 
             static func arc(_ start: Double, _ end: Double) -> Geometry<Double, Void>.Arc {
-                .init(center: .zero, radius: 5, startAngle: Radian(_unchecked: start), endAngle: Radian(_unchecked: end))
+                .init(center: .zero, radius: 5, startAngle: Angle.Radian.Value(_unchecked: start), endAngle: Angle.Radian.Value(_unchecked: end))
             }
 
             @Test

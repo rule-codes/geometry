@@ -409,16 +409,16 @@
             at center: Geometry.Point<2> = .zero
         ) -> Self {
             let piOverNValue: Scalar = Scalar.pi / Scalar(N)
-            let piOverN = Radian<Scalar>(_unchecked: piOverNValue)
+            let piOverN = Angle.Radian.Value<Scalar>(_unchecked: piOverNValue)
             let circumradius = sideLength / (Scalar(2) * piOverN.sin.value)
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: center)
             (0..<N).forEach { i in
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
-                let angle = Radian<Scalar>(_unchecked: angleValue)
-                let dx = Linear<Scalar, Space>.Dx(circumradius * angle.cos.value)
-                let dy = Linear<Scalar, Space>.Dy(circumradius * angle.sin.value)
+                let angle = Angle.Radian.Value<Scalar>(_unchecked: angleValue)
+                let dx = Linear<Scalar, Space>.Dx.quantized(circumradius * angle.cos.value)
+                let dy = Linear<Scalar, Space>.Dy.quantized(circumradius * angle.sin.value)
                 verts[i] = Geometry.Point(x: center.x + dx, y: center.y + dy)
             }
             return Self(verts)
@@ -434,9 +434,9 @@
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
-                let angle = Radian<Scalar>(_unchecked: angleValue)
-                let dx = Linear<Scalar, Space>.Dx(circumradius * angle.cos.value)
-                let dy = Linear<Scalar, Space>.Dy(circumradius * angle.sin.value)
+                let angle = Angle.Radian.Value<Scalar>(_unchecked: angleValue)
+                let dx = Linear<Scalar, Space>.Dx.quantized(circumradius * angle.cos.value)
+                let dy = Linear<Scalar, Space>.Dy.quantized(circumradius * angle.sin.value)
                 verts[i] = Geometry.Point(x: center.x + dx, y: center.y + dy)
             }
             return Self(verts)
@@ -448,7 +448,7 @@
             at center: Geometry.Point<2> = .zero
         ) -> Self {
             let piOverNValue: Scalar = Scalar.pi / Scalar(N)
-            let piOverN = Radian<Scalar>(_unchecked: piOverNValue)
+            let piOverN = Angle.Radian.Value<Scalar>(_unchecked: piOverNValue)
             let circumradius = inradius / piOverN.cos.value
             return regular(circumradius: circumradius, at: center)
         }
@@ -462,16 +462,16 @@
             at center: Geometry.Point<2> = .zero
         ) -> Self {
             let piOverNValue: Scalar = Scalar.pi / Scalar(N)
-            let piOverN = Radian<Scalar>(_unchecked: piOverNValue)
+            let piOverN = Angle.Radian.Value<Scalar>(_unchecked: piOverNValue)
             let circumradius = sideLength / (Scalar(2) * piOverN.sin.value)
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: center)
             (0..<N).forEach { i in
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
-                let angle = Radian<Scalar>(_unchecked: angleValue)
-                let dx = Linear<Scalar, Space>.Dx(circumradius * angle.cos.value)
-                let dy = Linear<Scalar, Space>.Dy(circumradius * angle.sin.value)
+                let angle = Angle.Radian.Value<Scalar>(_unchecked: angleValue)
+                let dx = Linear<Scalar, Space>.Dx.quantized(circumradius * angle.cos.value)
+                let dy = Linear<Scalar, Space>.Dy.quantized(circumradius * angle.sin.value)
                 verts[i] = Geometry.Point(x: center.x + dx, y: center.y + dy)
             }
             return Self(verts)
@@ -487,9 +487,9 @@
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
-                let angle = Radian<Scalar>(_unchecked: angleValue)
-                let dx = Linear<Scalar, Space>.Dx(circumradius * angle.cos.value)
-                let dy = Linear<Scalar, Space>.Dy(circumradius * angle.sin.value)
+                let angle = Angle.Radian.Value<Scalar>(_unchecked: angleValue)
+                let dx = Linear<Scalar, Space>.Dx.quantized(circumradius * angle.cos.value)
+                let dy = Linear<Scalar, Space>.Dy.quantized(circumradius * angle.sin.value)
                 verts[i] = Geometry.Point(x: center.x + dx, y: center.y + dy)
             }
             return Self(verts)
@@ -501,7 +501,7 @@
             at center: Geometry.Point<2> = .zero
         ) -> Self {
             let piOverNValue: Scalar = Scalar.pi / Scalar(N)
-            let piOverN = Radian<Scalar>(_unchecked: piOverNValue)
+            let piOverN = Angle.Radian.Value<Scalar>(_unchecked: piOverNValue)
             let circumradius = inradius / piOverN.cos.value
             return regular(circumradius: circumradius, at: center)
         }
@@ -731,7 +731,7 @@
     extension Geometry.Ngon where N == 3, Scalar == Double {
 
         @inlinable
-        public var angles: (atA: Radian<Scalar>, atB: Radian<Scalar>, atC: Radian<Scalar>) {
+        public var angles: (atA: Angle.Radian.Value<Scalar>, atB: Angle.Radian.Value<Scalar>, atC: Angle.Radian.Value<Scalar>) {
 
             let sides = sideLengths
             let ab = sides.ab.underlying
@@ -755,9 +755,9 @@
             let cosC = cosCNum / cosCDen
 
             return (
-                Radian.acos(Scale<1, Scalar>(cosA)),
-                Radian.acos(Scale<1, Scalar>(cosB)),
-                Radian.acos(Scale<1, Scalar>(cosC))
+                Angle.Radian.Value.acos(Scale<1, Scalar>(cosA)),
+                Angle.Radian.Value.acos(Scale<1, Scalar>(cosB)),
+                Angle.Radian.Value.acos(Scale<1, Scalar>(cosC))
             )
         }
     }
@@ -765,7 +765,7 @@
     extension Geometry.Ngon where N == 3, Scalar == Float {
 
         @inlinable
-        public var angles: (atA: Radian<Scalar>, atB: Radian<Scalar>, atC: Radian<Scalar>) {
+        public var angles: (atA: Angle.Radian.Value<Scalar>, atB: Angle.Radian.Value<Scalar>, atC: Angle.Radian.Value<Scalar>) {
 
             let sides = sideLengths
             let ab = sides.ab.underlying
@@ -789,9 +789,9 @@
             let cosC = cosCNum / cosCDen
 
             return (
-                Radian.acos(Scale<1, Scalar>(cosA)),
-                Radian.acos(Scale<1, Scalar>(cosB)),
-                Radian.acos(Scale<1, Scalar>(cosC))
+                Angle.Radian.Value.acos(Scale<1, Scalar>(cosA)),
+                Angle.Radian.Value.acos(Scale<1, Scalar>(cosB)),
+                Angle.Radian.Value.acos(Scale<1, Scalar>(cosC))
             )
         }
     }

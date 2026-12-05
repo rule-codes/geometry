@@ -201,35 +201,35 @@ public func - <Scalar: AdditiveArithmetic, Space>(
 }
 
 @inlinable
-public func + <Scalar: BinaryFloatingPoint, Space: Quantizer::Quantized>(
+public func + <Scalar: BinaryFloatingPoint, Space: Quantizable>(
     lhs: Geometry<Scalar, Space>.Height,
     rhs: Geometry<Scalar, Space>.Height
 ) -> Geometry<Scalar, Space>.Height where Space.Scalar == Scalar {
-    .init(lhs.underlying + rhs.underlying)
+    .quantized(lhs.underlying + rhs.underlying)
 }
 
 @inlinable
-public func - <Scalar: BinaryFloatingPoint, Space: Quantizer::Quantized>(
+public func - <Scalar: BinaryFloatingPoint, Space: Quantizable>(
     lhs: Geometry<Scalar, Space>.Height,
     rhs: Geometry<Scalar, Space>.Height
 ) -> Geometry<Scalar, Space>.Height where Space.Scalar == Scalar {
-    .init(lhs.underlying - rhs.underlying)
+    .quantized(lhs.underlying - rhs.underlying)
 }
 
 @inlinable
-public func + <Scalar: BinaryFloatingPoint, Space: Quantizer::Quantized>(
+public func + <Scalar: BinaryFloatingPoint, Space: Quantizable>(
     lhs: Geometry<Scalar, Space>.Width,
     rhs: Geometry<Scalar, Space>.Width
 ) -> Geometry<Scalar, Space>.Width where Space.Scalar == Scalar {
-    .init(lhs.underlying + rhs.underlying)
+    .quantized(lhs.underlying + rhs.underlying)
 }
 
 @inlinable
-public func - <Scalar: BinaryFloatingPoint, Space: Quantizer::Quantized>(
+public func - <Scalar: BinaryFloatingPoint, Space: Quantizable>(
     lhs: Geometry<Scalar, Space>.Width,
     rhs: Geometry<Scalar, Space>.Width
 ) -> Geometry<Scalar, Space>.Width where Space.Scalar == Scalar {
-    .init(lhs.underlying - rhs.underlying)
+    .quantized(lhs.underlying - rhs.underlying)
 }
 
 @_disfavoredOverload
@@ -269,15 +269,15 @@ public func * <Scalar: FloatingPoint, Space>(
 }
 
 @inlinable
-public func * <Scalar: BinaryFloatingPoint, Space: Quantizer::Quantized>(
+public func * <Scalar: BinaryFloatingPoint, Space: Quantizable>(
     lhs: Geometry<Scalar, Space>.Height,
     rhs: Scale<1, Scalar>
 ) -> Geometry<Scalar, Space>.Height where Space.Scalar == Scalar {
-    .init(lhs.underlying * rhs.value)
+    .quantized(lhs.underlying * rhs.value)
 }
 
 @inlinable
-public func * <Scalar: BinaryFloatingPoint, Space: Quantizer::Quantized>(
+public func * <Scalar: BinaryFloatingPoint, Space: Quantizable>(
     lhs: Scale<1, Scalar>,
     rhs: Geometry<Scalar, Space>.Height
 ) -> Geometry<Scalar, Space>.Height where Space.Scalar == Scalar {
@@ -285,15 +285,15 @@ public func * <Scalar: BinaryFloatingPoint, Space: Quantizer::Quantized>(
 }
 
 @inlinable
-public func * <Scalar: BinaryFloatingPoint, Space: Quantizer::Quantized>(
+public func * <Scalar: BinaryFloatingPoint, Space: Quantizable>(
     lhs: Geometry<Scalar, Space>.Width,
     rhs: Scale<1, Scalar>
 ) -> Geometry<Scalar, Space>.Width where Space.Scalar == Scalar {
-    .init(lhs.underlying * rhs.value)
+    .quantized(lhs.underlying * rhs.value)
 }
 
 @inlinable
-public func * <Scalar: BinaryFloatingPoint, Space: Quantizer::Quantized>(
+public func * <Scalar: BinaryFloatingPoint, Space: Quantizable>(
     lhs: Scale<1, Scalar>,
     rhs: Geometry<Scalar, Space>.Width
 ) -> Geometry<Scalar, Space>.Width where Space.Scalar == Scalar {

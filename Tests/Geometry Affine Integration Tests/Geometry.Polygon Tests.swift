@@ -20,19 +20,19 @@
 
     private func isApprox(_ a: X, _ b: X, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dx(tol)
+        let tolerance = Dx.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Y, _ b: Y, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dy(tol)
+        let tolerance = Dy.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Distance, _ b: Distance, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Distance(tol)
+        let tolerance = Distance.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 

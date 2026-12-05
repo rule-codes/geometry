@@ -117,7 +117,7 @@
             to end: Geometry.Point<2>,
             rx: Geometry.Length,
             ry: Geometry.Length,
-            xAxisRotation: Radian<Scalar>,
+            xAxisRotation: Angle.Radian.Value<Scalar>,
             extent: Geometry.Ellipse.Arc.Extent,
             direction: Geometry.Ellipse.Arc.Direction
         ) {
@@ -326,7 +326,7 @@
         /// A rectangle's border as one closed subpath, counterclockwise from its lower-left corner, with
         /// every corner a quarter circle of `radius`, held to half the shorter side.
         @inlinable
-        public init(_ rectangle: Geometry.Rectangle, radius: Geometry.Radius = .init(0)) {
+        public init(_ rectangle: Geometry.Rectangle, radius: Geometry.Radius = .quantized(0)) {
             self.init(rectangle, lowerLeft: radius, lowerRight: radius, upperRight: radius, upperLeft: radius)
         }
 
@@ -351,18 +351,18 @@
                 radius.underlying > 0 ? Swift.min(radius.underlying, limit) : 0
             }
             func at(_ x: Scalar, _ y: Scalar) -> Geometry.Point<2> {
-                Geometry.Point(x: Geometry.X(x), y: Geometry.Y(y))
+                Geometry.Point(x: Geometry.X.quantized(x), y: Geometry.Y.quantized(y))
             }
             func side(_ start: Geometry.Point<2>, _ end: Geometry.Point<2>) -> Segment {
                 .line(Geometry.Line.Segment(start: start, end: end))
             }
 
             let (ll, lr, ur, ul) = (held(lowerLeft), held(lowerRight), held(upperRight), held(upperLeft))
-            let quarter: Radian<Scalar> = .pi.half
+            let quarter: Angle.Radian.Value<Scalar> = .pi.half
             var segments: [Segment] = []
-            func corner(_ x: Scalar, _ y: Scalar, _ round: Scalar, from start: Radian<Scalar>) {
+            func corner(_ x: Scalar, _ y: Scalar, _ round: Scalar, from start: Angle.Radian.Value<Scalar>) {
                 guard round > 0 else { return }
-                segments.append(.arc(.quarterCircle(center: at(x, y), radius: Geometry.Radius(round), startAngle: start)))
+                segments.append(.arc(.quarterCircle(center: at(x, y), radius: Geometry.Radius.quantized(round), startAngle: start)))
             }
             segments.append(side(at(left + ll, lower), at(right - lr, lower)))
             corner(right - lr, lower + lr, lr, from: .zero - quarter)
@@ -377,7 +377,7 @@
 
         @inlinable
         public init(_ circle: Geometry.Circle) {
-            let right = Geometry.Point(x: Geometry.X(circle.center.x.underlying + circle.radius.underlying), y: circle.center.y)
+            let right = Geometry.Point(x: Geometry.X.quantized(circle.center.x.underlying + circle.radius.underlying), y: circle.center.y)
             self.init(subpaths: [
                 Subpath(
                     startPoint: right,
@@ -739,16 +739,16 @@
     extension Geometry.Path where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
         @inlinable
-        public func winding(around point: Geometry.Point<2>) -> Direction::Winding.Number {
+        public func winding(around point: Geometry.Point<2>) -> Direction::Direction.Winding.Number {
             let target = (x: point[0], y: point[1])
             guard target.x.isFinite, target.y.isFinite else { return .zero }
             var turns = 0
             for subpath in subpaths { turns += subpath.turns(around: target) }
-            return Direction::Winding.Number(turns)
+            return Direction::Direction.Winding.Number(turns)
         }
 
         @inlinable
-        public func contains(_ point: Geometry.Point<2>, rule: Direction::Winding.Rule) -> Bool {
+        public func contains(_ point: Geometry.Point<2>, rule: Direction::Direction.Winding.Rule) -> Bool {
             rule.contains(winding(around: point))
         }
 
@@ -762,7 +762,7 @@
         @inlinable
         public func lattice(
             spacing: Scalar,
-            rule: Direction::Winding.Rule,
+            rule: Direction::Direction.Winding.Rule,
             place: (_ column: Int, _ row: Int) -> (x: Scalar, y: Scalar) = { _, _ in (0.5, 0.5) }
         ) -> [Geometry.Point<2>] {
             guard spacing > 0, spacing.isFinite, let box = boundingBox else { return [] }
@@ -811,9 +811,9 @@
             let middle = Geometry.Point<2>([center.x, center.y])
             let arc = Geometry.Arc(
                 center: middle,
-                radius: Geometry.Radius(radius),
-                startAngle: Radian(_unchecked: angle),
-                endAngle: Radian(_unchecked: angle + sweep)
+                radius: Geometry.Radius.quantized(radius),
+                startAngle: Angle.Radian.Value(_unchecked: angle),
+                endAngle: Angle.Radian.Value(_unchecked: angle + sweep)
             )
             return Self(
                 startPoint: middle,
@@ -858,7 +858,7 @@
 
                 case .round:
                     let center = Geometry.Point<2>([first.x, first.y])
-                    let circle = Geometry.Arc.fullCircle(center: center, radius: Geometry.Radius(half))
+                    let circle = Geometry.Arc.fullCircle(center: center, radius: Geometry.Radius.quantized(half))
                     pieces.append(Self(startPoint: circle.startPoint, segments: [.arc(circle)], isClosed: true))
 
                 case .square:

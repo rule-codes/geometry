@@ -17,11 +17,11 @@
 
             /// The radius in each direction.
             @usableFromInline
-            let reach: @Sendable (Radian<Scalar>) -> Radius
+            let reach: @Sendable (Angle.Radian.Value<Scalar>) -> Radius
 
             /// The radial curve whose radius in the direction of an angle is `radius` of that angle.
             @inlinable
-            public init(_ radius: @escaping @Sendable (Radian<Scalar>) -> Radius) {
+            public init(_ radius: @escaping @Sendable (Angle.Radian.Value<Scalar>) -> Radius) {
                 self.reach = radius
             }
         }
@@ -33,7 +33,7 @@
 
         /// The radius in the direction of an angle, measured counterclockwise from the positive x axis.
         @inlinable
-        public func radius(at angle: Radian<Scalar>) -> Geometry.Radius {
+        public func radius(at angle: Angle.Radian.Value<Scalar>) -> Geometry.Radius {
             reach(angle)
         }
 
@@ -65,8 +65,8 @@
         /// The curve turned counterclockwise by `angle` about its centre: its radius at θ is r(θ − angle),
         /// so a turn by a whole turn is the curve itself, up to the rounding of the angle.
         @inlinable
-        public func rotated(by angle: Radian<Scalar>) -> Self {
-            Self { direction in self.reach(Radian(_unchecked: direction.underlying - angle.underlying)) }
+        public func rotated(by angle: Angle.Radian.Value<Scalar>) -> Self {
+            Self { direction in self.reach(Angle.Radian.Value(_unchecked: direction.underlying - angle.underlying)) }
         }
 
         /// The curve scaled about its centre by `factor`: its radius at θ is `factor` × r(θ). A negative
@@ -97,7 +97,7 @@
         public func vertices(about center: Geometry.Point<2>, count: Cardinal) -> [Geometry.Point<2>] {
             let total = Int(bitPattern: count)
             return (0..<total).map { index in
-                let angle = Radian<Scalar>(2 * Scalar.pi * Scalar(index) / Scalar(total))
+                let angle = Angle.Radian.Value<Scalar>(2 * Scalar.pi * Scalar(index) / Scalar(total))
                 let distance: Scalar = reach(angle).underlying
                 return Geometry.Point<2>([
                     center[0] + distance * angle.cos.value,

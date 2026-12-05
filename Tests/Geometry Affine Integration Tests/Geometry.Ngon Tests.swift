@@ -21,19 +21,19 @@
 
     private func isApprox(_ a: X, _ b: X, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dx(tol)
+        let tolerance = Dx.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Y, _ b: Y, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Dy(tol)
+        let tolerance = Dy.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
     private func isApprox(_ a: Distance, _ b: Distance, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        let tolerance = Distance(tol)
+        let tolerance = Distance.quantized(tol)
         return diff > -tolerance && diff < tolerance
     }
 
@@ -45,9 +45,9 @@
         return abs(a.underlying - b.underlying) < tol
     }
 
-    private func isApprox(_ a: Radian<Double>, _ b: Radian<Double>, tol: Double = 1e-10) -> Bool {
+    private func isApprox(_ a: Angle.Radian.Value<Double>, _ b: Angle.Radian.Value<Double>, tol: Double = 1e-10) -> Bool {
         let diff = a - b
-        return diff > Radian(_unchecked: -tol) && diff < Radian(_unchecked: tol)
+        return diff > Angle.Radian.Value(_unchecked: -tol) && diff < Angle.Radian.Value(_unchecked: tol)
     }
 
     enum `Geometry.Ngon Tests` {}

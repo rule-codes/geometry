@@ -24,14 +24,14 @@
 
             public var semiMinor: Length
 
-            public var rotation: Radian<Scalar>
+            public var rotation: Angle.Radian.Value<Scalar>
 
             @inlinable
             public init(
                 center: consuming Point<2>,
                 semiMajor: consuming Length,
                 semiMinor: consuming Length,
-                rotation: consuming Radian<Scalar>
+                rotation: consuming Angle.Radian.Value<Scalar>
             ) {
                 self.center = center
                 self.semiMajor = semiMajor
@@ -56,7 +56,7 @@
             semiMajor: Geometry.Length,
             semiMinor: Geometry.Length
         ) {
-            self.init(center: .zero, semiMajor: semiMajor, semiMinor: semiMinor, rotation: Radian(_unchecked: .zero))
+            self.init(center: .zero, semiMajor: semiMajor, semiMinor: semiMinor, rotation: Angle.Radian.Value(_unchecked: .zero))
         }
 
         @inlinable
@@ -69,7 +69,7 @@
                 center: center,
                 semiMajor: semiMajor,
                 semiMinor: semiMinor,
-                rotation: Radian(_unchecked: Scalar.zero)
+                rotation: Angle.Radian.Value(_unchecked: Scalar.zero)
             )
         }
     }
@@ -78,7 +78,7 @@
 
         @inlinable
         public static func circle(center: Geometry.Point<2>, radius: Geometry.Radius) -> Self {
-            Self(center: center, semiMajor: radius, semiMinor: radius, rotation: Radian(_unchecked: 0))
+            Self(center: center, semiMajor: radius, semiMinor: radius, rotation: Angle.Radian.Value(_unchecked: 0))
         }
     }
 
@@ -125,12 +125,12 @@
 
             return (
                 Geometry.Point(
-                    x: center.x - Geometry.Width(dx),
-                    y: center.y - Geometry.Height(dy)
+                    x: center.x - Geometry.Width.quantized(dx),
+                    y: center.y - Geometry.Height.quantized(dy)
                 ),
                 Geometry.Point(
-                    x: center.x + Geometry.Width(dx),
-                    y: center.y + Geometry.Height(dy)
+                    x: center.x + Geometry.Width.quantized(dx),
+                    y: center.y + Geometry.Height.quantized(dy)
                 )
             )
         }
@@ -167,7 +167,7 @@
     extension Geometry.Ellipse where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
         @inlinable
-        public func point(at t: Radian<Scalar>) -> Geometry.Point<2> {
+        public func point(at t: Angle.Radian.Value<Scalar>) -> Geometry.Point<2> {
             Geometry.point(of: self, at: t)
         }
 
@@ -177,13 +177,13 @@
             let total = Int(bitPattern: count)
             guard total > 0 else { return [] }
             return (0..<total).map { index in
-                let angle = Radian<Scalar>(_unchecked: 2 * Scalar.pi * Scalar(index) / Scalar(total))
+                let angle = Angle.Radian.Value<Scalar>(_unchecked: 2 * Scalar.pi * Scalar(index) / Scalar(total))
                 return point(at: angle)
             }
         }
 
         @inlinable
-        public func tangent(at t: Radian<Scalar>) -> Geometry.Vector<2> {
+        public func tangent(at t: Angle.Radian.Value<Scalar>) -> Geometry.Vector<2> {
             let cosT: Scalar = t.cos.value
             let sinT: Scalar = t.sin.value
             let a: Scalar = semiMajor.underlying
@@ -196,8 +196,8 @@
             let sinR: Scalar = rotation.sin.value
 
             return Geometry.Vector(
-                dx: Linear<Scalar, Space>.Dx(dx * cosR - dy * sinR),
-                dy: Linear<Scalar, Space>.Dy(dx * sinR + dy * cosR)
+                dx: Linear<Scalar, Space>.Dx.quantized(dx * cosR - dy * sinR),
+                dy: Linear<Scalar, Space>.Dy.quantized(dx * sinR + dy * cosR)
             )
         }
     }
@@ -241,7 +241,7 @@
                 center: circle.center,
                 semiMajor: circle.radius,
                 semiMinor: circle.radius,
-                rotation: Radian(_unchecked: .zero)
+                rotation: Angle.Radian.Value(_unchecked: .zero)
             )
         }
     }
@@ -272,7 +272,7 @@
         }
 
         @inlinable
-        public func rotated(by angle: Radian<Scalar>) -> Self {
+        public func rotated(by angle: Angle.Radian.Value<Scalar>) -> Self {
             Self(
                 center: center,
                 semiMajor: semiMajor,
@@ -312,7 +312,7 @@
         }
 
         @inlinable
-        public static func point(of ellipse: Ellipse, at t: Radian<Scalar>) -> Point<2> {
+        public static func point(of ellipse: Ellipse, at t: Angle.Radian.Value<Scalar>) -> Point<2> {
             let cosT: Scalar = t.cos.value
             let sinT: Scalar = t.sin.value
             let a: Scalar = ellipse.semiMajor.underlying
@@ -328,8 +328,8 @@
             let cy: Scalar = ellipse.center.y.underlying
 
             return Point(
-                x: Geometry<Scalar, Space>.X(cx + x * cosR - y * sinR),
-                y: Geometry<Scalar, Space>.Y(cy + x * sinR + y * cosR)
+                x: Geometry<Scalar, Space>.X.quantized(cx + x * cosR - y * sinR),
+                y: Geometry<Scalar, Space>.Y.quantized(cy + x * sinR + y * cosR)
             )
         }
     }
@@ -345,7 +345,7 @@
                 center: try Geometry<Scalar, Space>.Point<2>(other.center, transform),
                 semiMajor: try other.semiMajor.map(transform),
                 semiMinor: try other.semiMinor.map(transform),
-                rotation: Radian(_unchecked: try transform(other.rotation.underlying))
+                rotation: Angle.Radian.Value(_unchecked: try transform(other.rotation.underlying))
             )
         }
 
@@ -357,7 +357,7 @@
                 center: try center.map(transform),
                 semiMajor: try semiMajor.map(transform),
                 semiMinor: try semiMinor.map(transform),
-                rotation: Radian(_unchecked: try transform(rotation.underlying))
+                rotation: Angle.Radian.Value(_unchecked: try transform(rotation.underlying))
             )
         }
     }
@@ -372,20 +372,20 @@
 
             public var semiMinor: Geometry.Length
 
-            public var rotation: Radian<Scalar>
+            public var rotation: Angle.Radian.Value<Scalar>
 
-            public var startAngle: Radian<Scalar>
+            public var startAngle: Angle.Radian.Value<Scalar>
 
-            public var endAngle: Radian<Scalar>
+            public var endAngle: Angle.Radian.Value<Scalar>
 
             @inlinable
             public init(
                 center: consuming Geometry.Point<2>,
                 semiMajor: consuming Geometry.Length,
                 semiMinor: consuming Geometry.Length,
-                rotation: consuming Radian<Scalar>,
-                startAngle: consuming Radian<Scalar>,
-                endAngle: consuming Radian<Scalar>
+                rotation: consuming Angle.Radian.Value<Scalar>,
+                startAngle: consuming Angle.Radian.Value<Scalar>,
+                endAngle: consuming Angle.Radian.Value<Scalar>
             ) {
                 self.center = center
                 self.semiMajor = semiMajor
@@ -408,7 +408,7 @@
     extension Geometry.Ellipse.Arc where Scalar: AdditiveArithmetic & Comparable {
 
         @inlinable
-        public var sweep: Radian<Scalar> {
+        public var sweep: Angle.Radian.Value<Scalar> {
             endAngle - startAngle
         }
 
@@ -422,7 +422,7 @@
 
         @inlinable
         public var isFullEllipse: Bool {
-            abs(sweep.underlying) >= Radian<Scalar>.pi.two.underlying
+            abs(sweep.underlying) >= Angle.Radian.Value<Scalar>.pi.two.underlying
         }
     }
 
@@ -453,7 +453,7 @@
         }
 
         @inlinable
-        func pointAtAngle(_ angle: Radian<Scalar>) -> Geometry.Point<2> {
+        func pointAtAngle(_ angle: Angle.Radian.Value<Scalar>) -> Geometry.Point<2> {
             let cosT = angle.cos
             let sinT = angle.sin
 
@@ -466,8 +466,8 @@
             let sinR = rotation.sin
 
             return Geometry.Point(
-                x: center.x + Geometry.Width(x * cosR.value - y * sinR.value),
-                y: center.y + Geometry.Height(x * sinR.value + y * cosR.value)
+                x: center.x + Geometry.Width.quantized(x * cosR.value - y * sinR.value),
+                y: center.y + Geometry.Height.quantized(x * sinR.value + y * cosR.value)
             )
         }
 
@@ -488,8 +488,8 @@
             let sign: Scalar = sweep.underlying >= 0 ? 1 : -1
 
             return Geometry.Vector(
-                dx: Geometry.Dx(sign * (dx * cosR.value - dy * sinR.value)),
-                dy: Geometry.Dy(sign * (dx * sinR.value + dy * cosR.value))
+                dx: Geometry.Dx.quantized(sign * (dx * cosR.value - dy * sinR.value)),
+                dy: Geometry.Dy.quantized(sign * (dx * sinR.value + dy * cosR.value))
             )
         }
     }
@@ -546,8 +546,8 @@
             let yExtremaAngle = Scalar._atan2(b, a * tanPhi)
 
             for baseAngle in [xExtremaAngle, xExtremaAngle + .pi, yExtremaAngle, yExtremaAngle + .pi] {
-                if containsAngle(Radian(_unchecked: baseAngle)) {
-                    let pt = pointAtAngle(Radian(_unchecked: baseAngle))
+                if containsAngle(Angle.Radian.Value(_unchecked: baseAngle)) {
+                    let pt = pointAtAngle(Angle.Radian.Value(_unchecked: baseAngle))
                     minX = min(minX, pt.x.underlying)
                     maxX = max(maxX, pt.x.underlying)
                     minY = min(minY, pt.y.underlying)
@@ -556,15 +556,15 @@
             }
 
             return Geometry.Rectangle(
-                llx: Geometry.X(minX),
-                lly: Geometry.Y(minY),
-                urx: Geometry.X(maxX),
-                ury: Geometry.Y(maxY)
+                llx: Geometry.X.quantized(minX),
+                lly: Geometry.Y.quantized(minY),
+                urx: Geometry.X.quantized(maxX),
+                ury: Geometry.Y.quantized(maxY)
             )
         }
 
         @inlinable
-        func containsAngle(_ angle: Radian<Scalar>) -> Bool {
+        func containsAngle(_ angle: Angle.Radian.Value<Scalar>) -> Bool {
             let a = angle.underlying
             let s = startAngle.underlying
             let e = endAngle.underlying
@@ -608,7 +608,7 @@
             let tolerance: Scalar = Scalar.ulpOfOne * 1000
             guard abs(ellipseVal - 1) < tolerance else { return false }
 
-            let pointAngle = Radian(_unchecked: Scalar._atan2(localY / b, localX / a))
+            let pointAngle = Angle.Radian.Value(_unchecked: Scalar._atan2(localY / b, localX / a))
             return containsAngle(pointAngle)
         }
     }
@@ -621,7 +621,7 @@
             to end: Geometry.Point<2>,
             rx: Geometry.Length,
             ry: Geometry.Length,
-            xAxisRotation: Radian<Scalar>,
+            xAxisRotation: Angle.Radian.Value<Scalar>,
             extent: Geometry.Ellipse.Arc.Extent,
             direction: Geometry.Ellipse.Arc.Direction
         ) {
@@ -701,12 +701,12 @@
 
             let endAngleVal: Scalar = startAngleVal + dTheta
             self.init(
-                center: Geometry.Point(x: Geometry.X(cx), y: Geometry.Y(cy)),
-                semiMajor: Geometry.Length(rxVal),
-                semiMinor: Geometry.Length(ryVal),
+                center: Geometry.Point(x: Geometry.X.quantized(cx), y: Geometry.Y.quantized(cy)),
+                semiMajor: Geometry.Length.quantized(rxVal),
+                semiMinor: Geometry.Length.quantized(ryVal),
                 rotation: xAxisRotation,
-                startAngle: Radian(_unchecked: startAngleVal),
-                endAngle: Radian(_unchecked: endAngleVal)
+                startAngle: Angle.Radian.Value(_unchecked: startAngleVal),
+                endAngle: Angle.Radian.Value(_unchecked: endAngleVal)
             )
         }
 
@@ -758,7 +758,7 @@
             var currentAngle = arc.startAngle
 
             for _ in 0..<segmentCount {
-                let nextAngle: Radian<Scalar> = currentAngle + Radian(_unchecked: segmentAngle)
+                let nextAngle: Angle.Radian.Value<Scalar> = currentAngle + Angle.Radian.Value(_unchecked: segmentAngle)
 
                 let bezier = Self.ellipticalArcSegmentToBezier(
                     arc: arc,
@@ -779,8 +779,8 @@
             Space
         >(
             arc: Geometry<Scalar, Space>.Ellipse.Arc,
-            from startAngle: Radian<Scalar>,
-            to endAngle: Radian<Scalar>
+            from startAngle: Angle.Radian.Value<Scalar>,
+            to endAngle: Angle.Radian.Value<Scalar>
         ) -> Geometry<Scalar, Space>.Bezier where Element == Geometry<Scalar, Space>.Bezier {
             let sweepRaw = (endAngle - startAngle).underlying
             let halfSweepRaw = sweepRaw / 2
@@ -826,20 +826,20 @@
             let p2y = p3y - k * rt1y
 
             let p0 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p0x),
-                y: Geometry<Scalar, Space>.Y(p0y)
+                x: Geometry<Scalar, Space>.X.quantized(p0x),
+                y: Geometry<Scalar, Space>.Y.quantized(p0y)
             )
             let p1 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p1x),
-                y: Geometry<Scalar, Space>.Y(p1y)
+                x: Geometry<Scalar, Space>.X.quantized(p1x),
+                y: Geometry<Scalar, Space>.Y.quantized(p1y)
             )
             let p2 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p2x),
-                y: Geometry<Scalar, Space>.Y(p2y)
+                x: Geometry<Scalar, Space>.X.quantized(p2x),
+                y: Geometry<Scalar, Space>.Y.quantized(p2y)
             )
             let p3 = Geometry<Scalar, Space>.Point(
-                x: Geometry<Scalar, Space>.X(p3x),
-                y: Geometry<Scalar, Space>.Y(p3y)
+                x: Geometry<Scalar, Space>.X.quantized(p3x),
+                y: Geometry<Scalar, Space>.Y.quantized(p3y)
             )
 
             return .cubic(
@@ -904,9 +904,9 @@
                 center: try Geometry<Scalar, Space>.Point<2>(other.center, transform),
                 semiMajor: try other.semiMajor.map(transform),
                 semiMinor: try other.semiMinor.map(transform),
-                rotation: Radian(_unchecked: try transform(other.rotation.underlying)),
-                startAngle: Radian(_unchecked: try transform(other.startAngle.underlying)),
-                endAngle: Radian(_unchecked: try transform(other.endAngle.underlying))
+                rotation: Angle.Radian.Value(_unchecked: try transform(other.rotation.underlying)),
+                startAngle: Angle.Radian.Value(_unchecked: try transform(other.startAngle.underlying)),
+                endAngle: Angle.Radian.Value(_unchecked: try transform(other.endAngle.underlying))
             )
         }
 
@@ -918,9 +918,9 @@
                 center: try center.map(transform),
                 semiMajor: try semiMajor.map(transform),
                 semiMinor: try semiMinor.map(transform),
-                rotation: Radian(_unchecked: try transform(rotation.underlying)),
-                startAngle: Radian(_unchecked: try transform(startAngle.underlying)),
-                endAngle: Radian(_unchecked: try transform(endAngle.underlying))
+                rotation: Angle.Radian.Value(_unchecked: try transform(rotation.underlying)),
+                startAngle: Angle.Radian.Value(_unchecked: try transform(startAngle.underlying)),
+                endAngle: Angle.Radian.Value(_unchecked: try transform(endAngle.underlying))
             )
         }
     }
@@ -967,11 +967,11 @@
             let sense: Scalar = minor < 0 ? -1 : 1
             return Geometry<Scalar, Target>.Ellipse.Arc(
                 center: center.transformed(by: map, to: space),
-                semiMajor: Geometry<Scalar, Target>.Length(q + r),
-                semiMinor: Geometry<Scalar, Target>.Length(abs(minor)),
-                rotation: Radian(_unchecked: outer),
-                startAngle: Radian(_unchecked: sense * (startAngle.underlying + inner)),
-                endAngle: Radian(_unchecked: sense * (endAngle.underlying + inner))
+                semiMajor: Geometry<Scalar, Target>.Length.quantized(q + r),
+                semiMinor: Geometry<Scalar, Target>.Length.quantized(abs(minor)),
+                rotation: Angle.Radian.Value(_unchecked: outer),
+                startAngle: Angle.Radian.Value(_unchecked: sense * (startAngle.underlying + inner)),
+                endAngle: Angle.Radian.Value(_unchecked: sense * (endAngle.underlying + inner))
             )
         }
 

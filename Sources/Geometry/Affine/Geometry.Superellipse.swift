@@ -77,7 +77,7 @@
             let wanted = Scalar.pi / 2 * (n * round / (8 * tolerance)).squareRoot()
             let count = wanted.isFinite ? Swift.min(Swift.max(Int(wanted.rounded(.up)), 2), 1024) : 2
             func at(_ x: Scalar, _ y: Scalar) -> Geometry.Point<2> {
-                Geometry.Point(x: Geometry.X(x), y: Geometry.Y(y))
+                Geometry.Point(x: Geometry.X.quantized(x), y: Geometry.Y.quantized(y))
             }
             var points: [Geometry.Point<2>] = []
             func corner(_ x: Scalar, _ y: Scalar, from quarter: Int) {

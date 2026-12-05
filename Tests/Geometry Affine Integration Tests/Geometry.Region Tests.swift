@@ -10,8 +10,8 @@
 
     private func close(_ a: Double, _ b: Double, _ tolerance: Double = 1e-9) -> Bool { abs(a - b) <= tolerance }
 
-    private let disc = Plane.Region.ball(Plane.Circle(center: point(0, 0), radius: .init(10)))
-    private let box = Plane.Rectangle(llx: .init(-20), lly: .init(-10), urx: .init(20), ury: .init(10))
+    private let disc = Plane.Region.ball(Plane.Circle(center: point(0, 0), radius: .quantized(10)))
+    private let box = Plane.Rectangle(llx: .quantized(-20), lly: .quantized(-10), urx: .quantized(20), ury: .quantized(10))
 
     enum `Geometry.Region Tests` {}
 
@@ -70,7 +70,7 @@
                         isClosed: true
                     )
                 ])
-                let region = try Plane.Region(square, tolerance: .init(0.1))
+                let region = try Plane.Region(square, tolerance: .quantized(0.1))
                 let plain = Plane.Region.rectangle(box, radius: 0)
                 for (x, y) in [(25.0, 0.0), (0.0, 7.0), (23.0, 14.0), (-19.0, 3.0)] {
                     let a = region.sample(at: point(x, y))
@@ -84,8 +84,8 @@
 
         @Suite
         struct `Geometry.Region - Union` {
-            static let left = Plane.Region.ball(Plane.Circle(center: point(-15, 0), radius: .init(10)))
-            static let right = Plane.Region.ball(Plane.Circle(center: point(15, 0), radius: .init(10)))
+            static let left = Plane.Region.ball(Plane.Circle(center: point(-15, 0), radius: .quantized(10)))
+            static let right = Plane.Region.ball(Plane.Circle(center: point(15, 0), radius: .quantized(10)))
 
             @Test
             func `Far from the neck the smooth union is the plain union, bit for bit`() {
@@ -115,8 +115,8 @@
             @Test
             func `The union changes continuously with its parts and its radius`() {
                 func neck(_ gap: Double, _ radius: Double) -> Double {
-                    let a = Plane.Region.ball(Plane.Circle(center: point(-10 - gap / 2, 0), radius: .init(10)))
-                    let b = Plane.Region.ball(Plane.Circle(center: point(10 + gap / 2, 0), radius: .init(10)))
+                    let a = Plane.Region.ball(Plane.Circle(center: point(-10 - gap / 2, 0), radius: .quantized(10)))
+                    let b = Plane.Region.ball(Plane.Circle(center: point(10 + gap / 2, 0), radius: .quantized(10)))
                     return Plane.Region.union([a, b], radius: radius).distance(to: point(0, 3))
                 }
                 var gap = 20.0
@@ -140,7 +140,7 @@
 
         @Suite
         struct `Geometry.Region - Superellipse` {
-            fileprivate static let box = Plane.Rectangle(llx: .init(-40), lly: .init(-20), urx: .init(40), ury: .init(20))
+            fileprivate static let box = Plane.Rectangle(llx: .quantized(-40), lly: .quantized(-20), urx: .quantized(40), ury: .quantized(20))
 
             @Test
             func `With an exponent of 2 it is the rectangle with rounded corners`() {
@@ -200,7 +200,7 @@
             func `Its path runs along its boundary, every corner within the tolerance`() {
                 let shape = Plane.Superellipse(Self.box, radius: 15, exponent: 5)
                 let region = Plane.Region.superellipse(shape)
-                let path = Plane.Path(shape, tolerance: .init(0.05))
+                let path = Plane.Path(shape, tolerance: .quantized(0.05))
                 #expect(path.subpaths.count == 1 && path.subpaths[0].isClosed)
                 var pieces = 0
                 for segment in path.subpaths[0].segments {
@@ -211,7 +211,7 @@
                     #expect(region.distance(to: middle) <= 1e-9 && region.distance(to: middle) > -0.05)
                 }
                 #expect(pieces > 8)
-                #expect(Plane.Path(.init(Self.box, radius: 0, exponent: 5), tolerance: .init(0.05)).subpaths[0].segments.count == 4)
+                #expect(Plane.Path(.init(Self.box, radius: 0, exponent: 5), tolerance: .quantized(0.05)).subpaths[0].segments.count == 4)
             }
         }
         @Suite
@@ -291,7 +291,7 @@
                         .path(Plane.Path(subpaths: [outer])),
                         .path(Plane.Path(subpaths: [outer, hole])),
                         .path(curved),
-                        try Plane.Region(curved, tolerance: .init(0.05)),
+                        try Plane.Region(curved, tolerance: .quantized(0.05)),
                         .path(bare),
                         .path(Plane.Path(subpaths: [])),
                         .union([.path(Plane.Path(subpaths: [outer, hole])), disc], radius: 5),

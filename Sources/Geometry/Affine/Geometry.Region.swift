@@ -105,7 +105,7 @@
         @inlinable
         public var boundingBox: Geometry.Rectangle? {
             guard let box = bounds else { return nil }
-            return Geometry.Rectangle(llx: .init(box.0), lly: .init(box.1), urx: .init(box.2), ury: .init(box.3))
+            return Geometry.Rectangle(llx: .quantized(box.0), lly: .quantized(box.1), urx: .quantized(box.2), ury: .quantized(box.3))
         }
 
         @inlinable

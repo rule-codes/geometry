@@ -302,8 +302,8 @@
                 let rx: Scalar = x * cosR - y * sinR
                 let ry: Scalar = x * sinR + y * cosR
                 return Geometry.Point(
-                    x: Geometry.X(cx + rx),
-                    y: Geometry.Y(cy + ry)
+                    x: Geometry.X.quantized(cx + rx),
+                    y: Geometry.Y.quantized(cy + ry)
                 )
             }
 

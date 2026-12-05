@@ -97,17 +97,17 @@
         /// the straight edge between them in every other direction. It repeats with each point's share of
         /// the turn, and is the same on either side of a point.
         @inlinable
-        public func radius(at angle: Radian<Scalar>) -> Geometry.Radius {
+        public func radius(at angle: Angle.Radian.Value<Scalar>) -> Geometry.Radius {
             let sector: Scalar = Scalar.pi / Scalar(Int(bitPattern: points))
             var within: Scalar = angle.underlying.truncatingRemainder(dividingBy: 2 * sector)
             if within < 0 { within += 2 * sector }
             if within > sector { within = 2 * sector - within }
-            let notch = Radian<Scalar>(sector)
-            let direction = Radian<Scalar>(within)
+            let notch = Angle.Radian.Value<Scalar>(sector)
+            let direction = Angle.Radian.Value<Scalar>(within)
             let across: Scalar = inner.underlying * notch.cos.value - outer.underlying
             let down: Scalar = inner.underlying * notch.sin.value
             let reach: Scalar = outer.underlying * down / (direction.cos.value * down - direction.sin.value * across)
-            return Geometry.Radius(reach)
+            return Geometry.Radius.quantized(reach)
         }
 
         /// The star's corners counterclockwise: a point, then the notch after it, and so on, starting with
@@ -116,7 +116,7 @@
         public var vertices: [Geometry.Point<2>] {
             let corners = 2 * Int(bitPattern: points)
             return (0..<corners).map { index in
-                let angle = Radian<Scalar>(Scalar.pi * Scalar(index) / Scalar(Int(bitPattern: points)))
+                let angle = Angle.Radian.Value<Scalar>(Scalar.pi * Scalar(index) / Scalar(Int(bitPattern: points)))
                 let distance: Scalar = index.isMultiple(of: 2) ? outer.underlying : inner.underlying
                 return Geometry.Point<2>([
                     center[0] + distance * angle.cos.value,

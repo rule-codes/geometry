@@ -16,9 +16,9 @@
     private func arc(_ center: Geo.Point<2>, _ radius: Double, from start: Double, through sweep: Double) -> Geo.Arc {
         Geo.Arc(
             center: center,
-            radius: .init(radius),
-            startAngle: Radian(_unchecked: start),
-            endAngle: Radian(_unchecked: start + sweep)
+            radius: .quantized(radius),
+            startAngle: Angle.Radian.Value(_unchecked: start),
+            endAngle: Angle.Radian.Value(_unchecked: start + sweep)
         )
     }
 

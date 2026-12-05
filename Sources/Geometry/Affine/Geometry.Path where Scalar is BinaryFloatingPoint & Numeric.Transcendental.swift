@@ -15,7 +15,7 @@
             return Self(
                 subpaths: subpaths.map { subpath in
                     let total: Scalar = subpath.length().underlying
-                    return subpath.prefix(length: Geometry.ArcLength(total * fraction))
+                    return subpath.prefix(length: Geometry.ArcLength.quantized(total * fraction))
                 }
             )
         }
@@ -38,7 +38,7 @@
             let turn: Scalar = 2 * Scalar.pi
             let sweep: Scalar = Swift.min(Swift.max(arc.sweep.underlying, -turn), turn)
             var held = arc
-            held.endAngle = Radian(_unchecked: arc.startAngle.underlying + sweep)
+            held.endAngle = Angle.Radian.Value(_unchecked: arc.startAngle.underlying + sweep)
             self.init(subpaths: [
                 Subpath(
                     startPoint: held.center,
