@@ -20,22 +20,18 @@
 
             public var center: Point<2>
 
-            public var semimajor: Length
-
-            public var semiminor: Length
+            public var semiaxes: Semiaxes
 
             public var rotation: Angle.Radian.Value<Scalar>
 
             @inlinable
             public init(
                 center: consuming Point<2>,
-                semimajor: consuming Length,
-                semiminor: consuming Length,
+                semiaxes: consuming Semiaxes,
                 rotation: consuming Angle.Radian.Value<Scalar>
             ) {
                 self.center = center
-                self.semimajor = semimajor
-                self.semiminor = semiminor
+                self.semiaxes = semiaxes
                 self.rotation = rotation
             }
         }
@@ -46,19 +42,52 @@
     extension Geometry.Ellipse: Hashable where Scalar: Hashable {}
 
     #if !hasFeature(Embedded)
-        extension Geometry.Ellipse: Codable where Scalar: Codable {
+        extension Geometry.Ellipse {
             private enum CodingKeys: String, CodingKey {
                 case center
-                case semimajor = "semiMajor"
-                case semiminor = "semiMinor"
+                case major = "semiMajor"
+                case minor = "semiMinor"
                 case rotation
+            }
+        }
+
+        extension Geometry.Ellipse: Codable where Scalar: Codable {
+            public func encode(to encoder: any Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encode(center, forKey: .center)
+                try container.encode(semiaxes.major, forKey: .major)
+                try container.encode(semiaxes.minor, forKey: .minor)
+                try container.encode(rotation, forKey: .rotation)
+            }
+
+            public init(from decoder: any Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.init(
+                    center: try container.decode(Geometry.Point<2>.self, forKey: .center),
+                    semiaxes: Semiaxes(
+                        major: try container.decode(Geometry.Length.self, forKey: .major),
+                        minor: try container.decode(Geometry.Length.self, forKey: .minor)
+                    ),
+                    rotation: try container.decode(Angle.Radian.Value<Scalar>.self, forKey: .rotation)
+                )
             }
         }
     #endif
 
     extension Geometry.Ellipse {
 
-        @available(*, deprecated, renamed: "init(center:semimajor:semiminor:rotation:)")
+        @available(*, deprecated, message: "rewrite: init(center: $0, semiaxes: .init(major: $1, minor: $2), rotation: $3)")
+        @inlinable
+        public init(
+            center: consuming Geometry.Point<2>,
+            semimajor: consuming Geometry.Length,
+            semiminor: consuming Geometry.Length,
+            rotation: consuming Angle.Radian.Value<Scalar>
+        ) {
+            self.init(center: center, semiaxes: Semiaxes(major: semimajor, minor: semiminor), rotation: rotation)
+        }
+
+        @available(*, deprecated, message: "rewrite: init(center: $0, semiaxes: .init(major: $1, minor: $2), rotation: $3)")
         @inlinable
         public init(
             center: consuming Geometry.Point<2>,
@@ -66,59 +95,80 @@
             semiMinor: consuming Geometry.Length,
             rotation: consuming Angle.Radian.Value<Scalar>
         ) {
-            self.init(center: center, semimajor: semiMajor, semiminor: semiMinor, rotation: rotation)
+            self.init(center: center, semiaxes: Semiaxes(major: semiMajor, minor: semiMinor), rotation: rotation)
         }
 
-        @available(*, deprecated, renamed: "semimajor")
+        @available(*, deprecated, renamed: "semiaxes.major")
+        @inlinable
+        public var semimajor: Geometry.Length {
+            get { semiaxes.major }
+            set { semiaxes.major = newValue }
+        }
+
+        @available(*, deprecated, renamed: "semiaxes.minor")
+        @inlinable
+        public var semiminor: Geometry.Length {
+            get { semiaxes.minor }
+            set { semiaxes.minor = newValue }
+        }
+
+        @available(*, deprecated, renamed: "semiaxes.major")
         @inlinable
         public var semiMajor: Geometry.Length {
-            get { semimajor }
-            set { semimajor = newValue }
+            get { semiaxes.major }
+            set { semiaxes.major = newValue }
         }
 
-        @available(*, deprecated, renamed: "semiminor")
+        @available(*, deprecated, renamed: "semiaxes.minor")
         @inlinable
         public var semiMinor: Geometry.Length {
-            get { semiminor }
-            set { semiminor = newValue }
+            get { semiaxes.minor }
+            set { semiaxes.minor = newValue }
         }
     }
 
     extension Geometry.Ellipse where Scalar: AdditiveArithmetic {
 
-        @available(*, deprecated, renamed: "init(semimajor:semiminor:)")
+        @available(*, deprecated, message: "rewrite: init(semiaxes: .init(major: $0, minor: $1))")
+        @inlinable
+        public init(semimajor: Geometry.Length, semiminor: Geometry.Length) {
+            self.init(semiaxes: Semiaxes(major: semimajor, minor: semiminor))
+        }
+
+        @available(*, deprecated, message: "rewrite: init(center: $0, semiaxes: .init(major: $1, minor: $2))")
+        @inlinable
+        public init(center: Geometry.Point<2>, semimajor: Geometry.Length, semiminor: Geometry.Length) {
+            self.init(center: center, semiaxes: Semiaxes(major: semimajor, minor: semiminor))
+        }
+
+        @available(*, deprecated, message: "rewrite: init(semiaxes: .init(major: $0, minor: $1))")
         @inlinable
         public init(semiMajor: Geometry.Length, semiMinor: Geometry.Length) {
-            self.init(semimajor: semiMajor, semiminor: semiMinor)
+            self.init(semiaxes: Semiaxes(major: semiMajor, minor: semiMinor))
         }
 
-        @available(*, deprecated, renamed: "init(center:semimajor:semiminor:)")
+        @available(*, deprecated, message: "rewrite: init(center: $0, semiaxes: .init(major: $1, minor: $2))")
         @inlinable
         public init(center: Geometry.Point<2>, semiMajor: Geometry.Length, semiMinor: Geometry.Length) {
-            self.init(center: center, semimajor: semiMajor, semiminor: semiMinor)
+            self.init(center: center, semiaxes: Semiaxes(major: semiMajor, minor: semiMinor))
         }
     }
 
     extension Geometry.Ellipse where Scalar: AdditiveArithmetic {
 
         @inlinable
-        public init(
-            semimajor: Geometry.Length,
-            semiminor: Geometry.Length
-        ) {
-            self.init(center: .zero, semimajor: semimajor, semiminor: semiminor, rotation: Angle.Radian.Value(_unchecked: .zero))
+        public init(semiaxes: Semiaxes) {
+            self.init(center: .zero, semiaxes: semiaxes, rotation: Angle.Radian.Value(_unchecked: .zero))
         }
 
         @inlinable
         public init(
             center: Geometry.Point<2>,
-            semimajor: Geometry.Length,
-            semiminor: Geometry.Length
+            semiaxes: Semiaxes
         ) {
             self.init(
                 center: center,
-                semimajor: semimajor,
-                semiminor: semiminor,
+                semiaxes: semiaxes,
                 rotation: Angle.Radian.Value(_unchecked: Scalar.zero)
             )
         }
@@ -128,7 +178,7 @@
 
         @inlinable
         public static func circle(center: Geometry.Point<2>, radius: Geometry.Radius) -> Self {
-            Self(center: center, semimajor: radius, semiminor: radius, rotation: Angle.Radian.Value(_unchecked: 0))
+            Self(center: center, semiaxes: Semiaxes(radius: radius), rotation: Angle.Radian.Value(_unchecked: 0))
         }
     }
 
@@ -138,8 +188,8 @@
         @inlinable
         public func axis(_ axis: Geometry.Ellipse.Axis) -> Geometry.Length {
             switch axis {
-            case .major: semimajor * 2
-            case .minor: semiminor * 2
+            case .major: semiaxes.major * 2
+            case .minor: semiaxes.minor * 2
             }
         }
 
@@ -154,8 +204,8 @@
         @inlinable
         public var eccentricity: Scale<1, Scalar> {
 
-            let aSq = semimajor * semimajor
-            let bSq = semiminor * semiminor
+            let aSq = semiaxes.major * semiaxes.major
+            let bSq = semiaxes.minor * semiaxes.minor
 
             return sqrt((aSq - bSq) / aSq)
         }
@@ -163,8 +213,8 @@
         @inlinable
         public var focalDistance: Geometry.Distance {
 
-            let aSq = semimajor * semimajor
-            let bSq = semiminor * semiminor
+            let aSq = semiaxes.major * semiaxes.major
+            let bSq = semiaxes.minor * semiaxes.minor
             return sqrt(aSq - bSq)
         }
     }
@@ -203,8 +253,8 @@
 
         @inlinable
         public var perimeter: Geometry.Perimeter {
-            let a: Scalar = semimajor.underlying
-            let b: Scalar = semiminor.underlying
+            let a: Scalar = semiaxes.major.underlying
+            let b: Scalar = semiaxes.minor.underlying
             let diff: Scalar = a - b
             let sum: Scalar = a + b
             let h: Scalar = (diff * diff) / (sum * sum)
@@ -217,7 +267,7 @@
 
         @inlinable
         public var isCircle: Bool {
-            semimajor == semiminor
+            semiaxes.major == semiaxes.minor
         }
     }
 
@@ -243,8 +293,8 @@
         public func tangent(at t: Angle.Radian.Value<Scalar>) -> Geometry.Vector<2> {
             let cosT: Scalar = t.cos.value
             let sinT: Scalar = t.sin.value
-            let a: Scalar = semimajor.underlying
-            let b: Scalar = semiminor.underlying
+            let a: Scalar = semiaxes.major.underlying
+            let b: Scalar = semiaxes.minor.underlying
 
             let dx: Scalar = -a * sinT
             let dy: Scalar = b * cosT
@@ -272,8 +322,8 @@
         @inlinable
         public var boundingBox: Geometry.Rectangle {
 
-            let aSq = semimajor * semimajor
-            let bSq = semiminor * semiminor
+            let aSq = semiaxes.major * semiaxes.major
+            let bSq = semiaxes.minor * semiaxes.minor
 
             let cosSq = rotation.cos * rotation.cos
             let sinSq = rotation.sin * rotation.sin
@@ -296,8 +346,7 @@
         public init(_ circle: Geometry.Circle) {
             self.init(
                 center: circle.center,
-                semimajor: circle.radius,
-                semiminor: circle.radius,
+                semiaxes: .init(major: circle.radius, minor: circle.radius),
                 rotation: Angle.Radian.Value(_unchecked: .zero)
             )
         }
@@ -312,8 +361,7 @@
         ) throws(Failure) -> Self {
             return Self(
                 center: try relationship.translated(center, by: Displacement::Displacement(components: Vector::Vector(vector.components))),
-                semimajor: semimajor,
-                semiminor: semiminor,
+                semiaxes: semiaxes,
                 rotation: rotation
             )
         }
@@ -322,8 +370,7 @@
         public func scaled(by factor: Scale<1, Scalar>) -> Self {
             Self(
                 center: center,
-                semimajor: semimajor * factor,
-                semiminor: semiminor * factor,
+                semiaxes: .init(major: semiaxes.major * factor, minor: semiaxes.minor * factor),
                 rotation: rotation
             )
         }
@@ -332,8 +379,7 @@
         public func rotated(by angle: Angle.Radian.Value<Scalar>) -> Self {
             Self(
                 center: center,
-                semimajor: semimajor,
-                semiminor: semiminor,
+                semiaxes: semiaxes,
                 rotation: rotation + angle
             )
         }
@@ -343,7 +389,7 @@
 
         @inlinable
         public static func area(of ellipse: Ellipse) -> Area {
-            Scale<1, Scalar>.pi * ellipse.semimajor * ellipse.semiminor
+            Scale<1, Scalar>.pi * ellipse.semiaxes.major * ellipse.semiaxes.minor
         }
     }
 
@@ -360,8 +406,8 @@
             let localX: Scalar = dx * cosR + dy * sinR
             let localY: Scalar = -dx * sinR + dy * cosR
 
-            let a: Scalar = ellipse.semimajor.underlying
-            let b: Scalar = ellipse.semiminor.underlying
+            let a: Scalar = ellipse.semiaxes.major.underlying
+            let b: Scalar = ellipse.semiaxes.minor.underlying
             let aSq: Scalar = a * a
             let bSq: Scalar = b * b
             let one: Scalar = 1
@@ -372,8 +418,8 @@
         public static func point(of ellipse: Ellipse, at t: Angle.Radian.Value<Scalar>) -> Point<2> {
             let cosT: Scalar = t.cos.value
             let sinT: Scalar = t.sin.value
-            let a: Scalar = ellipse.semimajor.underlying
-            let b: Scalar = ellipse.semiminor.underlying
+            let a: Scalar = ellipse.semiaxes.major.underlying
+            let b: Scalar = ellipse.semiaxes.minor.underlying
 
             let x: Scalar = a * cosT
             let y: Scalar = b * sinT
@@ -400,8 +446,7 @@
         ) throws(E) {
             self.init(
                 center: try Geometry<Scalar, Space>.Point<2>(other.center, transform),
-                semimajor: try other.semimajor.map(transform),
-                semiminor: try other.semiminor.map(transform),
+                semiaxes: .init(major: try other.semiaxes.major.map(transform), minor: try other.semiaxes.minor.map(transform)),
                 rotation: Angle.Radian.Value(_unchecked: try transform(other.rotation.underlying))
             )
         }
@@ -412,8 +457,7 @@
         ) throws(E) -> Geometry<Result, Space>.Ellipse {
             .init(
                 center: try center.map(transform),
-                semimajor: try semimajor.map(transform),
-                semiminor: try semiminor.map(transform),
+                semiaxes: .init(major: try semiaxes.major.map(transform), minor: try semiaxes.minor.map(transform)),
                 rotation: Angle.Radian.Value(_unchecked: try transform(rotation.underlying))
             )
         }

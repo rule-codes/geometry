@@ -121,7 +121,7 @@
 
             @Test
             func `Circle from non-circular ellipse returns nil`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let circle = Geometry<Double, Void>.Circle(ellipse)
                 #expect(circle == nil)
             }
@@ -262,14 +262,14 @@
             func `Contains interior using containsInterior`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 10)
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 3, y: 4)
-                #expect(circle.contains(point, edge: .excluded))
+                #expect(circle.contains(point, boundary: .excluded))
             }
 
             @Test
             func `Boundary point not strictly interior`() {
                 let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 3, y: 4)
-                #expect(!circle.contains(point, edge: .excluded))
+                #expect(!circle.contains(point, boundary: .excluded))
             }
 
             @Test

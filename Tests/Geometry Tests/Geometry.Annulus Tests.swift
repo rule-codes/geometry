@@ -32,7 +32,7 @@
         }
 
         @Test
-        func `An annulus holds the points between its circles, both edges included`() throws {
+        func `An annulus holds the points between its circles, both boundaries included`() throws {
             let ring = try #require(Geo.Annulus(center: at(0, 0), inner: 2, outer: 5))
             #expect(ring.contains(at(3, 0)))
             #expect(ring.contains(at(0, 2)))

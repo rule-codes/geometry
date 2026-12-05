@@ -12,7 +12,7 @@
             /// The radius of the hole, not negative.
             public let inner: Radius
 
-            /// The radius of the outer edge, not less than `inner`.
+            /// The radius of the outer boundary, not less than `inner`.
             public let outer: Radius
 
             /// The region between `inner` and `outer` about a center; nil for an inner radius below zero or above
@@ -93,16 +93,16 @@
             Geometry.Radius((inner.underlying + outer.underlying) / 2)
         }
 
-        /// The circle of one edge of the band: `.outer` its outer edge, `.inner` the edge of the hole.
+        /// The circle of one boundary of the band: `.outer` its outer boundary, `.inner` the boundary of the hole.
         @inlinable
-        public func circle(_ edge: Geometry.Annulus.Edge) -> Geometry.Circle {
-            switch edge {
+        public func circle(_ boundary: Geometry.Annulus.Boundary) -> Geometry.Circle {
+            switch boundary {
             case .inner: Geometry.Circle(center: center, radius: inner)
             case .outer: Geometry.Circle(center: center, radius: outer)
             }
         }
 
-        /// The circle of the outer edge.
+        /// The circle of the outer boundary.
         @available(*, deprecated, message: "rewrite: circle(.outer)")
         @inlinable
         public var outerCircle: Geometry.Circle { circle(.outer) }
@@ -119,7 +119,7 @@
             return Geometry.Area(Scalar.pi * (o * o - i * i))
         }
 
-        /// Whether `point` lies in the band, its two edges included.
+        /// Whether `point` lies in the band, its two boundaries included.
         @inlinable
         public func contains(_ point: Geometry.Point<2>) -> Bool {
             let distance: Scalar = center.distance(to: point).underlying

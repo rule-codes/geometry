@@ -103,8 +103,7 @@
         func `ellipse vertices samples evenly spaced perimeter points`() {
             let ellipse = Plane.Ellipse(
                 center: Plane.Point<2>(x: 0, y: 0),
-                semimajor: 10,
-                semiminor: 5,
+                semiaxes: .init(major: 10, minor: 5),
                 rotation: .zero
             )
             let vertices = ellipse.vertices(count: Cardinal(4))

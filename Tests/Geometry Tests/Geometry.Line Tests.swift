@@ -324,7 +324,7 @@
                     start: .init(x: 0, y: 0),
                     end: .init(x: 3, y: 4)
                 )
-                #expect(Geometry.vector(of: segment).lengthSquared == 25)
+                #expect(Geometry.vector(of: segment).dot(Geometry.vector(of: segment)) == 25)
             }
 
             @Test

@@ -303,8 +303,8 @@
 
             let cx: Scalar = ellipse.center.x.underlying
             let cy: Scalar = ellipse.center.y.underlying
-            let a: Scalar = ellipse.semimajor.underlying
-            let b: Scalar = ellipse.semiminor.underlying
+            let a: Scalar = ellipse.semiaxes.major.underlying
+            let b: Scalar = ellipse.semiaxes.minor.underlying
             let cosR: Scalar = ellipse.rotation.cos.value
             let sinR: Scalar = ellipse.rotation.sin.value
 

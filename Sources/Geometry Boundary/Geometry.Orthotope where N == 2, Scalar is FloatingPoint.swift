@@ -5,7 +5,7 @@
     extension Geometry.Orthotope where N == 2, Scalar: FloatingPoint {
 
         @inlinable
-        public func corner(_ corner: Boundary.Corner) -> Geometry.Point<2> {
+        public func corner(_ corner: Boundary::Boundary.Corner) -> Geometry.Point<2> {
             switch corner {
             case .bottomLeft:
                 return Geometry.Point(x: llx, y: lly)

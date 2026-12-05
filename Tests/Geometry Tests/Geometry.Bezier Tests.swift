@@ -397,7 +397,7 @@
 
             @Test
             func `Approximating ellipse`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let beziers = Geometry<Double, Void>.Bezier.approximating(ellipse)
                 #expect(beziers.count == 4)
 
@@ -412,8 +412,7 @@
             func `Bezier approximation is continuous`() {
                 let ellipse: Geometry<Double, Void>.Ellipse = .init(
                     center: .init(x: 5, y: 5),
-                    semimajor: 10,
-                    semiminor: 5
+                    semiaxes: .init(major: 10, minor: 5)
                 )
                 let beziers = Geometry<Double, Void>.Bezier.approximating(ellipse)
 

@@ -776,22 +776,28 @@
 
     extension Geometry.Ngon where N == 3, Scalar: FloatingPoint {
 
-        @available(*, deprecated, message: "rewrite: contains($0, edge: .included)")
+        @available(*, deprecated, message: "rewrite: contains($0, boundary: .included)")
         @inlinable
         public func containsBarycentric(_ point: Geometry.Point<2>) -> Bool {
-            contains(point, edge: .included)
+            contains(point, boundary: .included)
         }
 
         /// Whether `point` lies in the triangle, by its barycentric coordinates: on an edge counts as in when
-        /// `edge` is `.included`; false for a degenerate triangle.
+        /// `boundary` is `.included`; false for a degenerate triangle.
         @inlinable
-        public func contains(_ point: Geometry.Point<2>, edge: Geometry.Edge) -> Bool {
+        public func contains(_ point: Geometry.Point<2>, boundary: Geometry.Boundary) -> Bool {
             guard let bary = barycentric(point) else { return false }
             let zero: Scalar = Scalar(0)
-            switch edge {
+            switch boundary {
             case .included: return bary.u >= zero && bary.v >= zero && bary.w >= zero
             case .excluded: return bary.u > zero && bary.v > zero && bary.w > zero
             }
+        }
+
+        @available(*, deprecated, renamed: "contains(_:boundary:)")
+        @inlinable
+        public func contains(_ point: Geometry.Point<2>, edge: Geometry.Boundary) -> Bool {
+            contains(point, boundary: edge)
         }
     }
 

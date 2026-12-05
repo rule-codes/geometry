@@ -164,7 +164,7 @@
         func `Vector length`() {
             let v: Geo.Vector<2> = .init(dx: 3, dy: 4)
             #expect(v.length == 5)
-            #expect(v.lengthSquared == 25)
+            #expect(v.dot(v) == 25)
         }
 
         @Test

@@ -67,20 +67,19 @@
             func `Ellipse initialization`() {
                 let ellipse: Geometry<Double, Void>.Ellipse = .init(
                     center: .init(x: 10, y: 20),
-                    semimajor: 8,
-                    semiminor: 5,
+                    semiaxes: .init(major: 8, minor: 5),
                     rotation: .zero
                 )
                 #expect(ellipse.center.x == 10)
                 #expect(ellipse.center.y == 20)
-                #expect(ellipse.semimajor == 8)
-                #expect(ellipse.semiminor == 5)
+                #expect(ellipse.semiaxes.major == 8)
+                #expect(ellipse.semiaxes.minor == 5)
                 #expect(ellipse.rotation == .zero)
             }
 
             @Test
             func `Axis-aligned ellipse at origin`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 #expect(ellipse.center.x == 0)
                 #expect(ellipse.center.y == 0)
                 #expect(ellipse.rotation == .zero)
@@ -92,8 +91,8 @@
                     center: .init(x: 5, y: 5),
                     radius: 10
                 )
-                #expect(ellipse.semimajor == 10)
-                #expect(ellipse.semiminor == 10)
+                #expect(ellipse.semiaxes.major == 10)
+                #expect(ellipse.semiaxes.minor == 10)
             }
 
             @Test
@@ -105,8 +104,8 @@
                 let ellipse = Geometry<Double, Void>.Ellipse(circle)
                 #expect(ellipse.center.x == 5)
                 #expect(ellipse.center.y == 10)
-                #expect(ellipse.semimajor == 7)
-                #expect(ellipse.semiminor == 7)
+                #expect(ellipse.semiaxes.major == 7)
+                #expect(ellipse.semiaxes.minor == 7)
                 #expect(ellipse.rotation == .zero)
                 #expect(ellipse.isCircle)
             }
@@ -118,7 +117,7 @@
         struct `Geometry.Ellipse - Properties` {
             @Test
             func `Major and minor axes`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 #expect(ellipse.axis(.major) == 20)
                 #expect(ellipse.axis(.minor) == 10)
             }
@@ -131,14 +130,14 @@
 
             @Test
             func `Eccentricity of elongated ellipse`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 5, semiminor: 3)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 5, minor: 3))
 
                 #expect(abs(ellipse.eccentricity - 0.8) < 1e-10)
             }
 
             @Test
             func `Focal distance`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 5, semiminor: 3)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 5, minor: 3))
 
                 #expect(isApprox(ellipse.focalDistance, Distance(4)))
             }
@@ -151,7 +150,7 @@
 
             @Test
             func `isCircle for non-circle`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 #expect(!ellipse.isCircle)
             }
         }
@@ -162,7 +161,7 @@
         struct `Geometry.Ellipse - Foci` {
             @Test
             func `Foci of axis-aligned ellipse`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 5, semiminor: 3)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 5, minor: 3))
                 let foci = ellipse.foci
 
                 #expect(isApprox(foci.f1.x, X(-4)))
@@ -188,7 +187,7 @@
         struct `Geometry.Ellipse - Static Functions` {
             @Test
             func `Geometry.area(of:) ellipse`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 5, semiminor: 3)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 5, minor: 3))
                 let area = Geometry.area(of: ellipse)
 
                 #expect(isApproxScalar(area.underlying, 15 * .pi))
@@ -198,29 +197,28 @@
             func `Geometry.contains(_:point:) center`() {
                 let ellipse: Geometry<Double, Void>.Ellipse = .init(
                     center: .init(x: 5, y: 5),
-                    semimajor: 10,
-                    semiminor: 5
+                    semiaxes: .init(major: 10, minor: 5)
                 )
                 #expect(Geometry.contains(ellipse, point: ellipse.center))
             }
 
             @Test
             func `Geometry.contains(_:point:) interior point`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 5, y: 2)
                 #expect(Geometry.contains(ellipse, point: point))
             }
 
             @Test
             func `Geometry.contains(_:point:) exterior point`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 15, y: 0)
                 #expect(!Geometry.contains(ellipse, point: point))
             }
 
             @Test
             func `Geometry.point(of:at:) at angle 0`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point = Geometry.point(of: ellipse, at: .zero)
                 #expect(isApprox(point.x, X(10)))
                 #expect(isApprox(point.y, Y(0)))
@@ -228,7 +226,7 @@
 
             @Test
             func `Geometry.point(of:at:) at angle π/2`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point = Geometry.point(of: ellipse, at: .pi.half)
                 #expect(isApprox(point.x, X(0)))
                 #expect(isApprox(point.y, Y(5)))
@@ -236,7 +234,7 @@
 
             @Test
             func `Geometry.point(of:at:) at angle π`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point = Geometry.point(of: ellipse, at: .pi.full)
                 #expect(isApprox(point.x, X(-10)))
                 #expect(isApprox(point.y, Y(0)))
@@ -249,7 +247,7 @@
         struct `Geometry.Ellipse - Area and Perimeter` {
             @Test
             func `Area property matches static function`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 5, semiminor: 3)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 5, minor: 3))
                 #expect(isApproxScalar(ellipse.area.underlying, 15 * .pi))
             }
 
@@ -266,7 +264,7 @@
         struct `Geometry.Ellipse - Parametric Points` {
             @Test
             func `Point at parameter 0`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point = ellipse.point(at: .zero)
                 #expect(isApprox(point.x, X(10)))
                 #expect(isApprox(point.y, Y(0)))
@@ -274,7 +272,7 @@
 
             @Test
             func `Point at parameter π/2`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point = ellipse.point(at: .pi.half)
                 #expect(isApprox(point.x, X(0)))
                 #expect(isApprox(point.y, Y(5)))
@@ -282,7 +280,7 @@
 
             @Test
             func `Point at parameter π`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point = ellipse.point(at: .pi.full)
                 #expect(isApprox(point.x, X(-10)))
                 #expect(isApprox(point.y, Y(0)))
@@ -290,7 +288,7 @@
 
             @Test
             func `Tangent at parameter`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let tangent = ellipse.tangent(at: .zero)
 
                 #expect(tangent.dy > Dy(0))
@@ -305,29 +303,28 @@
             func `Contains center`() {
                 let ellipse: Geometry<Double, Void>.Ellipse = .init(
                     center: .init(x: 5, y: 5),
-                    semimajor: 10,
-                    semiminor: 5
+                    semiaxes: .init(major: 10, minor: 5)
                 )
                 #expect(ellipse.contains(ellipse.center))
             }
 
             @Test
             func `Contains point on boundary`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 10, y: 0)
                 #expect(ellipse.contains(point))
             }
 
             @Test
             func `Contains interior point`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 5, y: 2)
                 #expect(ellipse.contains(point))
             }
 
             @Test
             func `Does not contain exterior point`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 15, y: 0)
                 #expect(!ellipse.contains(point))
             }
@@ -339,7 +336,7 @@
         struct `Geometry.Ellipse - Bounding Box` {
             @Test
             func `Bounding box axis-aligned`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let bbox = ellipse.boundingBox
                 #expect(isApprox(bbox.llx, X(-10)))
                 #expect(isApprox(bbox.lly, Y(-5)))
@@ -351,8 +348,7 @@
             func `Bounding box with center offset`() {
                 let ellipse: Geometry<Double, Void>.Ellipse = .init(
                     center: .init(x: 10, y: 20),
-                    semimajor: 5,
-                    semiminor: 3
+                    semiaxes: .init(major: 5, minor: 3)
                 )
                 let bbox = ellipse.boundingBox
                 #expect(isApprox(bbox.llx, X(5)))
@@ -376,7 +372,7 @@
 
             @Test
             func `Circle from non-circular ellipse is nil`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let circle = Geometry<Double, Void>.Circle(ellipse)
                 #expect(circle == nil)
             }
@@ -388,25 +384,25 @@
         struct `Geometry.Ellipse - Transformations` {
             @Test
             func `Translation`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let translated = ellipse.translated(by: .init(dx: 5, dy: 10), using: Geometry<Double, Void>.Point<2>.cartesian)
                 #expect(translated.center.x == X(5))
                 #expect(translated.center.y == Y(10))
-                #expect(translated.semimajor == Distance(10))
-                #expect(translated.semiminor == Distance(5))
+                #expect(translated.semiaxes.major == Distance(10))
+                #expect(translated.semiaxes.minor == Distance(5))
             }
 
             @Test
             func `Scaling`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let scaled = ellipse.scaled(by: 2)
-                #expect(scaled.semimajor == Distance(20))
-                #expect(scaled.semiminor == Distance(10))
+                #expect(scaled.semiaxes.major == Distance(20))
+                #expect(scaled.semiaxes.minor == Distance(10))
             }
 
             @Test
             func `Rotation`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let rotated = ellipse.rotated(by: .pi.half)
                 #expect(isApprox(rotated.rotation, .pi.half))
             }
@@ -418,12 +414,12 @@
         struct `Geometry.Ellipse - Functorial Map` {
             @Test
             func `Ellipse map to different scalar type`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semimajor: 10, semiminor: 5)
+                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
                 let mapped: Geometry<Float, Void>.Ellipse = ellipse.map { Float($0) }
                 let expectedMajor: Linear<Float, Void>.Magnitude = 10
                 let expectedMinor: Linear<Float, Void>.Magnitude = 5
-                #expect(mapped.semimajor == expectedMajor)
-                #expect(mapped.semiminor == expectedMinor)
+                #expect(mapped.semiaxes.major == expectedMajor)
+                #expect(mapped.semiaxes.minor == expectedMinor)
             }
         }
     }
@@ -457,8 +453,7 @@
                 for c in Self.counts {
                     let arc = Geometry<Double, Void>.Ellipse.Arc(
                         center: .zero,
-                        semimajor: 5,
-                        semiminor: 3,
+                        semiaxes: .init(major: 5, minor: 3),
                         rotation: .zero,
                         start: Angle.Radian.Value(_unchecked: c.start),
                         end: Angle.Radian.Value(_unchecked: c.end)
@@ -546,8 +541,8 @@
                         direction: .positive
                     )
                 )
-                #expect(abs(arc.semimajor.underlying - 5) < 1e-10)
-                #expect(abs(arc.semiminor.underlying - 5) < 1e-10)
+                #expect(abs(arc.semiaxes.major.underlying - 5) < 1e-10)
+                #expect(abs(arc.semiaxes.minor.underlying - 5) < 1e-10)
             }
 
             @Test

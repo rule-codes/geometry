@@ -103,9 +103,9 @@
 
         @inlinable
         public init?(_ ellipse: Geometry.Ellipse) {
-            let diff: Scalar = ellipse.semimajor.underlying - ellipse.semiminor.underlying
+            let diff: Scalar = ellipse.semiaxes.major.underlying - ellipse.semiaxes.minor.underlying
             guard abs(diff) < Scalar.ulpOfOne else { return nil }
-            self.init(center: ellipse.center, radius: ellipse.semimajor)
+            self.init(center: ellipse.center, radius: ellipse.semiaxes.major)
         }
     }
 
@@ -116,19 +116,25 @@
             Geometry.contains(self, point: point)
         }
 
-        @available(*, deprecated, message: "rewrite: contains($0, edge: .excluded)")
+        @available(*, deprecated, message: "rewrite: contains($0, boundary: .excluded)")
         @inlinable
         public func containsInterior(_ point: Geometry.Point<2>) -> Bool {
-            contains(point, edge: .excluded)
+            contains(point, boundary: .excluded)
         }
 
-        /// Whether `point` lies in the disc: on the circle counts as in when `edge` is `.included`.
+        /// Whether `point` lies in the disc: on the circle counts as in when `boundary` is `.included`.
         @inlinable
-        public func contains(_ point: Geometry.Point<2>, edge: Geometry.Edge) -> Bool {
-            switch edge {
+        public func contains(_ point: Geometry.Point<2>, boundary: Geometry.Boundary) -> Bool {
+            switch boundary {
             case .included: center.distance(to: point) <= radius
             case .excluded: center.distance(to: point) < radius
             }
+        }
+
+        @available(*, deprecated, renamed: "contains(_:boundary:)")
+        @inlinable
+        public func contains(_ point: Geometry.Point<2>, edge: Geometry.Boundary) -> Bool {
+            contains(point, boundary: edge)
         }
 
         @inlinable

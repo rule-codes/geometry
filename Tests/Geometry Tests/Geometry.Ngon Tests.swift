@@ -449,7 +449,7 @@
                     b: .init(x: 4, y: 0),
                     c: .init(x: 2, y: 3)
                 )
-                #expect(triangle.contains(triangle.centroid, edge: .included))
+                #expect(triangle.contains(triangle.centroid, boundary: .included))
             }
         }
     }
