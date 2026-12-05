@@ -57,7 +57,7 @@
                 var container = try decoder.unkeyedContainer()
                 let first = try container.decode(Geometry.Point<2>.self)
                 var verts = InlineArray<N, Geometry.Point<2>>(repeating: first)
-                for i in 1..<N {
+                try (1..<N).forEach { i in
                     verts[i] = try container.decode(Geometry.Point<2>.self)
                 }
                 self.vertices = verts
@@ -65,7 +65,7 @@
 
             public func encode(to encoder: any Encoder) throws {
                 var container = encoder.unkeyedContainer()
-                for i in 0..<N {
+                try (0..<N).forEach { i in
                     try container.encode(vertices[i])
                 }
             }
@@ -116,92 +116,6 @@
         }
     }
 
-    extension Geometry {
-
-        public struct Edges<let N: Int> {
-
-            public var segments: InlineArray<N, Line.Segment>
-
-            @inlinable
-            public init(_ segments: InlineArray<N, Line.Segment>) {
-                self.segments = segments
-            }
-        }
-    }
-
-    extension Geometry.Edges: Sendable where Scalar: Sendable {}
-
-    extension Geometry.Edges: Equatable where Scalar: Equatable {
-
-        @inlinable
-        public static func == (lhs: Self, rhs: Self) -> Bool {
-            for i in 0..<N {
-                if lhs.segments[i] != rhs.segments[i] {
-                    return false
-                }
-            }
-            return true
-        }
-    }
-
-    extension Geometry.Edges: Hashable where Scalar: Hashable {
-
-        @inlinable
-        public func hash(into hasher: inout Hasher) {
-            (0..<N).forEach { i in
-                hasher.combine(segments[i])
-            }
-        }
-    }
-
-    extension Geometry.Edges where N == 3 {
-
-        @inlinable
-        public var ab: Geometry.Line.Segment {
-            get { segments[0] }
-            set { segments[0] = newValue }
-        }
-
-        @inlinable
-        public var bc: Geometry.Line.Segment {
-            get { segments[1] }
-            set { segments[1] = newValue }
-        }
-
-        @inlinable
-        public var ca: Geometry.Line.Segment {
-            get { segments[2] }
-            set { segments[2] = newValue }
-        }
-    }
-
-    extension Geometry.Edges where N == 4 {
-
-        @inlinable
-        public var ab: Geometry.Line.Segment {
-            get { segments[0] }
-            set { segments[0] = newValue }
-        }
-
-        @inlinable
-        public var bc: Geometry.Line.Segment {
-            get { segments[1] }
-            set { segments[1] = newValue }
-        }
-
-        @inlinable
-        public var cd: Geometry.Line.Segment {
-            get { segments[2] }
-            set { segments[2] = newValue }
-        }
-
-        @inlinable
-        public var da: Geometry.Line.Segment {
-            get { segments[3] }
-            set { segments[3] = newValue }
-        }
-    }
-
     extension Geometry.Ngon where Scalar: AdditiveArithmetic {
 
         @inlinable
@@ -218,8 +132,14 @@
 
     extension Geometry.Ngon where Scalar: SignedNumeric {
 
+        @available(*, deprecated, renamed: "shoelace")
         @inlinable
-        public var signedDoubleArea: Linear<Scalar, Space>.Area {
+        public var signedDoubleArea: Linear<Scalar, Space>.Area { shoelace }
+
+        /// The shoelace sum Σ (xᵢ yᵢ₊₁ − xᵢ₊₁ yᵢ) over the edges: twice the signed area, positive when the
+        /// vertices run counterclockwise.
+        @inlinable
+        public var shoelace: Linear<Scalar, Space>.Area {
 
             let zeroX = Geometry.X.zero
             let zeroY = Geometry.Y.zero
@@ -242,7 +162,7 @@
 
         @inlinable
         public var signedArea: Linear<Scalar, Space>.Area {
-            signedDoubleArea / Scale(2)
+            shoelace / Scale(2)
         }
 
         @inlinable
@@ -252,7 +172,7 @@
         public var perimeter: Geometry.Perimeter { Geometry.perimeter(of: self) }
     }
 
-    extension Geometry.Ngon where Scalar: FloatingPoint & SignedNumeric {
+    extension Geometry.Ngon where Scalar: FloatingPoint {
 
         @inlinable
         public var centroid: Geometry.Point<2>? { Geometry.centroid(of: self) }
@@ -291,7 +211,7 @@
             var sign: Linear<Scalar, Space>.Area?
             let zero: Linear<Scalar, Space>.Area = .zero
 
-            for i in 0..<N {
+            for i in vertices.indices {
                 let j = (i + 1) % N
                 let k = (i + 2) % N
 
@@ -318,12 +238,12 @@
 
         @inlinable
         public var isCounterClockwise: Bool {
-            signedDoubleArea > .zero
+            shoelace > .zero
         }
 
         @inlinable
         public var isClockwise: Bool {
-            signedDoubleArea < .zero
+            shoelace < .zero
         }
 
         @inlinable
@@ -514,10 +434,17 @@
             Area(abs(ngon.signedArea.underlying))
         }
 
+        @available(*, deprecated, renamed: "shoelace(of:)")
         @inlinable
         public static func signedDoubleArea<let N: Int>(of ngon: Ngon<N>) -> Linear<Scalar, Space>.Area
         where Scalar: SignedNumeric {
-            ngon.signedDoubleArea
+            shoelace(of: ngon)
+        }
+
+        @inlinable
+        public static func shoelace<let N: Int>(of ngon: Ngon<N>) -> Linear<Scalar, Space>.Area
+        where Scalar: SignedNumeric {
+            ngon.shoelace
         }
 
         @inlinable
@@ -534,7 +461,7 @@
         public static func centroid<let N: Int>(of ngon: Ngon<N>) -> Point<2>?
         where Scalar: SignedNumeric {
 
-            let a = signedDoubleArea(of: ngon).underlying
+            let a = shoelace(of: ngon).underlying
             guard abs(a) > .ulpOfOne else { return nil }
 
             var cx: Scalar = .zero
@@ -849,15 +776,26 @@
 
     extension Geometry.Ngon where N == 3, Scalar: FloatingPoint {
 
+        @available(*, deprecated, message: "rewrite: contains($0, edge: .included)")
         @inlinable
         public func containsBarycentric(_ point: Geometry.Point<2>) -> Bool {
+            contains(point, edge: .included)
+        }
+
+        /// Whether `point` lies in the triangle, by its barycentric coordinates: on an edge counts as in when
+        /// `edge` is `.included`; false for a degenerate triangle.
+        @inlinable
+        public func contains(_ point: Geometry.Point<2>, edge: Geometry.Edge) -> Bool {
             guard let bary = barycentric(point) else { return false }
             let zero: Scalar = Scalar(0)
-            return bary.u >= zero && bary.v >= zero && bary.w >= zero
+            switch edge {
+            case .included: return bary.u >= zero && bary.v >= zero && bary.w >= zero
+            case .excluded: return bary.u > zero && bary.v > zero && bary.w > zero
+            }
         }
     }
 
-    extension Geometry.Ngon where N == 3, Scalar: FloatingPoint & AdditiveArithmetic {
+    extension Geometry.Ngon where N == 3, Scalar: FloatingPoint {
 
         @inlinable
         public static func right(
@@ -932,15 +870,6 @@
     extension Geometry {
 
         public typealias Triangle = Ngon<3>
-    }
-
-    extension Geometry.Edges {
-
-        @inlinable
-        public subscript(index: Int) -> Geometry.Line.Segment {
-            get { segments[index] }
-            set { segments[index] = newValue }
-        }
     }
 
 #endif

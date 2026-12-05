@@ -4,12 +4,13 @@
     import Scale
 
     public import Numeric
+    public import Cardinal
 
     extension Geometry.Path.Segment where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
         /// The segment's length, its curves measured with a number of chords.
         @inlinable
-        func length(bezierSegments: Int) -> Scalar {
+        func length(bezierSegments: Cardinal) -> Scalar {
             switch self {
             case .line(let line): Geometry.length(of: line).underlying
 
@@ -23,7 +24,7 @@
 
         /// The segment from its start to a length along it shorter than its whole length.
         @inlinable
-        func prefix(length: Scalar, of whole: Scalar, bezierSegments: Int) -> Self {
+        func prefix(length: Scalar, of whole: Scalar, bezierSegments: Cardinal) -> Self {
             let share: Scalar = whole > 0 ? length / whole : 0
             switch self {
             case .line(let line):
@@ -31,7 +32,7 @@
 
             case .arc(let arc):
                 var cut = arc
-                cut.endAngle = arc.startAngle + Scale(share) * arc.sweep
+                cut.end = arc.start + Scale(share) * arc.sweep
                 return .arc(cut)
 
             case .bezier(let bezier):
@@ -43,7 +44,7 @@
             case .ellipticalArc(let arc):
                 func cut(_ parameter: Scalar) -> Geometry.Ellipse.Arc {
                     var cut = arc
-                    cut.endAngle = arc.startAngle + Scale(parameter) * arc.sweep
+                    cut.end = arc.start + Scale(parameter) * arc.sweep
                     return cut
                 }
                 let parameter: Scalar = Self.parameter(reaching: length) { parameter in

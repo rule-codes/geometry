@@ -6,12 +6,12 @@
     import Tagged
     import Testing
 
-    enum TestSpace {}
+    enum Canvas {}
 
     @Suite
-    struct `Geometry Boundary Tests` {
+    struct `Boundary Tests` {
 
-        typealias Plane = Geometry<Double, TestSpace>
+        typealias Plane = Geometry<Double, Canvas>
 
         let rectangle = Plane.Rectangle(
             llx: Plane.X(_unchecked: -2),

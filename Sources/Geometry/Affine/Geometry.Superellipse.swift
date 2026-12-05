@@ -85,7 +85,7 @@
                     points.append(at(x, y))
                     return
                 }
-                for step in 0...count {
+                (0...count).forEach { step in
                     let angle = (Scalar(quarter) + Scalar(step) / Scalar(count)) * Scalar.pi / 2
                     let c = Scalar.cos(angle)
                     let s = Scalar.sin(angle)
@@ -106,7 +106,7 @@
                 guard points[index] != next else { continue }
                 segments.append(.line(Geometry.Line.Segment(start: points[index], end: next)))
             }
-            self.init(subpaths: [Subpath(startPoint: points[0], segments: segments, isClosed: true)])
+            self.init(subpaths: [Subpath(start: points[0], segments: segments, isClosed: true)])
         }
     }
 #endif

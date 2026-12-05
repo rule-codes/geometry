@@ -4,7 +4,6 @@
     import Scale
     import Quantizer
     @testable import Geometry
-    import Geometry_Test_Support
     import Testing
 
     @testable import Affine
@@ -161,7 +160,7 @@
                     .init(x: 1, y: 1),
                     .init(x: 0, y: 1),
                 ])
-                let signedArea = Geometry.signedDoubleArea(of: polygon)
+                let signedArea = Geometry.shoelace(of: polygon)
                 #expect(signedArea > 0)
             }
 
@@ -173,7 +172,7 @@
                     .init(x: 1, y: 1),
                     .init(x: 1, y: 0),
                 ])
-                let signedArea = Geometry.signedDoubleArea(of: polygon)
+                let signedArea = Geometry.shoelace(of: polygon)
                 #expect(signedArea < 0)
             }
 

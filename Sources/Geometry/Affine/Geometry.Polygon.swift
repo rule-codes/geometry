@@ -59,8 +59,14 @@
 
     extension Geometry.Polygon where Scalar: SignedNumeric {
 
+        @available(*, deprecated, renamed: "shoelace")
         @inlinable
-        public var signedDoubleArea: Linear<Scalar, Space>.Area {
+        public var signedDoubleArea: Linear<Scalar, Space>.Area { shoelace }
+
+        /// The shoelace sum Σ (xᵢ yᵢ₊₁ − xᵢ₊₁ yᵢ) over the edges: twice the signed area, positive when the
+        /// vertices run counterclockwise.
+        @inlinable
+        public var shoelace: Linear<Scalar, Space>.Area {
             guard vertices.count >= 3 else { return Tagged(.zero) }
 
             let zeroX = Geometry.X.zero
@@ -90,7 +96,7 @@
         public var perimeter: Geometry.Perimeter { Geometry.perimeter(of: self) }
     }
 
-    extension Geometry.Polygon where Scalar: FloatingPoint & SignedNumeric {
+    extension Geometry.Polygon where Scalar: FloatingPoint {
 
         @inlinable
         public var centroid: Geometry.Point<2>? { Geometry.centroid(of: self) }
@@ -132,7 +138,7 @@
             var sign: Linear<Scalar, Space>.Area?
             let zero: Linear<Scalar, Space>.Area = Tagged(.zero)
 
-            for i in 0..<vertices.count {
+            for i in vertices.indices {
                 let j = (i + 1) % vertices.count
                 let k = (i + 2) % vertices.count
 
@@ -159,12 +165,12 @@
 
         @inlinable
         public var isCounterClockwise: Bool {
-            signedDoubleArea > Tagged(.zero)
+            shoelace > Tagged(.zero)
         }
 
         @inlinable
         public var isClockwise: Bool {
-            signedDoubleArea < Tagged(.zero)
+            shoelace < Tagged(.zero)
         }
 
         @inlinable
@@ -269,7 +275,7 @@
             while remaining.count > 3 {
                 var earFound = false
 
-                for i in 0..<remaining.count {
+                for i in remaining.indices {
                     let prev = (i + remaining.count - 1) % remaining.count
                     let next = (i + 1) % remaining.count
 
@@ -284,7 +290,7 @@
                     let triangle = Geometry.Triangle(a: a, b: b, c: c)
                     var isEar = true
 
-                    for j in 0..<remaining.count {
+                    for j in remaining.indices {
                         if j == prev || j == i || j == next { continue }
                         if triangle.contains(remaining[j]) {
                             isEar = false
@@ -313,16 +319,23 @@
 
         @inlinable
         public static func area(of polygon: Polygon) -> Area {
-            let signedArea = signedDoubleArea(of: polygon)
+            let signedArea = shoelace(of: polygon)
 
             let absArea = signedArea.underlying < 0 ? -signedArea.underlying : signedArea.underlying
             return Area(absArea / 2)
         }
 
+        @available(*, deprecated, renamed: "shoelace(of:)")
         @inlinable
         public static func signedDoubleArea(of polygon: Polygon) -> Linear<Scalar, Space>.Area
         where Scalar: SignedNumeric {
-            polygon.signedDoubleArea
+            shoelace(of: polygon)
+        }
+
+        @inlinable
+        public static func shoelace(of polygon: Polygon) -> Linear<Scalar, Space>.Area
+        where Scalar: SignedNumeric {
+            polygon.shoelace
         }
 
         @inlinable
@@ -341,7 +354,7 @@
         public static func centroid(of polygon: Polygon) -> Point<2>? where Scalar: SignedNumeric {
             guard polygon.vertices.count >= 3 else { return nil }
 
-            let a = signedDoubleArea(of: polygon).underlying
+            let a = shoelace(of: polygon).underlying
             guard abs(a) > .ulpOfOne else { return nil }
 
             var cx: Scalar = .zero
@@ -422,7 +435,7 @@
                         }
                     let corners = reverse ? [first] + polygon.vertices.dropFirst().reversed() : polygon.vertices
                     return Subpath(
-                        startPoint: first,
+                        start: first,
                         segments: zip(corners, corners.dropFirst()).map { start, end in
                             .line(Geometry.Line.Segment(start: start, end: end))
                         },

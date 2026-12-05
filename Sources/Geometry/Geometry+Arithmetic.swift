@@ -8,7 +8,7 @@ public func * <Scalar: FloatingPoint, Space, let N: Int>(
     rhs: Scale<1, Scalar>
 ) -> Geometry<Scalar, Space>.Size<N> {
     var result = lhs.dimensions
-    for i in 0..<N {
+    (0..<N).forEach { i in
         result[i] = lhs.dimensions[i] * rhs.value
     }
     return Geometry<Scalar, Space>.Size<N>(result)
@@ -28,7 +28,7 @@ public func / <Scalar: FloatingPoint, Space, let N: Int>(
     rhs: Scale<1, Scalar>
 ) -> Geometry<Scalar, Space>.Size<N> {
     var result = lhs.dimensions
-    for i in 0..<N {
+    (0..<N).forEach { i in
         result[i] = lhs.dimensions[i] / rhs.value
     }
     return Geometry<Scalar, Space>.Size<N>(result)
@@ -41,7 +41,7 @@ public func * <Scalar: FloatingPoint, Space, let N: Int>(
     rhs: Scale<N, Scalar>
 ) -> Geometry<Scalar, Space>.Size<N> {
     var result = lhs.dimensions
-    for i in 0..<N {
+    (0..<N).forEach { i in
         result[i] = lhs.dimensions[i] * rhs.factors[i]
     }
     return Geometry<Scalar, Space>.Size<N>(result)
@@ -63,78 +63,10 @@ public func / <Scalar: FloatingPoint, Space, let N: Int>(
     rhs: Scale<N, Scalar>
 ) -> Geometry<Scalar, Space>.Size<N> {
     var result = lhs.dimensions
-    for i in 0..<N {
+    (0..<N).forEach { i in
         result[i] = lhs.dimensions[i] / rhs.factors[i]
     }
     return Geometry<Scalar, Space>.Size<N>(result)
-}
-
-extension Geometry.Depth where Scalar: SignedNumeric {
-
-    @inlinable
-    public static prefix func - (value: borrowing Self) -> Self {
-        Self(-value.value)
-    }
-}
-
-extension Geometry.Depth where Scalar: AdditiveArithmetic {
-
-    @inlinable
-    @_disfavoredOverload
-    public static func + (lhs: borrowing Self, rhs: borrowing Self) -> Self {
-        Self(lhs.value + rhs.value)
-    }
-
-    @inlinable
-    @_disfavoredOverload
-    public static func - (lhs: borrowing Self, rhs: borrowing Self) -> Self {
-        Self(lhs.value - rhs.value)
-    }
-}
-
-extension Geometry.Depth: Comparable where Scalar: Comparable {
-
-    @inlinable
-    @_disfavoredOverload
-    public static func < (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
-        lhs.value < rhs.value
-    }
-}
-
-extension Geometry.Size where Scalar: AdditiveArithmetic {
-
-    @inlinable
-    @_disfavoredOverload
-    public static func + (lhs: borrowing Self, rhs: borrowing Self) -> Self {
-        var result = InlineArray<N, Scalar>(repeating: .zero)
-        for i in 0..<N {
-            result[i] = lhs.dimensions[i] + rhs.dimensions[i]
-        }
-        return Self(result)
-    }
-
-    @inlinable
-    @_disfavoredOverload
-    public static func - (lhs: borrowing Self, rhs: borrowing Self) -> Self {
-        var result = InlineArray<N, Scalar>(repeating: .zero)
-        for i in 0..<N {
-            result[i] = lhs.dimensions[i] - rhs.dimensions[i]
-        }
-        return Self(result)
-    }
-}
-
-extension Geometry.Size where Scalar: SignedNumeric {
-
-    @inlinable
-    @_disfavoredOverload
-    public static prefix func - (value: borrowing Self) -> Self {
-        var result = InlineArray<N, Scalar>(repeating: .zero)
-        for i in 0..<N {
-            result[i] = -value.dimensions[i]
-        }
-        return Self(result)
-    }
 }
 
 @_disfavoredOverload

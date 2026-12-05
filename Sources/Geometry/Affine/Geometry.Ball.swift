@@ -78,7 +78,7 @@
         public var area: Geometry.Area { Geometry.area(of: self) }
 
         @inlinable
-        public var boundingBox: Geometry.Rectangle { Geometry.boundingBox(of: self) }
+        public var boundingBox: Geometry.Rectangle { Geometry.bounds(of: self) }
     }
 
     extension Geometry.Ball where N == 3, Scalar: FloatingPoint {
@@ -103,9 +103,9 @@
 
         @inlinable
         public init?(_ ellipse: Geometry.Ellipse) {
-            let diff: Scalar = ellipse.semiMajor.underlying - ellipse.semiMinor.underlying
+            let diff: Scalar = ellipse.semimajor.underlying - ellipse.semiminor.underlying
             guard abs(diff) < Scalar.ulpOfOne else { return nil }
-            self.init(center: ellipse.center, radius: ellipse.semiMajor)
+            self.init(center: ellipse.center, radius: ellipse.semimajor)
         }
     }
 
@@ -116,9 +116,19 @@
             Geometry.contains(self, point: point)
         }
 
+        @available(*, deprecated, message: "rewrite: contains($0, edge: .excluded)")
         @inlinable
         public func containsInterior(_ point: Geometry.Point<2>) -> Bool {
-            center.distance(to: point) < radius
+            contains(point, edge: .excluded)
+        }
+
+        /// Whether `point` lies in the disc: on the circle counts as in when `edge` is `.included`.
+        @inlinable
+        public func contains(_ point: Geometry.Point<2>, edge: Geometry.Edge) -> Bool {
+            switch edge {
+            case .included: center.distance(to: point) <= radius
+            case .excluded: center.distance(to: point) < radius
+            }
         }
 
         @inlinable
@@ -148,8 +158,15 @@
             )
         }
 
+        @available(*, deprecated, renamed: "closest(to:)")
         @inlinable
         public func closestPoint(to point: Geometry.Point<2>) -> Geometry.Point<2> {
+            closest(to: point)
+        }
+
+        /// The point of the circle nearest to `point`; for the center itself, the point at angle zero.
+        @inlinable
+        public func closest(to point: Geometry.Point<2>) -> Geometry.Point<2> {
             let vx = point.x.underlying - center.x.underlying
             let vy = point.y.underlying - center.y.underlying
             let len = (vx * vx + vy * vy).squareRoot()
@@ -194,8 +211,15 @@
             return Area(Scalar.pi * radiusSq.underlying)
         }
 
+        @available(*, deprecated, renamed: "bounds(of:)")
         @inlinable
         public static func boundingBox(of circle: Ball<2>) -> Rectangle {
+            bounds(of: circle)
+        }
+
+        /// The smallest rectangle that holds the circle.
+        @inlinable
+        public static func bounds(of circle: Ball<2>) -> Rectangle {
             Rectangle(
                 llx: circle.center.x - circle.radius,
                 lly: circle.center.y - circle.radius,
@@ -387,6 +411,7 @@
             ]
         }
 
+        @available(*, deprecated, message: "rewrite: point(at: .zero)")
         @inlinable
         public var bezierStartPoint: Geometry.Point<2> {
 

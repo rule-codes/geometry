@@ -3,7 +3,6 @@
     import Direction
     import Foundation
     @testable import Geometry
-    import Geometry_Test_Support
     import Numeric
     import Testing
 
@@ -64,8 +63,8 @@
             #expect(abs(corners[0][0] - 3) < 1e-12 && abs(corners[0][1] + 1) < 1e-12)
             let path = Geo.Path(star)
             #expect(path.subpaths.count == 1 && path.subpaths[0].isClosed && path.subpaths[0].segments.count == 8)
-            #expect(path.subpaths[0].startPoint == corners[0])
-            #expect(path.subpaths[0].segments.last?.endPoint == corners[0])
+            #expect(path.subpaths[0].start == corners[0])
+            #expect(path.subpaths[0].segments.last?.end == corners[0])
             #expect(path.contains(at(1, -1), rule: .nonzero))
             #expect(path.contains(at(2.9, -1), rule: .nonzero) && !path.contains(at(2.2, 0.2), rule: .nonzero))
             #expect(Geo.Star(points: 1, outer: 1, inner: 1) == nil)

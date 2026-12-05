@@ -5,7 +5,6 @@
     import Quantizer
     @testable import Geometry
     import Space
-    import Geometry_Test_Support
     import Testing
 
     @testable import Affine
@@ -227,7 +226,7 @@
                     b: .init(x: 4, y: 0),
                     c: .init(x: 0, y: 3)
                 )
-                let signedArea = Geometry.signedDoubleArea(of: triangle)
+                let signedArea = Geometry.shoelace(of: triangle)
                 #expect(signedArea > 0)
             }
 
@@ -238,7 +237,7 @@
                     b: .init(x: 0, y: 3),
                     c: .init(x: 4, y: 0)
                 )
-                let signedArea = Geometry.signedDoubleArea(of: triangle)
+                let signedArea = Geometry.shoelace(of: triangle)
                 #expect(signedArea < 0)
             }
 
@@ -450,7 +449,7 @@
                     b: .init(x: 4, y: 0),
                     c: .init(x: 2, y: 3)
                 )
-                #expect(triangle.containsBarycentric(triangle.centroid))
+                #expect(triangle.contains(triangle.centroid, edge: .included))
             }
         }
     }

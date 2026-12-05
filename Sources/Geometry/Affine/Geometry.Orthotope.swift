@@ -210,21 +210,27 @@
 
     extension Geometry.Orthotope where N == 2, Scalar: FloatingPoint {
 
+        @available(*, deprecated, message: "rewrite: center.x")
         @inlinable
         public var midX: Geometry.X { center.x }
 
+        @available(*, deprecated, message: "rewrite: center.y")
         @inlinable
         public var midY: Geometry.Y { center.y }
 
+        @available(*, deprecated, renamed: "llx")
         @inlinable
         public var minX: Geometry.X { llx }
 
+        @available(*, deprecated, renamed: "urx")
         @inlinable
         public var maxX: Geometry.X { urx }
 
+        @available(*, deprecated, renamed: "lly")
         @inlinable
         public var minY: Geometry.Y { lly }
 
+        @available(*, deprecated, renamed: "ury")
         @inlinable
         public var maxY: Geometry.Y { ury }
 
@@ -329,7 +335,7 @@
         }
 
         @inlinable
-        public func insetBy(dx: Geometry.Width, dy: Geometry.Height) -> Self {
+        public func inset(dx: Geometry.Width, dy: Geometry.Height) -> Self {
             Self(
                 center: center,
                 halfExtents: Geometry.Size(
@@ -339,9 +345,15 @@
             )
         }
 
+        @available(*, deprecated, renamed: "inset(dx:dy:)")
+        @inlinable
+        public func insetBy(dx: Geometry.Width, dy: Geometry.Height) -> Self {
+            inset(dx: dx, dy: dy)
+        }
+
         @inlinable
         public func inset(by padding: Geometry.Size<1>) -> Self {
-            insetBy(dx: padding.width, dy: padding.height)
+            inset(dx: padding.width, dy: padding.height)
         }
 
         @inlinable

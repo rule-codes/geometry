@@ -9,7 +9,7 @@
     import Trigonometry
 
     public import Linear
-    @_exported public import Segment
+    public import Segment
 
     extension Geometry {
 
@@ -147,6 +147,7 @@
     }
 
     extension Geometry where Scalar: FloatingPoint {
+        @available(*, deprecated, message: "rewrite: vector(of: $0).lengthSquared")
         @inlinable
         public static func lengthSquared(of segment: Line.Segment) -> Scalar {
             vector(of: segment).lengthSquared
