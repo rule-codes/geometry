@@ -1,4 +1,5 @@
 #if Affine
+    public import Ordinal
     import Affine
     import Displacement
     import Point
@@ -44,7 +45,7 @@
 
         @inlinable
         public func hash(into hasher: inout Hasher) {
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 hasher.combine(segments[i])
             }
         }
@@ -101,7 +102,7 @@
     extension Geometry.Edges {
 
         @inlinable
-        public subscript(index: Int) -> Geometry.Line.Segment {
+        public subscript(index: Ordinal) -> Geometry.Line.Segment {
             get { segments[index] }
             set { segments[index] = newValue }
         }

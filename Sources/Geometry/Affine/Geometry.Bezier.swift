@@ -196,7 +196,7 @@
             var points: [Geometry<Scalar, Space>.Point<2>] = []
             points.reserveCapacity(segments + 1)
 
-            (0...segments).forEach { i in
+            for i in 0...segments {
                 let t: Scale<1, Scalar> = .init(Scalar(i) / Scalar(segments))
                 if let p = bezier.point(at: t) {
                     points.append(p)

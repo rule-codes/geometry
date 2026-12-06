@@ -46,7 +46,7 @@
                 }
                 return points[Swift.min(Swift.max(index, 0), last)]
             }
-            (0..<segments).forEach { segment in
+            for segment in 0..<segments {
                 let p0 = sample(segment - 1)
                 let p1 = sample(segment)
                 let p2 = sample(segment + 1)
@@ -55,7 +55,7 @@
                 let dy = p2[1] - p1[1]
                 let distance = (dx * dx + dy * dy).squareRoot()
                 let subdivisions = Swift.max(2, Int(distance / step))
-                (0..<subdivisions).forEach { part in
+                for part in 0..<subdivisions {
                     let t = Scalar(part) / Scalar(subdivisions)
                     let t2 = t * t
                     let t3 = t2 * t
@@ -82,14 +82,14 @@
             let count = points.count
             let last = points.index(before: points.endIndex)
             let segments = closure == .closed ? count : last
-            (0..<Swift.max(0, segments)).forEach { segment in
+            for segment in 0..<Swift.max(0, segments) {
                 let start = points[segment]
                 let end = points[(segment + 1) % count]
                 let dx = end[0] - start[0]
                 let dy = end[1] - start[1]
                 let distance = (dx * dx + dy * dy).squareRoot()
                 let subdivisions = Swift.max(1, Int(distance / step))
-                (0..<subdivisions).forEach { part in
+                for part in 0..<subdivisions {
                     let fraction = Scalar(part) / Scalar(subdivisions)
                     output.append(Geometry.Point<2>([start[0] + dx * fraction, start[1] + dy * fraction]))
                 }
@@ -134,7 +134,7 @@
             guard !points.isEmpty else { return [] }
             var distances: [Scalar] = [0]
             distances.reserveCapacity(points.count)
-            points.indices.dropFirst().forEach { index in
+            for index in points.indices.dropFirst() {
                 let dx = points[index][0] - points[index - 1][0]
                 let dy = points[index][1] - points[index - 1][1]
                 distances.append(distances[index - 1] + (dx * dx + dy * dy).squareRoot())

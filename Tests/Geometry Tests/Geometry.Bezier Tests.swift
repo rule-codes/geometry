@@ -416,7 +416,7 @@
                 )
                 let beziers = Geometry<Double, Void>.Bezier.approximating(ellipse)
 
-                (0..<3).forEach { i in
+                for i in 0..<3 {
                     let end = beziers[i].end!
                     let start = beziers[i + 1].start!
                     #expect(isApprox(end.x, start.x))

@@ -1,4 +1,5 @@
 #if Affine
+    public import Ordinal
     public import Matrix
     public import Affine
     public import Point
@@ -26,7 +27,7 @@
             }
             @inlinable
             public init<U, E: Swift::Error>(_ other: Geometry<U, Space>.Point<N>, _ transform: (U) throws(E) -> Scalar) throws(E) {
-                let values: InlineArray<N, Scalar> = try InlineArray { (i: Int) throws(E) in try transform(other[i]) }
+                let values: InlineArray<N, Scalar> = try InlineArray { (i: Int) throws(E) in try transform(other.coordinates[i]) }
                 self.init(values)
             }
         }
@@ -40,8 +41,8 @@
         }
 
         @inlinable
-        public subscript(index: Int) -> Scalar {
-            get { position.underlying[Ordinal(UInt(index))] }
+        public subscript(index: Ordinal) -> Scalar {
+            get { position.underlying[index] }
             set {
                 var values = coordinates
                 values[index] = newValue
@@ -101,15 +102,15 @@
         @inlinable
         public func distance(to other: Self) -> Geometry.Length {
             var squared: Scalar = .zero
-            (0..<N).forEach { i in
-                let d = other[i] - self[i]
+            for i in 0..<N {
+                let d = other.coordinates[i] - coordinates[i]
                 squared += d * d
             }
             return Geometry.Length(squared.squareRoot())
         }
         @inlinable
         public func lerp(to other: Self, t: Scale<1, Scalar>) -> Self {
-            .init(InlineArray { self[$0] + (other[$0] - self[$0]) * t.value })
+            .init(InlineArray { coordinates[$0] + (other.coordinates[$0] - coordinates[$0]) * t.value })
         }
     }
     extension Geometry.Point where N == 1 {

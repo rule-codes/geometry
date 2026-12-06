@@ -49,7 +49,7 @@
             guard vertices.count >= 2 else { return [] }
             var result: [Geometry.Line.Segment] = []
             result.reserveCapacity(vertices.count)
-            (0..<vertices.count).forEach { i in
+            for i in vertices.indices {
                 let next = (i + 1) % vertices.count
                 result.append(Geometry.Line.Segment(start: vertices[i], end: vertices[next]))
             }
@@ -73,7 +73,7 @@
             let zeroY = Geometry.Y.zero
             var sum: Linear<Scalar, Space>.Area = Tagged(.zero)
 
-            (0..<vertices.count).forEach { i in
+            for i in vertices.indices {
                 let j = (i + 1) % vertices.count
 
                 let xi = vertices[i].x - zeroX
@@ -188,7 +188,7 @@
             var inside = false
             var j = vertices.endIndex - 1
 
-            (0..<vertices.count).forEach { i in
+            for i in vertices.indices {
                 let vi = vertices[i]
                 let vj = vertices[j]
 
@@ -343,7 +343,7 @@
             guard polygon.vertices.count >= 2 else { return .zero }
 
             var sum: Length = .zero
-            (0..<polygon.vertices.count).forEach { i in
+            for i in polygon.vertices.indices {
                 let j = (i + 1) % polygon.vertices.count
                 sum += polygon.vertices[i].distance(to: polygon.vertices[j])
             }
@@ -363,7 +363,7 @@
             let zeroX = X.zero
             let zeroY = Y.zero
 
-            (0..<polygon.vertices.count).forEach { i in
+            for i in polygon.vertices.indices {
                 let j = (i + 1) % polygon.vertices.count
 
                 let xi = polygon.vertices[i].x - zeroX

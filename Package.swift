@@ -62,6 +62,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/matrix", branch: "main"),
         .package(url: "https://github.com/rule-codes/direction", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/boundary", branch: "main"),
     ],
     targets: [
@@ -90,6 +91,7 @@ let package = Package(
                 .product(name: "Matrix", package: "matrix"),
                 .product(name: "Direction", package: "direction"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
             ],
             path: "Sources/Geometry"
         ),

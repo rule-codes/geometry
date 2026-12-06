@@ -1,6 +1,8 @@
 import Geometry
 import Testing
 
+typealias Curvature = Geometry<Double, Void>.Curvature
+
 @Test(arguments: Curvature.allCases)
 func `Opposite curvature is an involution`(_ curvature: Curvature) {
     #expect(curvature.opposite != curvature)

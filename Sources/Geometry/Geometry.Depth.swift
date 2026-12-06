@@ -99,7 +99,7 @@ extension Geometry.Depth where Scalar: AdditiveArithmetic {
     }
 }
 
-extension Geometry.Depth: Comparable where Scalar: Comparable {
+extension Geometry.Depth: Comparable where Scalar: Comparable & Copyable {
 
     @inlinable
     @_disfavoredOverload

@@ -196,8 +196,8 @@
         where Scalar: AdditiveArithmetic {
             var result: [Geometry.Point<2>] = []
             let edges = ngon.edges
-            (0..<N).forEach { i in
-                if let point = intersection(with: edges[i]) {
+            for i in 0..<N {
+                if let point = intersection(with: edges.segments[i]) {
                     result.append(point)
                 }
             }

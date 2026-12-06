@@ -23,7 +23,7 @@
             let corners = wobble.vertices(about: center, count: 12)
             #expect(corners.count == 12)
             #expect(near(corners[0], at(4, -2)))
-            zip(corners.indices, corners).forEach { index, corner in
+            for (index, corner) in zip(corners.indices, corners) {
                 let angle = 2 * Double.pi * Double(index) / 12
                 let reach = 2 + Double.cos(3 * angle)
                 #expect(near(corner, at(1 + reach * Double.cos(angle), -2 + reach * Double.sin(angle))))
@@ -42,7 +42,7 @@
         func `A star's radial curve sampled at its corners gives the star's vertices`() throws {
             let star = try #require(Geo.Star(points: 5, outer: 2, inner: 0.7, at: at(3, 4)))
             let corners = Geo.Radial(star).vertices(about: at(3, 4), count: 10)
-            zip(corners, star.vertices).forEach { sampled, vertex in
+            for (sampled, vertex) in zip(corners, star.vertices) {
                 #expect(near(sampled, vertex))
             }
         }
@@ -89,7 +89,7 @@
             let center = at(2, 3)
             let corners = star.vertices(about: center, count: 12)
             let scaled = star.scaled(by: Scale(2.5)).vertices(about: center, count: 12)
-            zip(corners, scaled).forEach { corner, far in
+            for (corner, far) in zip(corners, scaled) {
                 #expect(near(far, at(2 + 2.5 * (corner[0] - 2), 3 + 2.5 * (corner[1] - 3))))
             }
             #expect(star.scaled(by: Scale(1)).radius(at: Angle.Radian.Value(0.7)) == star.radius(at: Angle.Radian.Value(0.7)))

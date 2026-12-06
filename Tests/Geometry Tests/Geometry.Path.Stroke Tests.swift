@@ -11,7 +11,7 @@
 
     private func run(_ corners: [(Double, Double)], closed: Bool = false) -> Geo.Path {
         var segments: [Geo.Path.Segment] = []
-        corners.indices.dropFirst().forEach { index in
+        for index in corners.indices.dropFirst() {
             segments.append(.line(.init(start: at(corners[index - 1].0, corners[index - 1].1), end: at(corners[index].0, corners[index].1))))
         }
         return .init(subpaths: [.init(start: at(corners[0].0, corners[0].1), segments: segments, isClosed: closed)])
@@ -25,7 +25,7 @@
     private func distance(_ x: Double, _ y: Double, to corners: [(Double, Double)], closed: Bool = false) -> Double {
         var best = Double.infinity
         let ends = closed ? corners + [corners[0]] : corners
-        ends.indices.dropFirst().forEach { index in
+        for index in ends.indices.dropFirst() {
             let a = ends[index - 1]
             let b = ends[index]
             let chord = (x: b.0 - a.0, y: b.1 - a.1)
@@ -63,9 +63,9 @@
             func `With round joins and caps it is every point within half the width of the path`(closed: Bool) throws {
                 let outline = try run(zigzag, closed: closed).stroked(pen(3, .round, .round), tolerance: 0.01)
                 var inside = 0
-                grid(from: -6, to: 17, step: 0.37).forEach { point in
+                for point in grid(from: -6, to: 17, step: 0.37) {
                     let away = distance(point.0, point.1, to: zigzag, closed: closed)
-                    guard abs(away - 1.5) > 1e-6 else { return }
+                    guard abs(away - 1.5) > 1e-6 else { continue }
                     #expect(outline.contains(at(point.0, point.1), rule: .nonzero) == (away < 1.5), "at \(point)")
                     if away < 1.5 { inside += 1 }
                 }
@@ -76,7 +76,7 @@
             func `Every piece runs counterclockwise, whichever way the path runs`(closed: Bool) throws {
                 let forward = try run(zigzag, closed: closed).stroked(pen(3, .miter(limit: 4), .square), tolerance: 0.01)
                 let backward = try run(zigzag.reversed(), closed: closed).stroked(pen(3, .bevel, .round), tolerance: 0.01)
-                grid(from: -6, to: 17, step: 0.61).forEach { point in
+                for point in grid(from: -6, to: 17, step: 0.61) {
                     #expect(forward.winding(around: at(point.0, point.1)) >= 0)
                     #expect(backward.winding(around: at(point.0, point.1)) >= 0)
                 }
@@ -90,10 +90,10 @@
             func `A straight line with butt caps is its rectangle`() throws {
                 let outline = try run([(0, 0), (10, 0)]).stroked(pen(2, .bevel, .butt), tolerance: 0.01)
                 #expect(outline.subpaths.count == 1)
-                [(0.01, 0), (9.99, 0), (5, 0.99), (5, -0.99), (0.01, 0.99)].forEach { point in
+                for point in [(0.01, 0), (9.99, 0), (5, 0.99), (5, -0.99), (0.01, 0.99)] {
                     #expect(outline.contains(at(point.0, point.1), rule: .nonzero), "at \(point)")
                 }
-                [(-0.01, 0), (10.01, 0), (5, 1.01), (5, -1.01)].forEach { point in
+                for point in [(-0.01, 0), (10.01, 0), (5, 1.01), (5, -1.01)] {
                     #expect(!outline.contains(at(point.0, point.1), rule: .nonzero), "at \(point)")
                 }
             }
@@ -101,10 +101,10 @@
             @Test
             func `Square caps extend each end by half the width`() throws {
                 let outline = try run([(0, 0), (10, 0)]).stroked(pen(2, .bevel, .square), tolerance: 0.01)
-                [(-0.99, 0.99), (-0.99, -0.99), (10.99, 0.99), (10.99, -0.99), (5, 0)].forEach { point in
+                for point in [(-0.99, 0.99), (-0.99, -0.99), (10.99, 0.99), (10.99, -0.99), (5, 0)] {
                     #expect(outline.contains(at(point.0, point.1), rule: .nonzero), "at \(point)")
                 }
-                [(-1.01, 0), (11.01, 0), (-0.5, 1.01), (10.5, -1.01)].forEach { point in
+                for point in [(-1.01, 0), (11.01, 0), (-0.5, 1.01), (10.5, -1.01)] {
                     #expect(!outline.contains(at(point.0, point.1), rule: .nonzero), "at \(point)")
                 }
             }
@@ -112,10 +112,10 @@
             @Test
             func `Round caps are half discs beyond each end`() throws {
                 let outline = try run([(0, 0), (10, 0)]).stroked(pen(2, .bevel, .round), tolerance: 0.01)
-                [(-0.99, 0), (10.99, 0), (-0.7, 0.7), (10.7, -0.7)].forEach { point in
+                for point in [(-0.99, 0), (10.99, 0), (-0.7, 0.7), (10.7, -0.7)] {
                     #expect(outline.contains(at(point.0, point.1), rule: .nonzero), "at \(point)")
                 }
-                [(-1.01, 0), (11.01, 0), (-0.75, 0.75), (10.75, -0.75)].forEach { point in
+                for point in [(-1.01, 0), (11.01, 0), (-0.75, 0.75), (10.75, -0.75)] {
                     #expect(!outline.contains(at(point.0, point.1), rule: .nonzero), "at \(point)")
                 }
             }
@@ -134,7 +134,7 @@
                 #expect(!bevel.contains(at(10.55, -0.55 * side), rule: .nonzero))
                 #expect(round.contains(at(10.7, -0.7 * side), rule: .nonzero))
                 #expect(!round.contains(at(10.75, -0.75 * side), rule: .nonzero))
-                [miter, bevel, round].forEach { outline in
+                for outline in [miter, bevel, round] {
                     #expect(outline.contains(at(9.5, 0.5 * side), rule: .nonzero))
                     #expect(!outline.contains(at(8.9, 1.1 * side), rule: .nonzero))
                 }
@@ -167,10 +167,10 @@
             func `A closed subpath is joined at its start and has no caps`() throws {
                 let box = run([(0, 0), (10, 0), (10, 10), (0, 10)], closed: true)
                 let outline = try box.stroked(pen(2, .miter(limit: 4), .square), tolerance: 0.01)
-                [(-0.99, -0.99), (10.99, -0.99), (10.99, 10.99), (-0.99, 10.99), (-0.9, 5), (5, 10.9)].forEach { point in
+                for point in [(-0.99, -0.99), (10.99, -0.99), (10.99, 10.99), (-0.99, 10.99), (-0.9, 5), (5, 10.9)] {
                     #expect(outline.contains(at(point.0, point.1), rule: .nonzero), "at \(point)")
                 }
-                [(5, 5), (1.1, 1.1), (-1.01, 5), (11.5, 11.5)].forEach { point in
+                for point in [(5, 5), (1.1, 1.1), (-1.01, 5), (11.5, 11.5)] {
                     #expect(!outline.contains(at(point.0, point.1), rule: .nonzero), "at \(point)")
                 }
                 let explicit = run([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)], closed: true)
@@ -190,7 +190,7 @@
                 let arc = Geo.Arc(center: at(0, 0), radius: 10, start: .zero, end: .pi.two)
                 let ring = Geo.Path(subpaths: [.init(start: at(10, 0), segments: [.arc(arc)], isClosed: true)])
                 let outline = try ring.stroked(pen(2, .bevel, .butt), tolerance: 0.01)
-                [0.0, 0.05, 0.4, 1.3, 2.2, 3.1, 4.7, 6.2].forEach { direction in
+                for direction in [0.0, 0.05, 0.4, 1.3, 2.2, 3.1, 4.7, 6.2] {
                     let unit = (x: Double.cos(direction), y: Double.sin(direction))
                     #expect(outline.contains(at(10.98 * unit.x, 10.98 * unit.y), rule: .nonzero))
                     #expect(!outline.contains(at(11.02 * unit.x, 11.02 * unit.y), rule: .nonzero))
@@ -207,7 +207,7 @@
                 let flat = try ring.flattened(tolerance: 0.01)
                 #expect(flat.segmentCount == 23)
                 let outline = try ring.stroked(pen(20, .bevel, .butt), tolerance: 0.01)
-                [3.0, 7, 11, 16, 20].forEach { vertex in
+                for vertex in [3.0, 7, 11, 16, 20] {
                     let direction = 2 * Double.pi * vertex / 23
                     let unit = (x: Double.cos(direction), y: Double.sin(direction))
                     #expect(outline.contains(at(10.97 * unit.x, 10.97 * unit.y), rule: .nonzero))
@@ -261,13 +261,13 @@
             @Test
             func `Widths, limits and tolerances outside their range are refused`() {
                 let path = run(zigzag)
-                [-1, Double.nan, Double.infinity].forEach { width in
+                for width in [-1, Double.nan, Double.infinity] {
                     #expect(throws: Geo.Path.Error.width) { try path.stroked(pen(width, .round, .round), tolerance: 0.01) }
                 }
-                [0.99, 0, -3, Double.nan, Double.infinity].forEach { limit in
+                for limit in [0.99, 0, -3, Double.nan, Double.infinity] {
                     #expect(throws: Geo.Path.Error.limit) { try path.stroked(pen(2, .miter(limit: Scale(limit)), .round), tolerance: 0.01) }
                 }
-                [0, -1, Double.nan, Double.infinity].forEach { tolerance in
+                for tolerance in [0, -1, Double.nan, Double.infinity] {
                     #expect(throws: Geo.Path.Error.tolerance) { try path.stroked(pen(2, .round, .round), tolerance: .quantized(tolerance)) }
                 }
                 #expect(throws: Never.self) { try path.stroked(pen(2, .miter(limit: 1), .round), tolerance: 0.01) }

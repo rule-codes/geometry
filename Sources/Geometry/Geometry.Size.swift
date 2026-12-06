@@ -1,4 +1,5 @@
 public import Linear
+public import Ordinal
 import Space
 public import Vector
 
@@ -18,7 +19,7 @@ extension Geometry {
 
 extension Geometry.Size: Sendable where Scalar: Sendable {}
 
-extension Geometry.Size: Equatable where Scalar: Equatable {
+extension Geometry.Size: Equatable where Scalar: Equatable & Copyable {
 
     @inlinable
     public static func == (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
@@ -57,7 +58,7 @@ extension Geometry.Size {
     }
 
     @inlinable
-    public subscript(index: Int) -> Scalar {
+    public subscript(index: Ordinal) -> Scalar {
         get { dimensions[index] }
         set { dimensions[index] = newValue }
     }
@@ -188,7 +189,7 @@ extension Geometry.Size {
     @inlinable
     public static func zip(_ a: Self, _ b: Self, _ combine: (Scalar, Scalar) -> Scalar) -> Self {
         var result = a.dimensions
-        (0..<N).forEach { i in
+        for i in 0..<N {
             result[i] = combine(a.dimensions[i], b.dimensions[i])
         }
         return Self(result)

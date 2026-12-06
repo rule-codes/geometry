@@ -25,7 +25,7 @@
 
     private func polygon(_ corners: [(Double, Double)]) -> Geo.Path.Subpath {
         var segments: [Geo.Path.Segment] = []
-        corners.indices.dropFirst().forEach { index in
+        for index in corners.indices.dropFirst() {
             segments.append(line(corners[index - 1].0, corners[index - 1].1, corners[index].0, corners[index].1))
         }
         return .init(start: at(corners[0].0, corners[0].1), segments: segments, isClosed: true)
@@ -227,7 +227,7 @@
                 let curve = Geo.Bezier.cubic(from: at(0, 0), control1: at(1, 3), control2: at(4, -2), to: at(5, 1))
                 let image = curve.transformed(by: map)
                 #expect(image.controlPoints == curve.controlPoints.map { $0.transformed(by: map) })
-                try parameters.forEach { parameter in
+                for parameter in parameters {
                     let moved = try #require(curve.point(at: Scale(parameter))).transformed(by: map)
                     #expect(near(try #require(image.point(at: Scale(parameter))), moved))
                 }
@@ -245,9 +245,9 @@
                     ),
                     Geo.Ellipse.Arc(center: at(0, 0), semiaxes: .init(major: 1, minor: 2), rotation: .zero, start: Angle.Radian.Value(_unchecked: 1), end: Angle.Radian.Value(_unchecked: -8)),
                 ]
-                arcs.forEach { arc in
+                for arc in arcs {
                     let image = arc.transformed(by: map)
-                    parameters.forEach { parameter in
+                    for parameter in parameters {
                         #expect(near(image.point(at: Scale(parameter)), arc.point(at: Scale(parameter)).transformed(by: map)))
                     }
                     #expect(image.semiaxes.major >= image.semiaxes.minor)
@@ -267,7 +267,7 @@
             func `A circular arc maps to an elliptical arc through the moved points`(map: Matrix<2, 3, Double>) {
                 let arc = Geo.Arc(center: at(2, 1), radius: 3, start: Angle.Radian.Value(_unchecked: -0.5), end: Angle.Radian.Value(_unchecked: 4))
                 let image = arc.transformed(by: map)
-                parameters.forEach { parameter in
+                for parameter in parameters {
                     #expect(near(image.point(at: Scale(parameter)), arc.point(at: Scale(parameter)).transformed(by: map)))
                 }
             }
@@ -276,7 +276,7 @@
             func `A circular arc read as an elliptical arc has the same points`() {
                 let arc = Geo.Arc(center: at(2, 1), radius: 3, start: Angle.Radian.Value(_unchecked: -0.5), end: Angle.Radian.Value(_unchecked: 4))
                 let ellipse = Geo.Ellipse.Arc(arc)
-                parameters.forEach { parameter in
+                for parameter in parameters {
                     #expect(near(ellipse.point(at: Scale(parameter)), arc.point(at: Scale(parameter))))
                 }
                 #expect(ellipse.start == arc.start)
@@ -289,7 +289,7 @@
                 let arc = Geo.Arc(center: at(0, 0), radius: 1, start: .zero, end: Angle.Radian.Value(_unchecked: 5))
                 let image = arc.transformed(by: map)
                 #expect(abs(image.semiaxes.minor.underlying) < 1e-12)
-                parameters.forEach { parameter in
+                for parameter in parameters {
                     #expect(near(image.point(at: Scale(parameter)), arc.point(at: Scale(parameter)).transformed(by: map)))
                 }
             }
@@ -350,10 +350,10 @@
                 #expect(flat.subpaths[0].start == at(-1, 1))
                 #expect(segments.count >= 16)
                 var previous = at(-1, 1)
-                segments.forEach { segment in
+                for segment in segments {
                     guard case .line(let piece) = segment else {
                         Issue.record("flattening left a curve")
-                        return
+                        continue
                     }
                     #expect(piece.start == previous)
                     #expect(abs(piece.end[1] - piece.end[0] * piece.end[0]) < 1e-12)
@@ -385,7 +385,7 @@
                 let flat = try path.flattened(tolerance: 0.01)
                 #expect(flat.segmentCount > 2)
                 var reach = 0.0
-                flat.subpaths[0].segments.forEach { segment in
+                for segment in flat.subpaths[0].segments {
                     if case .line(let piece) = segment { reach = max(reach, piece.end[0]) }
                 }
                 #expect(reach > 2)
@@ -399,10 +399,10 @@
                 let segments = flat.subpaths[0].segments
                 #expect(flat.subpaths[0].isClosed)
                 #expect(segments.count > 4)
-                segments.forEach { segment in
+                for segment in segments {
                     guard case .line(let piece) = segment else {
                         Issue.record("flattening left a curve")
-                        return
+                        continue
                     }
                     #expect(abs((piece.end[0] * piece.end[0] + piece.end[1] * piece.end[1]).squareRoot() - 10) < 1e-9)
                     let middle = (x: (piece.start[0] + piece.end[0]) / 2, y: (piece.start[1] + piece.end[1]) / 2)
@@ -424,8 +424,8 @@
                 let arc = Geo.Ellipse.Arc(center: at(0, 0), semiaxes: .init(major: 10, minor: 1), rotation: .zero, start: .zero, end: .pi.half)
                 let path = Geo.Path(subpaths: [.init(start: at(10, 0), segments: [.ellipticalArc(arc)], isClosed: false)])
                 let flat = try path.flattened(tolerance: 0.01)
-                flat.subpaths[0].segments.forEach { segment in
-                    guard case .line(let piece) = segment else { return }
+                for segment in flat.subpaths[0].segments {
+                    guard case .line(let piece) = segment else { continue }
                     let middle = (x: (piece.start[0] + piece.end[0]) / 2 / 10, y: (piece.start[1] + piece.end[1]) / 2)
                     #expect(abs(piece.end[0] * piece.end[0] / 100 + piece.end[1] * piece.end[1] - 1) < 1e-9)
                     #expect((middle.x * middle.x + middle.y * middle.y).squareRoot() >= 1 - 0.001)
@@ -470,7 +470,7 @@
                 let backward = Geo.Path(subpaths: [square(0, 4, clockwise: true)])
                 #expect(forward.winding(around: at(2, 2)) == 1)
                 #expect(backward.winding(around: at(2, 2)) == -1)
-                [at(-1, 2), at(5, 2), at(2, -1), at(2, 5), at(5, 5)].forEach { outside in
+                for outside in [at(-1, 2), at(5, 2), at(2, -1), at(2, 5), at(5, 5)] {
                     #expect(forward.winding(around: outside) == 0)
                     #expect(backward.winding(around: outside) == 0)
                 }
@@ -534,7 +534,7 @@
                 // The pieces of this arc straddle the axis directions, where the circle reaches furthest.
                 let arc = Geo.Arc(center: at(0, 0), radius: 1, start: Angle.Radian.Value(_unchecked: start), end: Angle.Radian.Value(_unchecked: start + 2 * Double.pi))
                 let path = Geo.Path(subpaths: [.init(start: arc.point(at: 0), segments: [.arc(arc)], isClosed: true)])
-                [(1.0, 0.0), (0, 1), (-1, 0), (0, -1)].forEach { unit in
+                for unit in [(1.0, 0.0), (0, 1), (-1, 0), (0, -1)] {
                     #expect(path.winding(around: at(0.999 * unit.0, 0.999 * unit.1)) == 1)
                     #expect(path.winding(around: at(1.001 * unit.0, 1.001 * unit.1)) == 0)
                 }
@@ -607,7 +607,7 @@
                 let path = Geo.Path(subpaths: [.init(start: at(4, 0), segments: [.bezier(curve), .arc(arc), line(0, -4, 4, 0)], isClosed: true), square(-1, 1)])
                 let sign = map.linear.determinant < 0 ? -1 : 1
                 let moved = path.transformed(by: map)
-                [at(0, 0), at(2, 2), at(-3, 0.5), at(3.2, 3.2), at(-5, 0), at(1.5, -1.5), at(3, -2)].forEach { point in
+                for point in [at(0, 0), at(2, 2), at(-3, 0.5), at(3.2, 3.2), at(-5, 0), at(1.5, -1.5), at(3, -2)] {
                     #expect(moved.winding(around: point.transformed(by: map)).turns == sign * path.winding(around: point).turns)
                 }
                 #expect(path.winding(around: at(0, 0)) == 2)
@@ -626,7 +626,7 @@
             @Test(arguments: Direction::Direction.Winding.Rule.allCases)
             func `Containment is the rule applied to the winding number`(rule: Direction::Direction.Winding.Rule) {
                 let path = Geo.Path(subpaths: [square(0, 6), square(2, 4), circle(radius: 1, turns: -1)])
-                [at(3, 3), at(1, 1), at(0.5, 0.5), at(-0.5, -0.5), at(9, 9)].forEach { point in
+                for point in [at(3, 3), at(1, 1), at(0.5, 0.5), at(-0.5, -0.5), at(9, 9)] {
                     #expect(path.contains(point, rule: rule) == rule.contains(path.winding(around: point)))
                 }
             }
@@ -648,7 +648,7 @@
                 let path = Geo.Path(subpaths: [polyline, square(0, 2), circle(radius: 2)])
                 let trimmed = path.trimmed(to: Scale(share))
                 #expect(trimmed.subpaths.count == 3)
-                zip(path.subpaths, trimmed.subpaths).forEach { whole, part in
+                for (whole, part) in zip(path.subpaths, trimmed.subpaths) {
                     #expect(part.start == whole.start)
                     #expect(abs(part.length().underlying - share * whole.length().underlying) < 1e-9)
                 }

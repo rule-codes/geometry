@@ -42,7 +42,7 @@
             #expect(counterclockwise.subpaths.allSatisfy { corners($0).isCounterClockwise })
             let clockwise = Geo.Path(polygons, winding: .clockwise)
             #expect(clockwise.subpaths.allSatisfy { corners($0).isClockwise })
-            zip(polygons, counterclockwise.subpaths).forEach { polygon, subpath in
+            for (polygon, subpath) in zip(polygons, counterclockwise.subpaths) {
                 #expect(subpath.start == polygon.vertices[0])
                 #expect(corners(subpath).area == polygon.area)
             }

@@ -290,7 +290,7 @@
             var total: Geometry.ArcLength = .zero
             var prev = point(at: 0)
 
-            (1...segments).forEach { i in
+            for i in 1...segments {
                 let t = Scale<1, Scalar>(Scalar(i) / Scalar(segments))
                 let current = point(at: t)
                 total += prev.distance(to: current)

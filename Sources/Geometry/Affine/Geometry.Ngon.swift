@@ -1,4 +1,5 @@
 #if Affine
+    public import Ordinal
     public import Affine
     public import Displacement
     import Point
@@ -27,7 +28,7 @@
 
     extension Geometry.Ngon: Sendable where Scalar: Sendable {}
 
-    extension Geometry.Ngon: Equatable where Scalar: Equatable {
+    extension Geometry.Ngon: Equatable where Scalar: Equatable & Copyable {
 
         @inlinable
         public static func == (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
@@ -44,7 +45,7 @@
 
         @inlinable
         public func hash(into hasher: inout Hasher) {
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 hasher.combine(vertices[i])
             }
         }
@@ -57,7 +58,7 @@
                 var container = try decoder.unkeyedContainer()
                 let first = try container.decode(Geometry.Point<2>.self)
                 var verts = InlineArray<N, Geometry.Point<2>>(repeating: first)
-                try (1..<N).forEach { i in
+                for i in 1..<N {
                     verts[i] = try container.decode(Geometry.Point<2>.self)
                 }
                 self.vertices = verts
@@ -65,7 +66,7 @@
 
             public func encode(to encoder: any Encoder) throws {
                 var container = encoder.unkeyedContainer()
-                try (0..<N).forEach { i in
+                for i in 0..<N {
                     try container.encode(vertices[i])
                 }
             }
@@ -84,7 +85,7 @@
     extension Geometry.Ngon {
 
         @inlinable
-        public subscript(index: Int) -> Geometry.Point<2> {
+        public subscript(index: Ordinal) -> Geometry.Point<2> {
             get { vertices[index] }
             set { vertices[index] = newValue }
         }
@@ -96,7 +97,7 @@
         public init?(vertices array: [Geometry.Point<2>]) {
             guard array.count == N, let first = array.first else { return nil }
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: first)
-            (1..<N).forEach { i in
+            for i in 1..<N {
                 verts[i] = array[i]
             }
             self.init(verts)
@@ -109,7 +110,7 @@
         public var vertexArray: [Geometry.Point<2>] {
             var result: [Geometry.Point<2>] = []
             result.reserveCapacity(N)
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 result.append(vertices[i])
             }
             return result
@@ -122,7 +123,7 @@
         public var edges: Geometry.Edges<N> {
             let first = Geometry.Line.Segment(start: vertices[0], end: vertices[1 % N])
             var result = InlineArray<N, Geometry.Line.Segment>(repeating: first)
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 let next = (i + 1) % N
                 result[i] = Geometry.Line.Segment(start: vertices[i], end: vertices[next])
             }
@@ -144,7 +145,7 @@
             let zeroX = Geometry.X.zero
             let zeroY = Geometry.Y.zero
             var sum: Linear<Scalar, Space>.Area = .zero
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 let j = (i + 1) % N
 
                 let xi = vertices[i].x - zeroX
@@ -187,7 +188,7 @@
             var minY = vertices[0].y
             var maxY = vertices[0].y
 
-            (1..<N).forEach { i in
+            for i in 1..<N {
                 minX = min(minX, vertices[i].x)
                 maxX = max(maxX, vertices[i].x)
                 minY = min(minY, vertices[i].y)
@@ -249,7 +250,7 @@
         @inlinable
         public var reversed: Self {
             var newVerts = vertices
-            (0..<(N / 2)).forEach { i in
+            for i in 0..<(N / 2) {
                 let j = N - 1 - i
                 let temp = newVerts[i]
                 newVerts[i] = newVerts[j]
@@ -267,7 +268,7 @@
             var inside = false
             var j = N - 1
 
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 let vi = vertices[i]
                 let vj = vertices[j]
 
@@ -310,7 +311,7 @@
         @inlinable
         public func scaled(by factor: Scale<1, Scalar>, about point: Geometry.Point<2>) -> Self {
             var newVerts = vertices
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 let v = vertices[i]
 
                 let dx = factor * (v.x - point.x)
@@ -332,7 +333,7 @@
             let piOverN = Angle.Radian.Value<Scalar>(_unchecked: piOverNValue)
             let circumradius = sideLength / (Scalar(2) * piOverN.sin.value)
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: center)
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
@@ -350,7 +351,7 @@
             at center: Geometry.Point<2> = .zero
         ) -> Self {
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: center)
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
@@ -385,7 +386,7 @@
             let piOverN = Angle.Radian.Value<Scalar>(_unchecked: piOverNValue)
             let circumradius = sideLength / (Scalar(2) * piOverN.sin.value)
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: center)
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
@@ -403,7 +404,7 @@
             at center: Geometry.Point<2> = .zero
         ) -> Self {
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: center)
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
@@ -450,7 +451,7 @@
         @inlinable
         public static func perimeter<let N: Int>(of ngon: Ngon<N>) -> Perimeter {
             var sum: Distance = .zero
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 let j = (i + 1) % N
                 sum += ngon.vertices[i].distance(to: ngon.vertices[j])
             }
@@ -467,7 +468,7 @@
             var cx: Scalar = .zero
             var cy: Scalar = .zero
 
-            (0..<N).forEach { i in
+            for i in 0..<N {
                 let j = (i + 1) % N
                 let xi = ngon.vertices[i].x.underlying
                 let yi = ngon.vertices[i].y.underlying

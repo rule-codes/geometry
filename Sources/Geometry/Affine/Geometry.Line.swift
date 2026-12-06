@@ -91,15 +91,15 @@
         where Scalar: FloatingPoint {
             var result: [Geometry.Point<2>] = []
             let edges = ngon.edges
-            (0..<N).forEach { i in
+            for i in 0..<N {
 
-                let seg = edges[i]
+                let seg = edges.segments[i]
                 let segLine = Geometry.line(extending: seg)
-                guard let pt = intersection(with: segLine) else { return }
+                guard let pt = intersection(with: segLine) else { continue }
 
                 let displacement = Geometry.vector(of: seg)
                 let lenSq = displacement.dx * displacement.dx + displacement.dy * displacement.dy
-                guard lenSq > .zero else { return }
+                guard lenSq > .zero else { continue }
 
                 let vx: Linear<Scalar, Space>.Dx = pt.x - seg.start.x
                 let vy: Linear<Scalar, Space>.Dy = pt.y - seg.start.y
@@ -183,8 +183,8 @@
         ) -> [Point<2>] {
             var result: [Point<2>] = []
             let edges = ngon.edges
-            (0..<N).forEach { i in
-                if let point = intersection(segment, edges[i]) {
+            for i in 0..<N {
+                if let point = intersection(segment, edges.segments[i]) {
                     result.append(point)
                 }
             }
