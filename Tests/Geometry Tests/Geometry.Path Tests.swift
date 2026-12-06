@@ -236,7 +236,13 @@
             @Test(arguments: maps)
             func `An elliptical arc maps to the elliptical arc through the moved points`(map: Matrix<2, 3, Double>) {
                 let arcs = [
-                    Geo.Ellipse.Arc(center: at(1, -2), semiaxes: .init(major: 3, minor: 1.5), rotation: Angle.Radian.Value(_unchecked: 0.4), start: Angle.Radian.Value(_unchecked: 0.3), end: Angle.Radian.Value(_unchecked: 2.9)),
+                    Geo.Ellipse.Arc(
+                        center: at(1, -2),
+                        semiaxes: .init(major: 3, minor: 1.5),
+                        rotation: Angle.Radian.Value(_unchecked: 0.4),
+                        start: Angle.Radian.Value(_unchecked: 0.3),
+                        end: Angle.Radian.Value(_unchecked: 2.9)
+                    ),
                     Geo.Ellipse.Arc(center: at(0, 0), semiaxes: .init(major: 1, minor: 2), rotation: .zero, start: Angle.Radian.Value(_unchecked: 1), end: Angle.Radian.Value(_unchecked: -8)),
                 ]
                 arcs.forEach { arc in
