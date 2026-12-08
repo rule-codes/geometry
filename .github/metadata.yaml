@@ -1,9 +1,0 @@
-description: "Coordinate-space-parameterized affine geometry — points, vectors, rectangles, and transforms — with compile-time space safety for Swift."
-topics:
-  - primitives
-  - geometry
-homepage: "https://rule.codes"
-readme:
-  family: E
-embedded-target: "Geometry"
-class: atom
