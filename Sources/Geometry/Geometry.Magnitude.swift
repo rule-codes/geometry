@@ -1,7 +1,7 @@
 public import Linear
 
 extension Geometry {
-    public struct Magnitude {
+    @frozen public struct Magnitude {
 
         public var underlying: Linear<Scalar, Space>.Magnitude
 

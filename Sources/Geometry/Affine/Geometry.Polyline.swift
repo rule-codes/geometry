@@ -3,8 +3,7 @@
 
     extension Geometry {
 
-        /// Algorithms over sequences of points in a 2D coordinate space.
-        public enum Polyline {}
+        @frozen public enum Polyline {}
     }
 
     extension Geometry.Polyline where Scalar: BinaryFloatingPoint {
@@ -26,7 +25,6 @@
             return (c0 + c1 + c2 + c3) / 2
         }
 
-        /// Samples a Catmull-Rom spline through `points` with spacing `step`.
         @inlinable
         // swift-linter:disable:next compound identifier
         // REASON: the spline is named for Edwin Catmull and Raphael Rom (1974); `catmullRom` is that name.
@@ -70,7 +68,6 @@
             return output
         }
 
-        /// Linearly subdivides `points` so consecutive vertices are at most `step` apart.
         @inlinable
         public static func subdivided(
             _ points: [Geometry.Point<2>],
@@ -100,7 +97,6 @@
             return output
         }
 
-        /// The unit perpendicular vector `(-y, x) / |v|`, or zero when `vector` is degenerate.
         @inlinable
         public static func normal(of vector: Vector<2, Scalar>) -> Vector<2, Scalar> {
             let length = vector.length
@@ -108,7 +104,6 @@
             return Vector<2, Scalar>(x: -vector.y / length, y: vector.x / length)
         }
 
-        /// The unit direction vector `v / |v|`, or zero when `vector` is degenerate.
         @inlinable
         public static func unit(of vector: Vector<2, Scalar>) -> Vector<2, Scalar> {
             let length = vector.length
@@ -116,7 +111,6 @@
             return vector.scaled(by: 1 / length)
         }
 
-        /// Per-vertex unit normals estimated from central differences along `points`.
         @inlinable
         public static func normals(of points: [Geometry.Point<2>]) -> [Vector<2, Scalar>] {
             guard !points.isEmpty else { return [] }
@@ -128,7 +122,6 @@
             }
         }
 
-        /// Cumulative arc lengths along `points`, starting at zero.
         @inlinable
         public static func lengths(of points: [Geometry.Point<2>]) -> [Scalar] {
             guard !points.isEmpty else { return [] }
@@ -145,9 +138,6 @@
 
     extension Geometry.Polyline where Scalar: BinaryFloatingPoint {
 
-        /// The point at a length along `points`, measured over its straight pieces from the first point: exact
-        /// within the piece it falls in, the first point at or before 0, the last at or beyond the whole length;
-        /// nil for no points.
         @inlinable
         public static func point(at length: Scalar, along points: [Geometry.Point<2>]) -> Geometry.Point<2>? {
             guard let first = points.first else { return nil }
@@ -166,14 +156,12 @@
             return points.last
         }
 
-        /// `point(at:along:)` at a share of the whole length, held to 0…1.
         @inlinable
         public static func point(atShare share: Scalar, along points: [Geometry.Point<2>]) -> Geometry.Point<2>? {
             let total = lengths(of: points).last ?? 0
             return point(at: Swift.min(Swift.max(share.isNaN ? 0 : share, 0), 1) * total, along: points)
         }
 
-        /// `point(at:along:)` of the polyline from `first` through `rest`, which always has a point.
         @inlinable
         public static func point(
             at length: Scalar,
@@ -183,7 +171,6 @@
             point(at: length, along: [first] + rest) ?? first
         }
 
-        /// `point(atShare:along:)` of the polyline from `first` through `rest`, which always has a point.
         @inlinable
         public static func point(
             atShare share: Scalar,
@@ -193,8 +180,6 @@
             point(atShare: share, along: [first] + rest) ?? first
         }
 
-        /// The points of `points` up to a length along them, the last one cut exactly where the length ends within
-        /// its piece: a line drawn on as far as a pen has gone. Empty for no points or a length that is not positive.
         @inlinable
         public static func prefix(_ points: [Geometry.Point<2>], length: Scalar) -> [Geometry.Point<2>] {
             guard let first = points.first, length > 0 else { return [] }
@@ -218,10 +203,6 @@
 
     extension Geometry.Polyline where Scalar: BinaryFloatingPoint {
 
-        /// The outline of a band of varying width along `points`, as the vertices of one closed polygon: each point
-        /// moved out along its normal (`normals(of:)`) by its half width on one side, then back along the other.
-        /// `halfWidth` gives the half width at each point from its length along the band and the band's whole
-        /// length, so a pen's pressure and taper are written once. Empty for fewer than two points.
         @inlinable
         public static func ribbon(
             _ points: [Geometry.Point<2>],

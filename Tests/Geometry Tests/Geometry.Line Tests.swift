@@ -39,8 +39,8 @@
         @Suite
         struct `Geometry.Line - Initialization` {
             @Test
-            func `Line from point and direction`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Line from point and direction`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 1)
                 )
@@ -51,8 +51,8 @@
             }
 
             @Test
-            func `Line from two points`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Line from two points`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     from: .init(x: 0, y: 0),
                     to: .init(x: 10, y: 20)
                 )
@@ -68,8 +68,8 @@
         @Suite
         struct `Geometry.Line - Properties` {
             @Test
-            func `Normalized direction vector`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Normalized direction vector`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .zero,
                     direction: .init(dx: 3, dy: 4)
                 )
@@ -78,8 +78,8 @@
             }
 
             @Test
-            func `Point at parameter`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Point at parameter`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 10, dy: 10)
                 )
@@ -94,8 +94,8 @@
         @Suite
         struct `Geometry.Line - Static Functions` {
             @Test
-            func `Geometry.distance(from:to:) horizontal line`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Geometry.distance(from:to:) horizontal line`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -106,8 +106,8 @@
             }
 
             @Test
-            func `Geometry.distance(from:to:) vertical line`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Geometry.distance(from:to:) vertical line`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 3, y: 0),
                     direction: .init(dx: 0, dy: 1)
                 )
@@ -118,22 +118,19 @@
             }
 
             @Test
-            func `Geometry.distance(from:to:) returns nil for zero direction`() {
-                let line: Geometry<Double, Void>.Line = .init(
-                    point: .init(x: 0, y: 0),
-                    direction: .init(dx: 0, dy: 0)
-                )
-                let point: Geometry<Double, Void>.Point<2> = .init(x: 5, y: 3)
-                #expect(Geometry.distance(from: line, to: point) == nil)
+            func `A line with zero direction is refused`() {
+                #expect(throws: Geometry<Double, Void>.Line.Error.zeroDirection) {
+                    try Geometry<Double, Void>.Line(point: .init(x: 0, y: 0), direction: .init(dx: 0, dy: 0))
+                }
             }
 
             @Test
-            func `Geometry.intersection(_:_:) intersecting lines`() {
-                let line1: Geometry<Double, Void>.Line = .init(
+            func `Geometry.intersection(_:_:) intersecting lines`() throws {
+                let line1: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 1)
                 )
-                let line2: Geometry<Double, Void>.Line = .init(
+                let line2: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 2),
                     direction: .init(dx: 1, dy: -1)
                 )
@@ -144,12 +141,12 @@
             }
 
             @Test
-            func `Geometry.intersection(_:_:) parallel lines`() {
-                let line1: Geometry<Double, Void>.Line = .init(
+            func `Geometry.intersection(_:_:) parallel lines`() throws {
+                let line1: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 0)
                 )
-                let line2: Geometry<Double, Void>.Line = .init(
+                let line2: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 5),
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -157,8 +154,8 @@
             }
 
             @Test
-            func `Geometry.projection(of:onto:) onto horizontal line`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Geometry.projection(of:onto:) onto horizontal line`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -170,8 +167,8 @@
             }
 
             @Test
-            func `Geometry.projection(of:onto:) onto diagonal line`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Geometry.projection(of:onto:) onto diagonal line`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 1)
                 )
@@ -188,8 +185,8 @@
         @Suite
         struct `Geometry.Line - Instance Methods` {
             @Test
-            func `Distance to point`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Distance to point`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -198,12 +195,12 @@
             }
 
             @Test
-            func `Intersection with another line`() {
-                let horizontal: Geometry<Double, Void>.Line = .init(
+            func `Intersection with another line`() throws {
+                let horizontal: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 5),
                     direction: .init(dx: 1, dy: 0)
                 )
-                let vertical: Geometry<Double, Void>.Line = .init(
+                let vertical: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 3, y: 0),
                     direction: .init(dx: 0, dy: 1)
                 )
@@ -214,8 +211,8 @@
             }
 
             @Test
-            func `Projection of point onto line`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Projection of point onto line`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 1)
                 )
@@ -227,8 +224,8 @@
             }
 
             @Test
-            func `Reflection across horizontal line`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Reflection across horizontal line`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -240,8 +237,8 @@
             }
 
             @Test
-            func `Reflection across vertical line`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Reflection across vertical line`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 5, y: 0),
                     direction: .init(dx: 0, dy: 1)
                 )
@@ -253,8 +250,8 @@
             }
 
             @Test
-            func `Point on line has same projection`() {
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Point on line has same projection`() throws {
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 1)
                 )
@@ -266,12 +263,12 @@
             }
 
             @Test
-            func `Coincident lines return nil for intersection`() {
-                let line1: Geometry<Double, Void>.Line = .init(
+            func `Coincident lines return nil for intersection`() throws {
+                let line1: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 1)
                 )
-                let line2: Geometry<Double, Void>.Line = .init(
+                let line2: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 1, y: 1),
                     direction: .init(dx: 2, dy: 2)
                 )
@@ -282,10 +279,10 @@
 
     extension `Geometry.Line Tests` {
         @Suite
-        struct `Geometry.Line.Segment - Initialization` {
+        struct `Geometry.LineSegment - Initialization` {
             @Test
             func `Segment from start and end points`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 3, y: 4)
                 )
@@ -308,10 +305,10 @@
 
     extension `Geometry.Line Tests` {
         @Suite
-        struct `Geometry.Line.Segment - Properties` {
+        struct `Geometry.LineSegment - Properties` {
             @Test
             func `Segment length`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 3, y: 4)
                 )
@@ -320,7 +317,7 @@
 
             @Test
             func `Segment length squared`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 3, y: 4)
                 )
@@ -329,7 +326,7 @@
 
             @Test
             func `Segment midpoint`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 10)
                 )
@@ -339,7 +336,7 @@
 
             @Test
             func `Segment vector`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 10, y: 20),
                     end: .init(x: 30, y: 50)
                 )
@@ -348,12 +345,12 @@
             }
 
             @Test
-            func `Segment to line conversion`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+            func `Segment to line conversion`() throws {
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 10, y: 20),
                     end: .init(x: 30, y: 50)
                 )
-                let line = Geometry.line(extending: segment)
+                let line = try Geometry.line(extending: segment)
                 #expect(line.point.x == 10)
                 #expect(line.point.y == 20)
                 #expect(line.direction.dx == 20)
@@ -362,7 +359,7 @@
 
             @Test
             func `Reversed segment`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 5, y: 10)
                 )
@@ -377,10 +374,10 @@
 
     extension `Geometry.Line Tests` {
         @Suite
-        struct `Geometry.Line.Segment - Parametric Points` {
+        struct `Geometry.LineSegment - Parametric Points` {
             @Test
             func `Point at parameter 0`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 10)
                 )
@@ -391,7 +388,7 @@
 
             @Test
             func `Point at parameter 0.25`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 10)
                 )
@@ -402,7 +399,7 @@
 
             @Test
             func `Point at parameter 1`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 10)
                 )
@@ -415,14 +412,14 @@
 
     extension `Geometry.Line Tests` {
         @Suite
-        struct `Geometry.Line.Segment - Static Functions` {
+        struct `Geometry.LineSegment - Static Functions` {
             @Test
             func `Geometry.intersection(_:_:) intersecting segments`() {
-                let seg1: Geometry<Double, Void>.Line.Segment = .init(
+                let seg1: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 10)
                 )
-                let seg2: Geometry<Double, Void>.Line.Segment = .init(
+                let seg2: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 10),
                     end: .init(x: 10, y: 0)
                 )
@@ -434,11 +431,11 @@
 
             @Test
             func `Geometry.intersection(_:_:) non-intersecting parallel segments`() {
-                let seg1: Geometry<Double, Void>.Line.Segment = .init(
+                let seg1: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 0)
                 )
-                let seg2: Geometry<Double, Void>.Line.Segment = .init(
+                let seg2: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 5),
                     end: .init(x: 10, y: 5)
                 )
@@ -447,11 +444,11 @@
 
             @Test
             func `Geometry.intersection(_:_:) would intersect if extended`() {
-                let seg1: Geometry<Double, Void>.Line.Segment = .init(
+                let seg1: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 2, y: 2)
                 )
-                let seg2: Geometry<Double, Void>.Line.Segment = .init(
+                let seg2: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 10),
                     end: .init(x: 2, y: 8)
                 )
@@ -460,11 +457,11 @@
 
             @Test
             func `Geometry.intersection(_:_:) T-junction`() {
-                let horizontal: Geometry<Double, Void>.Line.Segment = .init(
+                let horizontal: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 5),
                     end: .init(x: 10, y: 5)
                 )
-                let vertical: Geometry<Double, Void>.Line.Segment = .init(
+                let vertical: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 5, y: 0),
                     end: .init(x: 5, y: 5)
                 )
@@ -476,11 +473,11 @@
 
             @Test
             func `Geometry.intersection(_:_:) at endpoint`() {
-                let seg1: Geometry<Double, Void>.Line.Segment = .init(
+                let seg1: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 5, y: 5)
                 )
-                let seg2: Geometry<Double, Void>.Line.Segment = .init(
+                let seg2: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 5, y: 5),
                     end: .init(x: 10, y: 0)
                 )
@@ -492,7 +489,7 @@
 
             @Test
             func `Geometry.distance(from:to:) point on segment`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 0)
                 )
@@ -503,7 +500,7 @@
 
             @Test
             func `Geometry.distance(from:to:) point near segment`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 0)
                 )
@@ -514,7 +511,7 @@
 
             @Test
             func `Geometry.distance(from:to:) point past segment end`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 0)
                 )
@@ -525,7 +522,7 @@
 
             @Test
             func `Geometry.distance(from:to:) point before segment start`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 0)
                 )
@@ -536,7 +533,7 @@
 
             @Test
             func `Geometry.distance(from:to:) degenerate segment`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 5, y: 5),
                     end: .init(x: 5, y: 5)
                 )
@@ -552,11 +549,11 @@
         struct `Geometry interprets segment values explicitly` {
             @Test
             func `Intersection with another segment`() {
-                let seg1: Geometry<Double, Void>.Line.Segment = .init(
+                let seg1: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 10)
                 )
-                let seg2: Geometry<Double, Void>.Line.Segment = .init(
+                let seg2: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 10),
                     end: .init(x: 10, y: 0)
                 )
@@ -568,11 +565,11 @@
 
             @Test
             func `Intersects method`() {
-                let seg1: Geometry<Double, Void>.Line.Segment = .init(
+                let seg1: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 10)
                 )
-                let seg2: Geometry<Double, Void>.Line.Segment = .init(
+                let seg2: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 10),
                     end: .init(x: 10, y: 0)
                 )
@@ -581,7 +578,7 @@
 
             @Test
             func `Distance to point`() {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 10, y: 0)
                 )
@@ -595,29 +592,12 @@
         @Suite
         struct `Geometry.Line - Functorial Map` {
             @Test
-            func `Line map to different scalar type`() throws {
-                let line: Geometry<Double, Void>.Line = .init(
-                    point: .init(x: 1, y: 2),
-                    direction: .init(dx: 3, dy: 4)
-                )
-                let mapped: Geometry<Float, Void>.Line = line.map { Float($0) }
-                let expectedX: Geometry<Float, Void>.X = 1
-                let expectedY: Geometry<Float, Void>.Y = 2
-                let expectedDx: Linear<Float, Void>.Dx = 3
-                let expectedDy: Linear<Float, Void>.Dy = 4
-                #expect(mapped.point.x == expectedX)
-                #expect(mapped.point.y == expectedY)
-                #expect(mapped.direction.dx == expectedDx)
-                #expect(mapped.direction.dy == expectedDy)
-            }
-
-            @Test
             func `Segment map to different scalar type`() throws {
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 0),
                     end: .init(x: 5, y: 10)
                 )
-                let mapped: Geometry<Float, Void>.Line.Segment = segment.map { point in point.map { Float($0) } }
+                let mapped: Geometry<Float, Void>.LineSegment = segment.map { point in point.map { Float($0) } }
                 let expectedStartX: Geometry<Float, Void>.X = 0
                 let expectedEndY: Geometry<Float, Void>.Y = 10
                 #expect(mapped.start.x == expectedStartX)

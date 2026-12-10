@@ -100,11 +100,13 @@
         }
 
         @Test
-        func `ellipse vertices samples evenly spaced perimeter points`() {
-            let ellipse = Plane.Ellipse(
-                center: Plane.Point<2>(x: 0, y: 0),
-                semiaxes: .init(major: 10, minor: 5),
-                rotation: .zero
+        func `ellipse vertices samples evenly spaced perimeter points`() throws {
+            let ellipse = try #require(
+                Plane.Ellipse(
+                    center: Plane.Point<2>(x: 0, y: 0),
+                    semiaxes: try .init(major: 10, minor: 5),
+                    rotation: .zero
+                )
             )
             let vertices = ellipse.vertices(count: Cardinal(4))
             #expect(vertices.count == 4)

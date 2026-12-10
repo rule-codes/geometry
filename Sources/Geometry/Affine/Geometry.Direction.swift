@@ -13,7 +13,7 @@
 
     extension Geometry where Scalar: FloatingPoint {
 
-        public enum Direction {
+        @frozen public enum Direction {
             case right, up, left, down
         }
     }

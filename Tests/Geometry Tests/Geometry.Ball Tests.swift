@@ -70,58 +70,55 @@
         @Suite
         struct `Geometry.Ball - Initialization` {
             @Test
-            func `Ball initialization with center and radius`() {
-                let ball: Geometry<Double, Void>.Ball<2> = .init(
+            func `Ball initialization with center and radius`() throws {
+                let ball: Geometry<Double, Void>.Ball<2> = try .init(
                     center: .init(x: 10, y: 20),
                     radius: 5
                 )
                 #expect(ball.center.x == X(10))
                 #expect(ball.center.y == Y(20))
-                #expect(ball.radius == Distance(5))
+                #expect(ball.radius.value == 5)
             }
 
             @Test
-            func `Ball at origin with radius`() {
-                let ball: Geometry<Double, Void>.Ball<2> = .init(radius: 10)
+            func `Ball at origin with radius`() throws {
+                let ball: Geometry<Double, Void>.Ball<2> = try .init(radius: 10)
                 #expect(ball.center.x == X(0))
                 #expect(ball.center.y == Y(0))
-                #expect(ball.radius == Distance(10))
+                #expect(ball.radius.value == 10)
             }
 
             @Test
-            func `Unit ball`() {
-                let ball: Geometry<Double, Void>.Ball<2> = .unit
+            func `Unit ball`() throws {
+                let ball: Geometry<Double, Void>.Ball<2> = try .init(radius: 1)
                 #expect(ball.center.x == X(0))
                 #expect(ball.center.y == Y(0))
-                #expect(ball.radius == Distance(1))
+                #expect(ball.radius.value == 1)
             }
 
             @Test
-            func `Circle typealias`() {
-                let circle: Geometry<Double, Void>.Circle = .init(
+            func `Circle typealias`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(
                     center: .init(x: 5, y: 10),
                     radius: 3
                 )
                 #expect(circle.center.x == X(5))
-                #expect(circle.radius == Distance(3))
+                #expect(circle.radius.value == 3)
             }
 
             @Test
-            func `Circle from circular ellipse`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .circle(
-                    center: .init(x: 5, y: 10),
-                    radius: 7
-                )
+            func `Circle from circular ellipse`() throws {
+                let ellipse = Geometry<Double, Void>.Ellipse(center: .init(x: 5, y: 10), semiaxes: try .init(major: 7, minor: 7))
                 let circle = Geometry<Double, Void>.Circle(ellipse)
                 #expect(circle != nil)
                 #expect(circle?.center.x == X(5))
                 #expect(circle?.center.y == Y(10))
-                #expect(circle?.radius == Distance(7))
+                #expect(circle?.radius.value == 7)
             }
 
             @Test
-            func `Circle from non-circular ellipse returns nil`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
+            func `Circle from non-circular ellipse returns nil`() throws {
+                let ellipse = Geometry<Double, Void>.Ellipse(center: .zero, semiaxes: try .init(major: 10, minor: 5))
                 let circle = Geometry<Double, Void>.Circle(ellipse)
                 #expect(circle == nil)
             }
@@ -132,35 +129,35 @@
         @Suite
         struct `Geometry.Ball - Properties` {
             @Test
-            func `Circle diameter`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Circle diameter`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 #expect(circle.diameter.width == Width(10))
             }
 
             @Test
-            func `Circle circumference`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 1)
+            func `Circle circumference`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 1)
                 #expect(isApprox(circle.circumference, Distance.quantized(2 * .pi)))
             }
 
             @Test
-            func `Circle area using property`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 2)
+            func `Circle area using property`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 2)
                 #expect(isApprox(circle.area, Area.quantized(4 * .pi)))
             }
 
             @Test
-            func `Sphere surface area`() {
-                let sphere: Geometry<Double, Void>.Sphere = .init(center: .zero, radius: 2)
+            func `Sphere surface area`() throws {
+                let sphere: Geometry<Double, Void>.Sphere = try .init(center: .zero, radius: 2)
 
-                #expect(isApproxScalar(sphere.surfaceArea, 16 * .pi))
+                #expect(isApproxScalar(Geometry<Double, Void>.surfaceArea(of: sphere), 16 * .pi))
             }
 
             @Test
-            func `Sphere volume`() {
-                let sphere: Geometry<Double, Void>.Sphere = .init(center: .zero, radius: 3)
+            func `Sphere volume`() throws {
+                let sphere: Geometry<Double, Void>.Sphere = try .init(center: .zero, radius: 3)
 
-                #expect(isApproxScalar(sphere.volume, 36 * .pi))
+                #expect(isApproxScalar(Geometry<Double, Void>.volume(of: sphere), 36 * .pi))
             }
         }
     }
@@ -169,15 +166,15 @@
         @Suite
         struct `Geometry.Ball - Static Functions` {
             @Test
-            func `Geometry.area(of:) for circle`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 3)
+            func `Geometry.area(of:) for circle`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 3)
                 let area = Geometry.area(of: circle)
                 #expect(isApprox(area, Area.quantized(9 * .pi)))
             }
 
             @Test
-            func `Geometry.boundingBox(of:) for circle`() {
-                let circle: Geometry<Double, Void>.Circle = .init(
+            func `Geometry.boundingBox(of:) for circle`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(
                     center: .init(x: 10, y: 20),
                     radius: 5
                 )
@@ -189,58 +186,58 @@
             }
 
             @Test
-            func `Geometry.contains(_:point:) for point inside`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 10)
+            func `Geometry.contains(_:point:) for point inside`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 10)
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 3, y: 4)
                 #expect(Geometry.contains(circle, point: point))
             }
 
             @Test
-            func `Geometry.contains(_:point:) for point on boundary`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Geometry.contains(_:point:) for point on boundary`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 3, y: 4)
                 #expect(Geometry.contains(circle, point: point))
             }
 
             @Test
-            func `Geometry.contains(_:point:) for point outside`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Geometry.contains(_:point:) for point outside`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 6, y: 8)
                 #expect(!Geometry.contains(circle, point: point))
             }
 
             @Test
-            func `Geometry.contains(_:_:) circle contains another`() {
-                let outer: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 10)
-                let inner: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 3)
+            func `Geometry.contains(_:_:) circle contains another`() throws {
+                let outer: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 10)
+                let inner: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 3)
                 #expect(Geometry.contains(outer, inner))
             }
 
             @Test
-            func `Geometry.contains(_:_:) circle does not contain larger circle`() {
-                let small: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 3)
-                let large: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 10)
+            func `Geometry.contains(_:_:) circle does not contain larger circle`() throws {
+                let small: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 3)
+                let large: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 10)
                 #expect(!Geometry.contains(small, large))
             }
 
             @Test
-            func `Geometry.intersects(_:_:) overlapping circles`() {
-                let c1: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let c2: Geometry<Double, Void>.Circle = .init(center: .init(x: 6, y: 0), radius: 5)
+            func `Geometry.intersects(_:_:) overlapping circles`() throws {
+                let c1: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let c2: Geometry<Double, Void>.Circle = try .init(center: .init(x: 6, y: 0), radius: 5)
                 #expect(Geometry.intersects(c1, c2))
             }
 
             @Test
-            func `Geometry.intersects(_:_:) tangent circles`() {
-                let c1: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let c2: Geometry<Double, Void>.Circle = .init(center: .init(x: 10, y: 0), radius: 5)
+            func `Geometry.intersects(_:_:) tangent circles`() throws {
+                let c1: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let c2: Geometry<Double, Void>.Circle = try .init(center: .init(x: 10, y: 0), radius: 5)
                 #expect(Geometry.intersects(c1, c2))
             }
 
             @Test
-            func `Geometry.intersects(_:_:) separate circles`() {
-                let c1: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let c2: Geometry<Double, Void>.Circle = .init(center: .init(x: 20, y: 0), radius: 5)
+            func `Geometry.intersects(_:_:) separate circles`() throws {
+                let c1: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let c2: Geometry<Double, Void>.Circle = try .init(center: .init(x: 20, y: 0), radius: 5)
                 #expect(!Geometry.intersects(c1, c2))
             }
         }
@@ -250,8 +247,8 @@
         @Suite
         struct `Geometry.Ball - Containment` {
             @Test
-            func `Contains center point`() {
-                let circle: Geometry<Double, Void>.Circle = .init(
+            func `Contains center point`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(
                     center: .init(x: 5, y: 5),
                     radius: 10
                 )
@@ -259,23 +256,23 @@
             }
 
             @Test
-            func `Contains interior using containsInterior`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 10)
+            func `Contains interior using containsInterior`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 10)
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 3, y: 4)
                 #expect(circle.contains(point, boundary: .excluded))
             }
 
             @Test
-            func `Boundary point not strictly interior`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Boundary point not strictly interior`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let point: Geometry<Double, Void>.Point<2> = .init(x: 3, y: 4)
                 #expect(!circle.contains(point, boundary: .excluded))
             }
 
             @Test
-            func `Circle contains smaller circle`() {
-                let outer: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 10)
-                let inner: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 3)
+            func `Circle contains smaller circle`() throws {
+                let outer: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 10)
+                let inner: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 3)
                 #expect(outer.contains(inner))
             }
         }
@@ -285,32 +282,32 @@
         @Suite
         struct `Geometry.Ball - Parametric Points` {
             @Test
-            func `Point at angle 0 (rightmost)`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Point at angle 0 (rightmost)`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let point = circle.point(at: .zero)
                 #expect(isApprox(point.x, X(5)))
                 #expect(isApprox(point.y, Y(0)))
             }
 
             @Test
-            func `Point at angle π/2 (top)`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Point at angle π/2 (top)`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let point = circle.point(at: .pi.half)
                 #expect(isApprox(point.x, X(0)))
                 #expect(isApprox(point.y, Y(5)))
             }
 
             @Test
-            func `Point at angle π (leftmost)`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Point at angle π (leftmost)`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let point = circle.point(at: .pi.full)
                 #expect(isApprox(point.x, X(-5)))
                 #expect(isApprox(point.y, Y(0)))
             }
 
             @Test
-            func `Point with offset center`() {
-                let circle: Geometry<Double, Void>.Circle = .init(
+            func `Point with offset center`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(
                     center: .init(x: 10, y: 20),
                     radius: 5
                 )
@@ -320,8 +317,8 @@
             }
 
             @Test
-            func `Closest point to exterior point`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Closest point to exterior point`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let exterior: Geometry<Double, Void>.Point<2> = .init(x: 10, y: 0)
                 let closest = circle.closest(to: exterior)
                 #expect(isApprox(closest.x, X(5)))
@@ -329,8 +326,8 @@
             }
 
             @Test
-            func `Closest point when query point is at center`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Closest point when query point is at center`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let closest = circle.closest(to: circle.center)
 
                 #expect(isApprox(closest.x, X(5)))
@@ -343,24 +340,24 @@
         @Suite
         struct `Geometry.Ball - Tangent Vectors` {
             @Test
-            func `Tangent at angle 0 points up`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Tangent at angle 0 points up`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let tangent = circle.tangent(at: .zero)
                 #expect(isApprox(tangent.dx, Dx(0)))
                 #expect(isApprox(tangent.dy, Dy(1)))
             }
 
             @Test
-            func `Tangent at angle π/2 points left`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Tangent at angle π/2 points left`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let tangent = circle.tangent(at: .pi.half)
                 #expect(isApprox(tangent.dx, Dx(-1)))
                 #expect(isApprox(tangent.dy, Dy(0)))
             }
 
             @Test
-            func `Tangent is perpendicular to radius`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Tangent is perpendicular to radius`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let angle: Angle.Radian.Value = .init(_unchecked: Double.pi / 3)
                 let point = circle.point(at: angle)
                 let tangent = circle.tangent(at: angle)
@@ -379,8 +376,8 @@
         @Suite
         struct `Geometry.Ball - Bounding Box` {
             @Test
-            func `Bounding box at origin`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Bounding box at origin`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let bbox = circle.boundingBox
                 #expect(bbox.llx == X(-5))
                 #expect(bbox.lly == Y(-5))
@@ -389,8 +386,8 @@
             }
 
             @Test
-            func `Bounding box with offset`() {
-                let circle: Geometry<Double, Void>.Circle = .init(
+            func `Bounding box with offset`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(
                     center: .init(x: 10, y: 20),
                     radius: 5
                 )
@@ -407,33 +404,33 @@
         @Suite
         struct `Geometry.Ball - Transformations` {
             @Test
-            func `Translation preserves radius`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Translation preserves radius`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let translated = circle.translated(by: .init(dx: 10, dy: 20), using: Geometry<Double, Void>.Point<2>.cartesian)
                 #expect(translated.center.x == X(10))
                 #expect(translated.center.y == Y(20))
-                #expect(translated.radius == Distance(5))
+                #expect(translated.radius.value == 5)
             }
 
             @Test
-            func `Uniform scaling about center`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let scaled = circle.scaled(by: 2)
+            func `Uniform scaling about center`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let scaled = try #require(circle.scaled(by: 2))
                 #expect(scaled.center.x == X(0))
                 #expect(scaled.center.y == Y(0))
-                #expect(scaled.radius == Distance(10))
+                #expect(scaled.radius.value == 10)
             }
 
             @Test
-            func `Scaling about arbitrary point`() {
-                let circle: Geometry<Double, Void>.Circle = .init(
+            func `Scaling about arbitrary point`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(
                     center: .init(x: 10, y: 0),
                     radius: 5
                 )
-                let scaled = circle.scaled(by: 2, about: .zero)
+                let scaled = try #require(circle.scaled(by: 2, about: .zero))
                 #expect(scaled.center.x == X(20))
                 #expect(scaled.center.y == Y(0))
-                #expect(scaled.radius == Distance(10))
+                #expect(scaled.radius.value == 10)
             }
         }
     }
@@ -442,9 +439,9 @@
         @Suite
         struct `Geometry.Ball - Line Intersection` {
             @Test
-            func `Geometry.intersection(_:_:) line through center`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Geometry.intersection(_:_:) line through center`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .zero,
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -456,9 +453,9 @@
             }
 
             @Test
-            func `Line tangent to circle`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Line tangent to circle`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 5, y: 0),
                     direction: .init(dx: 0, dy: 1)
                 )
@@ -469,9 +466,9 @@
             }
 
             @Test
-            func `Line misses circle`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let line: Geometry<Double, Void>.Line = .init(
+            func `Line misses circle`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 10, y: 0),
                     direction: .init(dx: 0, dy: 1)
                 )
@@ -485,17 +482,17 @@
         @Suite
         struct `Geometry.Ball - Circle Intersection` {
             @Test
-            func `Geometry.intersection(_:_:) two points`() {
-                let c1: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let c2: Geometry<Double, Void>.Circle = .init(center: .init(x: 6, y: 0), radius: 5)
+            func `Geometry.intersection(_:_:) two points`() throws {
+                let c1: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let c2: Geometry<Double, Void>.Circle = try .init(center: .init(x: 6, y: 0), radius: 5)
                 let intersections = Geometry.intersection(c1, c2)
                 #expect(intersections.count == 2)
             }
 
             @Test
-            func `Tangent circles touch at one point`() {
-                let c1: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let c2: Geometry<Double, Void>.Circle = .init(center: .init(x: 10, y: 0), radius: 5)
+            func `Tangent circles touch at one point`() throws {
+                let c1: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let c2: Geometry<Double, Void>.Circle = try .init(center: .init(x: 10, y: 0), radius: 5)
                 let intersections = c1.intersection(with: c2)
                 #expect(intersections.count == 1)
                 #expect(isApprox(intersections[0].x, X(5)))
@@ -503,25 +500,25 @@
             }
 
             @Test
-            func `Separate circles`() {
-                let c1: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let c2: Geometry<Double, Void>.Circle = .init(center: .init(x: 20, y: 0), radius: 5)
+            func `Separate circles`() throws {
+                let c1: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let c2: Geometry<Double, Void>.Circle = try .init(center: .init(x: 20, y: 0), radius: 5)
                 let intersections = c1.intersection(with: c2)
                 #expect(intersections.isEmpty)
             }
 
             @Test
-            func `One circle inside another`() {
-                let c1: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 10)
-                let c2: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 3)
+            func `One circle inside another`() throws {
+                let c1: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 10)
+                let c2: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 3)
                 let intersections = c1.intersection(with: c2)
                 #expect(intersections.isEmpty)
             }
 
             @Test
-            func `Intersection method on circle`() {
-                let c1: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let c2: Geometry<Double, Void>.Circle = .init(center: .init(x: 6, y: 0), radius: 5)
+            func `Intersection method on circle`() throws {
+                let c1: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let c2: Geometry<Double, Void>.Circle = try .init(center: .init(x: 6, y: 0), radius: 5)
                 #expect(c1.intersects(c2))
             }
         }
@@ -531,44 +528,27 @@
         @Suite
         struct `Geometry.Ball - Bezier Curves` {
             @Test
-            func `Bezier curves count`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Bezier curves count`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let curves = circle.bezierCurves
                 #expect(curves.count == 4)
             }
 
             @Test
-            func `Bezier start point`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `Bezier start point`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let startPoint = circle.point(at: .zero)
                 #expect(isApprox(startPoint.x, X(5)))
                 #expect(isApprox(startPoint.y, Y(0)))
             }
 
             @Test
-            func `First bezier segment starts at rightmost point`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+            func `First bezier segment starts at rightmost point`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
                 let curves = circle.bezierCurves
                 let first = curves[0]
                 #expect(isApprox(first.start.x, X(5)))
                 #expect(isApprox(first.start.y, Y(0)))
-            }
-        }
-    }
-
-    extension `Geometry.Ball Tests` {
-        @Suite
-        struct `Geometry.Ball - Functorial Map` {
-            @Test
-            func `Map to different scalar type`() {
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
-                let mapped: Geometry<Float, Void>.Circle = circle.map { Float($0) }
-                let expectedX: Geometry<Float, Void>.X = 0
-                let expectedY: Geometry<Float, Void>.Y = 0
-                let expectedRadius: Linear<Float, Void>.Magnitude = 5
-                #expect(mapped.center.x == expectedX)
-                #expect(mapped.center.y == expectedY)
-                #expect(mapped.radius == expectedRadius)
             }
         }
     }

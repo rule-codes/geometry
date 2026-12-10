@@ -1,6 +1,6 @@
 extension Geometry {
 
-    public struct Depth {
+    @frozen public struct Depth {
 
         public var value: Scalar
 

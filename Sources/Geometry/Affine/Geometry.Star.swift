@@ -8,25 +8,16 @@
 
     extension Geometry {
 
-        /// A regular star: `points` points at `outer` from its center and, halfway between each two, a notch
-        /// at `inner`, joined by straight edges. The first point lies in the direction of the positive x axis
-        /// from the center. With `inner` the cosine of half a point's share of the turn times `outer` it is
-        /// the regular polygon of `points` sides.
-        public struct Star {
+        @frozen public struct Star {
 
-            /// The middle of the star.
             public var center: Point<2>
 
-            /// How many points it has, at least two.
             public let points: Cardinal
 
-            /// The distance from the center to each point.
             public var outer: Radius
 
-            /// The distance from the center to each notch between two points.
             public var inner: Radius
 
-            /// A star of `points` points, at least two, around a center; nil for fewer.
             @inlinable
             public init?(points: Cardinal, outer: Radius, inner: Radius, at center: Point<2>) {
                 guard points >= 2 else { return nil }
@@ -48,7 +39,6 @@
                 case center, points, outer, inner
             }
 
-            /// Decodes a star, failing for fewer than two points.
             public init(from decoder: any Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
                 let count = try container.decode(Int.self, forKey: .points)
@@ -83,7 +73,6 @@
 
     extension Geometry.Star where Scalar: AdditiveArithmetic {
 
-        /// A star of `points` points, at least two, around the origin; nil for fewer.
         @inlinable
         public init?(points: Cardinal, outer: Geometry.Radius, inner: Geometry.Radius) {
             self.init(points: points, outer: outer, inner: inner, at: .zero)
@@ -92,10 +81,6 @@
 
     extension Geometry.Star where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        /// The distance from the center to the star's edge in the direction of an angle, measured
-        /// counterclockwise from the positive x axis: `outer` toward a point, `inner` toward a notch, and on
-        /// the straight edge between them in every other direction. It repeats with each point's share of
-        /// the turn, and is the same on either side of a point.
         @inlinable
         public func radius(at angle: Angle.Radian.Value<Scalar>) -> Geometry.Radius {
             let sector: Scalar = Scalar.pi / Scalar(Int(bitPattern: points))
@@ -110,8 +95,6 @@
             return Geometry.Radius.quantized(reach)
         }
 
-        /// The star's corners counterclockwise: a point, then the notch after it, and so on, starting with
-        /// the point in the direction of the positive x axis; twice as many as it has points.
         @inlinable
         public var vertices: [Geometry.Point<2>] {
             let corners = 2 * Int(bitPattern: points)
@@ -128,7 +111,6 @@
 
     extension Geometry.Path where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        /// A star's border as one closed subpath of straight edges, counterclockwise from its first point.
         @inlinable
         public init(_ star: Geometry.Star) {
             let corners = star.vertices
@@ -137,7 +119,7 @@
                     Subpath(
                         start: corners[0],
                         segments: zip(corners, corners.dropFirst() + corners.prefix(1)).map { start, end in
-                            .line(Geometry.Line.Segment(start: start, end: end))
+                            .line(Geometry.LineSegment(start: start, end: end))
                         },
                         isClosed: true
                     )

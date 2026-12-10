@@ -344,7 +344,7 @@
                 #expect(circumcircle != nil)
                 #expect(isApprox(circumcircle!.center.x, X(2)))
                 #expect(isApprox(circumcircle!.center.y, Y(1.5)))
-                #expect(isApprox(circumcircle!.radius, Distance(2.5)))
+                #expect(isApprox(Distance.quantized(circumcircle!.radius.value), Distance(2.5)))
             }
 
             @Test
@@ -355,7 +355,7 @@
                     c: .init(x: 2, y: 4)
                 )
                 let circumcircle = triangle.circumcircle!
-                let r = circumcircle.radius
+                let r = Distance.quantized(circumcircle.radius.value)
 
                 let da = circumcircle.center.distance(to: triangle.a)
                 let db = circumcircle.center.distance(to: triangle.b)
@@ -375,7 +375,7 @@
                 )
                 let incircle = triangle.incircle
                 #expect(incircle != nil)
-                #expect(isApprox(incircle!.radius, Distance(1)))
+                #expect(isApprox(Distance.quantized(incircle!.radius.value), Distance(1)))
             }
 
             @Test

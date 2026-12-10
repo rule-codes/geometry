@@ -1,22 +1,16 @@
 #if Affine
+    public import Magnitude
 
     extension Geometry {
 
-        /// The region between two circles about one center: every point at least `inner` and at most `outer`
-        /// from the center. An inner radius of zero is the disc of the outer one.
-        public struct Annulus {
+        @frozen public struct Annulus {
 
-            /// The middle of both circles.
             public var center: Point<2>
 
-            /// The radius of the hole, not negative.
             public let inner: Radius
 
-            /// The radius of the outer boundary, not less than `inner`.
             public let outer: Radius
 
-            /// The region between `inner` and `outer` about a center; nil for an inner radius below zero or above
-            /// the outer one.
             @inlinable
             public init?(center: Point<2>, inner: Radius, outer: Radius) where Scalar: Comparable & AdditiveArithmetic {
                 guard inner.underlying >= .zero, inner.underlying <= outer.underlying else { return nil }
@@ -37,7 +31,6 @@
                 case center, inner, outer
             }
 
-            /// Decodes an annulus, failing for an inner radius below zero or above the outer one.
             public init(from decoder: any Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
                 guard
@@ -65,11 +58,8 @@
         }
     #endif
 
-    extension Geometry.Annulus where Scalar: FloatingPoint {
+    extension Geometry.Annulus where Scalar: FloatingPoint & Magnitude::Magnitude.Scalar {
 
-        /// The band about a middle circle: `radius` from the center to the middle of the band, `width` across
-        /// it, so the inner radius is `radius − width / 2` and the outer `radius + width / 2`; nil for a width
-        /// below zero or one wider than twice the radius.
         @inlinable
         public init?(center: Geometry.Point<2>, radius: Geometry.Radius, width: Geometry.Length) {
             guard width.underlying >= 0 else { return nil }
@@ -81,45 +71,34 @@
             )
         }
 
-        /// The distance across the band: `outer − inner`.
         @inlinable
         public var width: Geometry.Length {
             Geometry.Length(outer.underlying - inner.underlying)
         }
 
-        /// The radius of the circle down the middle of the band: halfway between `inner` and `outer`.
         @inlinable
         public var radius: Geometry.Radius {
-            Geometry.Radius((inner.underlying + outer.underlying) / 2)
+            Geometry.Radius(_unchecked: (inner.underlying + outer.underlying) / 2)
         }
 
-        /// The circle of one boundary of the band: `.outer` its outer boundary, `.inner` the boundary of the hole.
         @inlinable
-        public func circle(_ boundary: Geometry.Annulus.Boundary) -> Geometry.Circle {
-            switch boundary {
-            case .inner: Geometry.Circle(center: center, radius: inner)
-            case .outer: Geometry.Circle(center: center, radius: outer)
+        public func circle(_ boundary: Geometry.Annulus.Boundary) -> Geometry.Circle? {
+            do {
+                switch boundary {
+                case .inner: return try Geometry.Circle(center: center, radius: inner)
+                case .outer: return try Geometry.Circle(center: center, radius: outer)
+                }
+            } catch {
+                return nil
             }
         }
 
-        /// The circle of the outer boundary.
-        @available(*, deprecated, message: "rewrite: circle(.outer)")
-        @inlinable
-        public var outerCircle: Geometry.Circle { circle(.outer) }
-
-        /// The circle of the hole.
-        @available(*, deprecated, message: "rewrite: circle(.inner)")
-        @inlinable
-        public var innerCircle: Geometry.Circle { circle(.inner) }
-
-        /// The area between the two circles: π(outer² − inner²).
         @inlinable
         public var area: Geometry.Area {
             let (o, i): (Scalar, Scalar) = (outer.underlying, inner.underlying)
             return Geometry.Area(Scalar.pi * (o * o - i * i))
         }
 
-        /// Whether `point` lies in the band, its two boundaries included.
         @inlinable
         public func contains(_ point: Geometry.Point<2>) -> Bool {
             let distance: Scalar = center.distance(to: point).underlying

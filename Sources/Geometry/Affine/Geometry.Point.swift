@@ -17,9 +17,7 @@
         public typealias Y = Space::Space.Coordinate.Y<Space>.Value<Scalar>
         public typealias Z = Space::Space.Coordinate.Z<Space>.Value<Scalar>
 
-        /// A geometry-domain position backed by the canonical Point value.
-        /// Space remains part of stored Tagged identity; no implicit affine transform is installed.
-        public struct Point<let N: Int> {
+        @frozen public struct Point<let N: Int> {
             public var position: Tagged<Space, Point::Point<N, Scalar>>
             @inlinable public init(_ position: Tagged<Space, Point::Point<N, Scalar>>) { self.position = position }
             @inlinable public init(_ coordinates: InlineArray<N, Scalar>) {
@@ -52,7 +50,7 @@
 
         @inlinable
         public func map<Result, E: Swift::Error>(_ transform: (Scalar) throws(E) -> Result) throws(E) -> Geometry<Result, Space>.Point<N> {
-            try .init(self, transform)
+            try Geometry<Result, Space>.Point<N>(self, transform)
         }
 
         @inlinable
@@ -81,7 +79,6 @@
     extension Geometry.Point where Scalar: AdditiveArithmetic {
         @inlinable
         public static var zero: Self { .init(InlineArray(repeating: .zero)) }
-        /// Explicitly chooses componentwise Cartesian addition on the canonical Point.
         @inlinable
         public static var cartesian: Affine<Self, Displacement::Displacement<N, Scalar>, Never> {
             let canonical = Point::Point<N, Scalar>.cartesian
@@ -92,7 +89,6 @@
         }
     }
     extension Geometry.Point where N == 2, Scalar: AdditiveArithmetic {
-        /// The point moved by `x` along the first axis and `y` along the second, componentwise as ``cartesian``.
         @inlinable
         public func translated(x: Scalar, y: Scalar) -> Self {
             .init([self[0] + x, self[1] + y])

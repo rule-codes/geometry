@@ -15,7 +15,7 @@
 
     extension Geometry.Path {
 
-        public struct Subpath {
+        @frozen public struct Subpath {
 
             public var start: Geometry.Point<2>
 
@@ -98,8 +98,6 @@
             length(bezierSegments: Cardinal(UInt(clamping: bezierSegments)))
         }
 
-        /// The length of the subpath, its closing line included: each Bézier and elliptical arc measured as a
-        /// polyline of `bezierSegments` pieces, each circular arc exactly.
         @inlinable
         public func length(bezierSegments: Cardinal = 100) -> Geometry.ArcLength {
             var total: Geometry.ArcLength = .zero
@@ -125,25 +123,6 @@
         }
     }
 
-    extension Geometry.Path.Subpath {
-
-        @inlinable
-        public func map<Result, E: Swift::Error>(
-            _ transform: (Scalar) throws(E) -> Result
-        ) throws(E) -> Geometry<Result, Space>.Path.Subpath {
-            .init(
-                start: try start.map(transform),
-                segments: try segments.map {
-                    (
-                        segment: Geometry<Scalar, Space>.Path.Segment
-                    ) throws(E) -> Geometry<Result, Space>.Path.Segment in
-                    try segment.map(transform)
-                },
-                isClosed: isClosed
-            )
-        }
-    }
-
     extension Geometry.Path.Subpath where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
         @inlinable
@@ -166,9 +145,6 @@
 
     extension Geometry.Path.Subpath where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        /// The subpath as one continuous run of vertices, curves made straight to within `tolerance`.
-        ///
-        /// `smooth` marks a vertex that flattening put inside a curve; every other vertex is a corner of the path.
         @inlinable
         func polyline(tolerance: Scalar) -> [(x: Scalar, y: Scalar, smooth: Bool)] {
             var result: [(x: Scalar, y: Scalar, smooth: Bool)] = [(start[0], start[1], false)]
@@ -245,11 +221,6 @@
 
     extension Geometry.Path.Subpath where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        /// The signed number of times the subpath, closed by a straight line, turns around a finite point.
-        ///
-        /// A piece of a curve is replaced by its chord once the point is outside the box around it: for a Bézier
-        /// curve the box around its control points, for an arc the box around its two ends and the point where
-        /// the tangents at those ends meet.
         @inlinable
         func turns(around target: (x: Scalar, y: Scalar)) -> Int {
             var turns = 0
@@ -266,7 +237,6 @@
                 current = next
             }
 
-            /// Whether the target lies outside the box around the points, or the box is a single point.
             func clears(_ points: [(x: Scalar, y: Scalar)]) -> Bool {
                 guard var low = points.first else { return true }
                 var high = low
@@ -284,7 +254,7 @@
                     edge(to: last)
                     return
                 }
-                let halves = Geometry.Bezier.split(points)
+                let halves = Geometry.Bezier.halves(points)
                 walk(halves.left, depth: depth - 1)
                 walk(halves.right, depth: depth - 1)
             }
@@ -353,7 +323,6 @@
 
     extension Geometry.Path.Subpath where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        /// A closed counterclockwise or clockwise run of straight lines through the corners, as given.
         @inlinable
         static func ring(_ corners: [(x: Scalar, y: Scalar)]) -> Self {
             let points = corners.map { Geometry.Point<2>([$0.x, $0.y]) }
@@ -364,7 +333,6 @@
             return Self(start: points[0], segments: lines, isClosed: true)
         }
 
-        /// The pie slice around `center` that starts at `angle` and sweeps counterclockwise.
         @inlinable
         static func sector(
             center: (x: Scalar, y: Scalar),
@@ -373,12 +341,14 @@
             sweep: Scalar
         ) -> Self {
             let middle = Geometry.Point<2>([center.x, center.y])
-            let arc = Geometry.Arc(
-                center: middle,
-                radius: Geometry.Radius.quantized(radius),
-                start: Angle.Radian.Value(_unchecked: angle),
-                end: Angle.Radian.Value(_unchecked: angle + sweep)
-            )
+            guard
+                let arc = Geometry.Arc(
+                    center: middle,
+                    radius: Geometry.Radius.quantized(radius),
+                    start: Angle.Radian.Value(_unchecked: angle),
+                    end: Angle.Radian.Value(_unchecked: angle + sweep)
+                )
+            else { return Self(start: middle, segments: [], isClosed: true) }
             return Self(
                 start: middle,
                 segments: [.line(.init(start: middle, end: arc.point(at: 0))), .arc(arc)],
@@ -386,10 +356,6 @@
             )
         }
 
-        /// Appends the closed counterclockwise pieces whose union is this subpath stroked.
-        ///
-        /// The left normal of a direction is (−y, x). The body of a straight run goes out along its right side and
-        /// back along its left. A left turn opens the gap a join fills on the right side, a right turn on the left.
         @inlinable
         func outline(
             _ stroke: Geometry.Path.Stroke,
@@ -422,7 +388,7 @@
 
                 case .round:
                     let center = Geometry.Point<2>([first.x, first.y])
-                    let circle = Geometry.Arc.circle(center: center, radius: Geometry.Radius.quantized(half))
+                    guard let circle = Geometry.Arc.circle(center: center, radius: Geometry.Radius.quantized(half)) else { break }
                     pieces.append(Self(start: circle.point(at: 0), segments: [.arc(circle)], isClosed: true))
 
                 case .square:

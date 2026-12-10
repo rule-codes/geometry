@@ -7,8 +7,6 @@
 
     extension Geometry.Path where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        /// Each subpath from its start to a share of its own length: the start point alone at 0, the
-        /// whole subpath at 1. Drawing a path on over time is this path at a share that grows.
         @inlinable
         public func trimmed(to share: Scale<1, Scalar>) -> Self {
             let fraction: Scalar = Swift.min(Swift.max(share.value, 0), 1)
@@ -23,22 +21,19 @@
 
     extension Geometry.Path where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        /// The arc as an open path: one subpath from the arc's start point holding the arc alone, so it is
-        /// stroked, not filled. Its sweep is kept as given, so an arc of more than a turn runs round again.
         @inlinable
         public init(_ arc: Geometry.Arc) {
             self.init(subpaths: [Subpath(start: arc.point(at: 0), segments: [.arc(arc)], isClosed: false)])
         }
 
-        /// The pie slice of an arc: one closed subpath from the arc's centre straight out to its start
-        /// point, along the arc and straight back. The sweep is held to one turn either way, so the slice
-        /// never winds twice and a sweep of a turn or more is the whole disc.
         @inlinable
         public init(sector arc: Geometry.Arc) {
             let turn: Scalar = 2 * Scalar.pi
             let sweep: Scalar = Swift.min(Swift.max(arc.sweep.underlying, -turn), turn)
             var held = arc
-            held.end = Angle.Radian.Value(_unchecked: arc.start.underlying + sweep)
+            do {
+                held.interval = try Angle.Sweep(start: arc.start, amount: Angle.Radian.Value(_unchecked: sweep))
+            } catch {}
             self.init(subpaths: [
                 Subpath(
                     start: held.center,

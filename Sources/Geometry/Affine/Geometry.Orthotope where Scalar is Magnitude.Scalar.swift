@@ -12,7 +12,6 @@
                 halfExtents: Geometry.Size(box.underlying.halfExtents.values.components)
             )
         }
-        /// Reject negative or invalid extents through the canonical Size validation boundary.
         public func validated() throws(Magnitude::Magnitude<Scalar>.Error) -> Tagged<Space, Orthotope::Orthotope<N, Scalar>> {
             let extents = try Size::Size<N, Scalar>(validating: Vector::Vector(halfExtents.dimensions))
             return .init(_unchecked: Orthotope::Orthotope(center: center.position.underlying, halfExtents: extents))

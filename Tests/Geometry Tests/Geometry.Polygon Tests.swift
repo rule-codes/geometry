@@ -45,8 +45,8 @@
         @Suite
         struct `Geometry.Polygon - Initialization` {
             @Test
-            func `Polygon initialization`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Polygon initialization`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 4, y: 3),
@@ -62,22 +62,23 @@
         @Suite
         struct `Geometry.Polygon - Validity` {
             @Test
-            func `Valid polygon with 3 vertices`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Valid polygon with 3 vertices`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 0, y: 1),
                 ])
-                #expect(polygon.isValid)
+                #expect(polygon.vertexCount == 3)
             }
 
             @Test
             func `Invalid polygon with 2 vertices`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
-                    .init(x: 0, y: 0),
-                    .init(x: 1, y: 0),
-                ])
-                #expect(!polygon.isValid)
+                #expect(throws: Geometry<Double, Void>.Polygon.Error.insufficientVertices) {
+                    try Geometry<Double, Void>.Polygon(vertices: [
+                        .init(x: 0, y: 0),
+                        .init(x: 1, y: 0),
+                    ])
+                }
             }
         }
     }
@@ -86,8 +87,8 @@
         @Suite
         struct `Geometry.Polygon - Edges` {
             @Test
-            func `Edges of triangle`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Edges of triangle`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 2, y: 3),
@@ -101,8 +102,8 @@
             }
 
             @Test
-            func `Edges of square`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Edges of square`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 1, y: 1),
@@ -118,8 +119,8 @@
         @Suite
         struct `Geometry.Polygon - Static Functions` {
             @Test
-            func `Geometry.area(of:) unit square`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Geometry.area(of:) unit square`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 1, y: 1),
@@ -130,8 +131,8 @@
             }
 
             @Test
-            func `Geometry.area(of:) rectangle`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Geometry.area(of:) rectangle`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 4, y: 3),
@@ -142,8 +143,8 @@
             }
 
             @Test
-            func `Geometry.area(of:) triangle`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Geometry.area(of:) triangle`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 0, y: 3),
@@ -153,8 +154,8 @@
             }
 
             @Test
-            func `Geometry.signedDoubleArea(of:) CCW positive`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Geometry.signedDoubleArea(of:) CCW positive`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 1, y: 1),
@@ -165,8 +166,8 @@
             }
 
             @Test
-            func `Geometry.signedDoubleArea(of:) CW negative`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Geometry.signedDoubleArea(of:) CW negative`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 0, y: 1),
                     .init(x: 1, y: 1),
@@ -177,8 +178,8 @@
             }
 
             @Test
-            func `Geometry.perimeter(of:) unit square`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Geometry.perimeter(of:) unit square`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 1, y: 1),
@@ -189,8 +190,8 @@
             }
 
             @Test
-            func `Geometry.perimeter(of:) 3-4-5 triangle`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Geometry.perimeter(of:) 3-4-5 triangle`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 3, y: 0),
                     .init(x: 0, y: 4),
@@ -200,8 +201,8 @@
             }
 
             @Test
-            func `Geometry.centroid(of:) square`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Geometry.centroid(of:) square`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 2, y: 0),
                     .init(x: 2, y: 2),
@@ -214,8 +215,8 @@
             }
 
             @Test
-            func `Geometry.centroid(of:) triangle`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Geometry.centroid(of:) triangle`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 6, y: 0),
                     .init(x: 0, y: 6),
@@ -231,8 +232,8 @@
         @Suite
         struct `Geometry.Polygon - Area and Perimeter Properties` {
             @Test
-            func `Area property matches static function`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Area property matches static function`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 4, y: 3),
@@ -242,8 +243,8 @@
             }
 
             @Test
-            func `Perimeter property matches static function`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Perimeter property matches static function`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 1, y: 1),
@@ -258,8 +259,8 @@
         @Suite
         struct `Geometry.Polygon - Centroid` {
             @Test
-            func `Centroid of square`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Centroid of square`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 2, y: 0),
                     .init(x: 2, y: 2),
@@ -277,14 +278,14 @@
         @Suite
         struct `Geometry.Polygon - Bounding Box` {
             @Test
-            func `Bounding box`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Bounding box`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 1, y: 2),
                     .init(x: 5, y: 3),
                     .init(x: 4, y: 7),
                     .init(x: 2, y: 5),
                 ])
-                let bbox = polygon.boundingBox!
+                let bbox = polygon.boundingBox
                 #expect(bbox.llx == 1)
                 #expect(bbox.lly == 2)
                 #expect(bbox.urx == 5)
@@ -297,8 +298,8 @@
         @Suite
         struct `Geometry.Polygon - Convexity` {
             @Test
-            func `Square is convex`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Square is convex`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 1, y: 1),
@@ -308,8 +309,8 @@
             }
 
             @Test
-            func `L-shape is not convex`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `L-shape is not convex`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 2, y: 0),
                     .init(x: 2, y: 1),
@@ -321,8 +322,8 @@
             }
 
             @Test
-            func `Triangle is always convex`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Triangle is always convex`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 5, y: 0),
                     .init(x: 2, y: 4),
@@ -336,8 +337,8 @@
         @Suite
         struct `Geometry.Polygon - Winding` {
             @Test
-            func `Counter-clockwise`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Counter-clockwise`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 1, y: 1),
@@ -348,8 +349,8 @@
             }
 
             @Test
-            func `Clockwise`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Clockwise`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 0, y: 1),
                     .init(x: 1, y: 1),
@@ -360,14 +361,14 @@
             }
 
             @Test
-            func `Reversed polygon`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Reversed polygon`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 1, y: 1),
                 ])
                 let reversed = polygon.reversed
-                #expect(reversed.vertices[0] == polygon.vertices[2])
+                #expect(reversed.vertices == [polygon.vertices[0], polygon.vertices[2], polygon.vertices[1]])
                 #expect(polygon.isCounterClockwise != reversed.isCounterClockwise)
             }
         }
@@ -377,8 +378,8 @@
         @Suite
         struct `Geometry.Polygon - Containment` {
             @Test
-            func `Contains interior point`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Contains interior point`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 4, y: 4),
@@ -389,8 +390,8 @@
             }
 
             @Test
-            func `Does not contain exterior point`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Does not contain exterior point`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 4, y: 4),
@@ -401,8 +402,8 @@
             }
 
             @Test
-            func `Contains point in L-shape`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Contains point in L-shape`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 2, y: 0),
                     .init(x: 2, y: 1),
@@ -418,8 +419,8 @@
             }
 
             @Test
-            func `Point on boundary`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Point on boundary`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 4, y: 4),
@@ -438,8 +439,8 @@
         @Suite
         struct `Geometry.Polygon - Transformations` {
             @Test
-            func `Translation`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Translation`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 0, y: 1),
@@ -450,8 +451,8 @@
             }
 
             @Test
-            func `Scaling about centroid`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Scaling about centroid`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 2, y: 0),
                     .init(x: 2, y: 2),
@@ -466,8 +467,8 @@
             }
 
             @Test
-            func `Scaling about point`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Scaling about point`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 1, y: 1),
@@ -487,7 +488,7 @@
         struct `Geometry.Polygon - Triangulation` {
             @Test
             func `Triangulate triangle`() throws {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 2, y: 3),
@@ -498,7 +499,7 @@
 
             @Test
             func `Triangulate square`() throws {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 4, y: 4),
@@ -513,7 +514,7 @@
 
             @Test
             func `Triangulate pentagon`() throws {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 0),
                     .init(x: 5, y: 3),
@@ -529,7 +530,7 @@
 
             @Test
             func `Triangulate clockwise concave polygon`() throws {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 4),
                     .init(x: 4, y: 4),
                     .init(x: 4, y: 0),
@@ -545,8 +546,8 @@
             }
 
             @Test
-            func `Triangulate self-intersecting polygon fails`() {
-                let bowtie: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Triangulate self-intersecting polygon fails`() throws {
+                let bowtie: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 4, y: 4),
                     .init(x: 4, y: 0),
@@ -556,8 +557,8 @@
             }
 
             @Test
-            func `Triangulate pentagram fails`() {
-                let pentagram: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Triangulate pentagram fails`() throws {
+                let pentagram: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 10),
                     .init(x: -5.878, y: -8.09),
                     .init(x: 9.511, y: 3.09),
@@ -573,13 +574,13 @@
         @Suite
         struct `Geometry.Polygon - Functorial Map` {
             @Test
-            func `Polygon map to different scalar type`() {
-                let polygon: Geometry<Double, Void>.Polygon = .init(vertices: [
+            func `Polygon map to different scalar type`() throws {
+                let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
                     .init(x: 0, y: 1),
                 ])
-                let mapped: Geometry<Float, Void>.Polygon = polygon.map { Float($0) }
+                let mapped: Geometry<Float, Void>.Polygon = polygon.map { $0.map { Float($0) } }
                 #expect(mapped.vertices.count == 3)
                 let expectedX0: Geometry<Float, Void>.X = 0
                 let expectedX1: Geometry<Float, Void>.X = 1

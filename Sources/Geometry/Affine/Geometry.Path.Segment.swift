@@ -1,6 +1,6 @@
 #if Affine
     import Cardinal
-    import Direction
+    public import Direction
     public import Matrix
     import Affine
     import Displacement
@@ -15,9 +15,9 @@
 
     extension Geometry.Path {
 
-        public enum Segment {
+        @frozen public enum Segment {
 
-            case line(Geometry.Line.Segment)
+            case line(Geometry.LineSegment)
 
             case bezier(Geometry.Bezier)
 
@@ -76,7 +76,7 @@
             ry: Geometry.Length,
             xAxisRotation: Angle.Radian.Value<Scalar>,
             extent: Geometry.Ellipse.Arc.Extent,
-            direction: Geometry.Ellipse.Arc.Direction
+            direction: Direction::Direction
         ) {
             let arc = Geometry.Ellipse.Arc(
                 from: start,
@@ -87,7 +87,7 @@
                 extent: extent,
                 direction: direction
             )
-            self = arc.map { .ellipticalArc($0) } ?? .line(Geometry.Line.Segment(start: start, end: end))
+            self = arc.map { .ellipticalArc($0) } ?? .line(Geometry.LineSegment(start: start, end: end))
         }
     }
 
@@ -119,31 +119,8 @@
         @inlinable
         public func toBeziers() -> [Geometry.Bezier] { beziers }
 
-        /// The segment as Béziers: a line as one linear Bézier, an arc as cubic Béziers.
         @inlinable
         public var beziers: [Geometry.Bezier] { .init(segment: self) }
-    }
-
-    extension Geometry.Path.Segment {
-
-        @inlinable
-        public func map<Result, E: Swift::Error>(
-            _ transform: (Scalar) throws(E) -> Result
-        ) throws(E) -> Geometry<Result, Space>.Path.Segment {
-            switch self {
-            case .line(let seg):
-                return .line(try seg.map { point throws(E) in try point.map(transform) })
-
-            case .bezier(let bez):
-                return .bezier(try bez.map(transform))
-
-            case .arc(let arc):
-                return .arc(try arc.map(transform))
-
-            case .ellipticalArc(let arc):
-                return .ellipticalArc(try arc.map(transform))
-            }
-        }
     }
 
     extension Geometry.Path.Segment where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
@@ -166,16 +143,33 @@
                 return .bezier(bezier.transformed(by: map, to: space))
 
             case .arc(let arc):
-                return .ellipticalArc(arc.transformed(by: map, to: space))
+                return Self.transformed(Geometry.Ellipse.Arc(arc), by: map, to: space)
 
             case .ellipticalArc(let arc):
-                return .ellipticalArc(arc.transformed(by: map, to: space))
+                return Self.transformed(arc, by: map, to: space)
             }
         }
 
         @inlinable
         public func transformed(by map: Matrix::Matrix<2, 3, Scalar>) -> Self {
             transformed(by: map, to: Space.self)
+        }
+
+        @inlinable
+        static func transformed<Target>(
+            _ arc: Geometry.Ellipse.Arc,
+            by map: Matrix::Matrix<2, 3, Scalar>,
+            to space: Target.Type
+        ) -> Geometry<Scalar, Target>.Path.Segment {
+            guard let image = arc.transformed(by: map, to: space) else {
+                return .line(
+                    .init(
+                        start: arc.point(at: 0).transformed(by: map, to: space),
+                        end: arc.point(at: 1).transformed(by: map, to: space)
+                    )
+                )
+            }
+            return .ellipticalArc(image)
         }
     }
 

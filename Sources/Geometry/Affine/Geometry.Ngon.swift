@@ -1,4 +1,5 @@
 #if Affine
+    public import Magnitude
     public import Ordinal
     public import Affine
     public import Displacement
@@ -15,7 +16,7 @@
 
     extension Geometry {
 
-        public struct Ngon<let N: Int> {
+        @frozen public struct Ngon<let N: Int> {
 
             public var vertices: InlineArray<N, Point<2>>
 
@@ -121,11 +122,11 @@
 
         @inlinable
         public var edges: Geometry.Edges<N> {
-            let first = Geometry.Line.Segment(start: vertices[0], end: vertices[1 % N])
-            var result = InlineArray<N, Geometry.Line.Segment>(repeating: first)
+            let first = Geometry.LineSegment(start: vertices[0], end: vertices[1 % N])
+            var result = InlineArray<N, Geometry.LineSegment>(repeating: first)
             for i in 0..<N {
                 let next = (i + 1) % N
-                result[i] = Geometry.Line.Segment(start: vertices[i], end: vertices[next])
+                result[i] = Geometry.LineSegment(start: vertices[i], end: vertices[next])
             }
             return Geometry.Edges(result)
         }
@@ -137,8 +138,6 @@
         @inlinable
         public var signedDoubleArea: Linear<Scalar, Space>.Area { shoelace }
 
-        /// The shoelace sum Σ (xᵢ yᵢ₊₁ − xᵢ₊₁ yᵢ) over the edges: twice the signed area, positive when the
-        /// vertices run counterclockwise.
         @inlinable
         public var shoelace: Linear<Scalar, Space>.Area {
 
@@ -487,8 +486,12 @@
     extension Geometry.Ngon {
 
         @inlinable
-        public var polygon: Geometry.Polygon {
-            Geometry.Polygon(vertices: vertexArray)
+        public var polygon: Geometry.Polygon? {
+            do {
+                return try Geometry.Polygon(vertices: vertexArray)
+            } catch {
+                return nil
+            }
         }
     }
 
@@ -560,10 +563,10 @@
     extension Geometry.Ngon where N == 4, Scalar: AdditiveArithmetic {
 
         @inlinable
-        public var diagonals: (ac: Geometry.Line.Segment, bd: Geometry.Line.Segment) {
+        public var diagonals: (ac: Geometry.LineSegment, bd: Geometry.LineSegment) {
             (
-                Geometry.Line.Segment(start: vertices[0], end: vertices[2]),
-                Geometry.Line.Segment(start: vertices[1], end: vertices[3])
+                Geometry.LineSegment(start: vertices[0], end: vertices[2]),
+                Geometry.LineSegment(start: vertices[1], end: vertices[3])
             )
         }
     }
@@ -621,19 +624,16 @@
         }
     }
 
-    extension Geometry.Ngon where N == 3, Scalar: FloatingPoint {
+    extension Geometry.Ngon where N == 3, Scalar: FloatingPoint & Magnitude::Magnitude.Scalar {
 
         @inlinable
-        public var incircle: Geometry.Circle? { .incircle(of: self) }
-    }
-
-    extension Geometry.Ngon where N == 3, Scalar: FloatingPoint {
+        public var incircle: Geometry.Circle? { Geometry.Circle.incircle(of: self) }
 
         @inlinable
-        public var circumcircle: Geometry.Circle? { .circumcircle(of: self) }
+        public var circumcircle: Geometry.Circle? { Geometry.Circle.circumcircle(of: self) }
     }
 
-    extension Geometry.Ngon where N == 3, Scalar: FloatingPoint {
+    extension Geometry.Ngon where N == 3, Scalar: FloatingPoint & Magnitude::Magnitude.Scalar {
 
         @inlinable
         public var orthocenter: Geometry.Point<2>? {
@@ -783,8 +783,6 @@
             contains(point, boundary: .included)
         }
 
-        /// Whether `point` lies in the triangle, by its barycentric coordinates: on an edge counts as in when
-        /// `boundary` is `.included`; false for a degenerate triangle.
         @inlinable
         public func contains(_ point: Geometry.Point<2>, boundary: Geometry.Boundary) -> Bool {
             guard let bary = barycentric(point) else { return false }

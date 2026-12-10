@@ -64,6 +64,13 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/boundary", branch: "main"),
+        .package(url: "https://github.com/rule-codes/line", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ray", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ball", branch: "main"),
+        .package(url: "https://github.com/rule-codes/arc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ellipse", branch: "main"),
+        .package(url: "https://github.com/rule-codes/bezier", branch: "main"),
+        .package(url: "https://github.com/rule-codes/polygon", branch: "main"),
     ],
     targets: [
         .target(
@@ -92,6 +99,13 @@ let package = Package(
                 .product(name: "Direction", package: "direction"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Line", package: "line"),
+                .product(name: "Ray", package: "ray"),
+                .product(name: "Ball", package: "ball"),
+                .product(name: "Arc", package: "arc"),
+                .product(name: "Ellipse", package: "ellipse"),
+                .product(name: "Bezier", package: "bezier"),
+                .product(name: "Polygon", package: "polygon"),
             ],
             path: "Sources/Geometry"
         ),

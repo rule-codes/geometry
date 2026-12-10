@@ -13,7 +13,7 @@
 
     extension Geometry {
 
-        public struct Hypercube<let N: Int> {
+        @frozen public struct Hypercube<let N: Int> {
 
             public var center: Point<N>
 

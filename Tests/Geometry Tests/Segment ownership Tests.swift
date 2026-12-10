@@ -16,7 +16,7 @@
             start: .init(x: 1, y: 2),
             end: .init(x: 3, y: 4)
         )
-        let nested: Geo.Line.Segment = atom
+        let nested: Geo.LineSegment = atom
         let convenience: Geo.LineSegment = nested
         let roundTrip: Segment<Geo.Point<2>> = convenience
         #expect(roundTrip == atom)
@@ -25,7 +25,7 @@
 
     @Test
     func `Scalar conversion composes endpoint mapping rather than redefining segment mapping`() {
-        let segment: Geo.Line.Segment = .init(
+        let segment: Geo.LineSegment = .init(
             start: .init(x: 1, y: 2),
             end: .init(x: 3, y: 4)
         )

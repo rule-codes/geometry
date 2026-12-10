@@ -25,8 +25,8 @@
             #expect(band.outer == 12)
             #expect(band.radius == 10)
             #expect(band.width == 4)
-            #expect(band.circle(.outer) == Geo.Circle(center: at(1, 2), radius: 12))
-            #expect(band.circle(.inner) == Geo.Circle(center: at(1, 2), radius: 8))
+            #expect(band.circle(.outer) == (try Geo.Circle(center: at(1, 2), radius: 12)))
+            #expect(band.circle(.inner) == (try Geo.Circle(center: at(1, 2), radius: 8)))
             #expect(Geo.Annulus(center: at(0, 0), radius: 1, width: 3) == nil)
             #expect(Geo.Annulus(center: at(0, 0), radius: 1, width: -1) == nil)
         }

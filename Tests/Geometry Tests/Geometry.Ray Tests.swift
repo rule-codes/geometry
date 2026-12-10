@@ -40,8 +40,8 @@
         @Suite
         struct `Geometry.Ray - Initialization` {
             @Test
-            func `Ray from origin and direction`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray from origin and direction`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .init(x: 1, y: 2),
                     direction: .init(dx: 3, dy: 4)
                 )
@@ -52,8 +52,8 @@
             }
 
             @Test
-            func `Ray from two points`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray from two points`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     from: .init(x: 0, y: 0),
                     through: .init(x: 3, y: 4)
                 )
@@ -64,8 +64,8 @@
             }
 
             @Test
-            func `Ray in direction`() {
-                let ray: Geometry<Double, Void>.Ray = .init(origin: .zero, in: .right)
+            func `Ray in direction`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(origin: .zero, in: .right)
                 #expect(ray.origin.x == 0)
                 #expect(ray.origin.y == 0)
                 #expect(ray.direction.dx == 1)
@@ -78,8 +78,8 @@
         @Suite
         struct `Geometry.Ray - Properties` {
             @Test
-            func `Unit direction`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Unit direction`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .zero,
                     direction: .init(dx: 3, dy: 4)
                 )
@@ -89,17 +89,15 @@
             }
 
             @Test
-            func `Unit direction for zero direction`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
-                    origin: .zero,
-                    direction: .zero
-                )
-                #expect(ray.unitDirection == nil)
+            func `A ray with zero direction is refused`() {
+                #expect(throws: Geometry<Double, Void>.Line.Error.zeroDirection) {
+                    try Geometry<Double, Void>.Ray(origin: .zero, direction: .zero)
+                }
             }
 
             @Test
-            func `Conversion to line`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Conversion to line`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .init(x: 5, y: 10),
                     direction: .init(dx: 3, dy: 4)
                 )
@@ -116,8 +114,8 @@
         @Suite
         struct `Geometry.Ray - Parametric Points` {
             @Test
-            func `Point at parameter 0`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Point at parameter 0`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .init(x: 5, y: 10),
                     direction: .init(dx: 3, dy: 4)
                 )
@@ -127,8 +125,8 @@
             }
 
             @Test
-            func `Point at parameter 1`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Point at parameter 1`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .init(x: 5, y: 10),
                     direction: .init(dx: 3, dy: 4)
                 )
@@ -138,8 +136,8 @@
             }
 
             @Test
-            func `Point at parameter 2`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Point at parameter 2`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .init(x: 0, y: 0),
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -154,8 +152,8 @@
         @Suite
         struct `Geometry.Ray - Containment` {
             @Test
-            func `Contains origin`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Contains origin`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .init(x: 5, y: 5),
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -163,8 +161,8 @@
             }
 
             @Test
-            func `Contains point along ray`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Contains point along ray`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .zero,
                     direction: .init(dx: 1, dy: 1)
                 )
@@ -173,8 +171,8 @@
             }
 
             @Test
-            func `Does not contain point behind origin`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Does not contain point behind origin`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .zero,
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -183,8 +181,8 @@
             }
 
             @Test
-            func `Does not contain point off ray`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Does not contain point off ray`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .zero,
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -198,12 +196,12 @@
         @Suite
         struct `Geometry.Ray - Line Intersection` {
             @Test
-            func `Ray intersects line`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray intersects line`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .zero,
                     direction: .init(dx: 1, dy: 1)
                 )
-                let line: Geometry<Double, Void>.Line = .init(
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 5),
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -215,12 +213,12 @@
             }
 
             @Test
-            func `Ray does not intersect line behind origin`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray does not intersect line behind origin`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .init(x: 0, y: 10),
                     direction: .init(dx: 1, dy: 1)
                 )
-                let line: Geometry<Double, Void>.Line = .init(
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 5),
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -230,12 +228,12 @@
             }
 
             @Test
-            func `Ray parallel to line`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray parallel to line`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .zero,
                     direction: .init(dx: 1, dy: 0)
                 )
-                let line: Geometry<Double, Void>.Line = .init(
+                let line: Geometry<Double, Void>.Line = try .init(
                     point: .init(x: 0, y: 5),
                     direction: .init(dx: 1, dy: 0)
                 )
@@ -250,12 +248,12 @@
         @Suite
         struct `Geometry.Ray - Segment Intersection` {
             @Test
-            func `Ray intersects segment`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray intersects segment`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .zero,
                     direction: .init(dx: 1, dy: 1)
                 )
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 0, y: 5),
                     end: .init(x: 10, y: 5)
                 )
@@ -267,12 +265,12 @@
             }
 
             @Test
-            func `Ray misses segment`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray misses segment`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .zero,
                     direction: .init(dx: 1, dy: 1)
                 )
-                let segment: Geometry<Double, Void>.Line.Segment = .init(
+                let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 10, y: 5),
                     end: .init(x: 20, y: 5)
                 )
@@ -287,12 +285,12 @@
         @Suite
         struct `Geometry.Ray - Circle Intersection` {
             @Test
-            func `Ray through circle center`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray through circle center`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .zero,
                     direction: .init(dx: 1, dy: 0)
                 )
-                let circle: Geometry<Double, Void>.Circle = .init(
+                let circle: Geometry<Double, Void>.Circle = try .init(
                     center: .init(x: 10, y: 0),
                     radius: 5
                 )
@@ -306,12 +304,12 @@
             }
 
             @Test
-            func `Ray tangent to circle`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray tangent to circle`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .init(x: 0, y: 5),
                     direction: .init(dx: 1, dy: 0)
                 )
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
 
                 let intersections = ray.intersection(with: circle)
                 #expect(intersections.count == 1)
@@ -320,50 +318,28 @@
             }
 
             @Test
-            func `Ray misses circle`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray misses circle`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .init(x: 0, y: 10),
                     direction: .init(dx: 1, dy: 0)
                 )
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
 
                 let intersections = ray.intersection(with: circle)
                 #expect(intersections.isEmpty)
             }
 
             @Test
-            func `Ray origin inside circle`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
+            func `Ray origin inside circle`() throws {
+                let ray: Geometry<Double, Void>.Ray = try .init(
                     origin: .zero,
                     direction: .init(dx: 1, dy: 0)
                 )
-                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
+                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
 
                 let intersections = ray.intersection(with: circle)
                 #expect(intersections.count == 1)
                 #expect(isApprox(intersections[0].x, X(5)))
-            }
-        }
-    }
-
-    extension `Geometry.Ray Tests` {
-        @Suite
-        struct `Geometry.Ray - Functorial Map` {
-            @Test
-            func `Ray map to different scalar type`() {
-                let ray: Geometry<Double, Void>.Ray = .init(
-                    origin: .init(x: 1, y: 2),
-                    direction: .init(dx: 3, dy: 4)
-                )
-                let mapped: Geometry<Float, Void>.Ray = ray.map { Float($0) }
-                let expectedX: Geometry<Float, Void>.X = 1
-                let expectedY: Geometry<Float, Void>.Y = 2
-                let expectedDx: Linear<Float, Void>.Dx = 3
-                let expectedDy: Linear<Float, Void>.Dy = 4
-                #expect(mapped.origin.x == expectedX)
-                #expect(mapped.origin.y == expectedY)
-                #expect(mapped.direction.dx == expectedDx)
-                #expect(mapped.direction.dy == expectedDy)
             }
         }
     }

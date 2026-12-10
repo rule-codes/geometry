@@ -21,7 +21,6 @@
         .init(width: .quantized(width), join: join, cap: cap)
     }
 
-    /// The distance from a point to the nearest point of the straight run through the corners.
     private func distance(_ x: Double, _ y: Double, to corners: [(Double, Double)], closed: Bool = false) -> Double {
         var best = Double.infinity
         let ends = closed ? corners + [corners[0]] : corners
@@ -37,7 +36,6 @@
         return best
     }
 
-    /// Grid points over a box, as (x, y) pairs.
     private func grid(from low: Double, to high: Double, step: Double) -> [(Double, Double)] {
         var points: [(Double, Double)] = []
         var x = low
@@ -122,7 +120,6 @@
 
             @Test(arguments: [1.0, -1.0])
             func `The three joins fill the outer corner differently`(side: Double) throws {
-                // A right angle at (10, 0) turning left (side 1) or right (side −1); the outer corner is (11, −side).
                 let corner = run([(0, 0), (10, 0), (10, 10 * side)])
                 let miter = try corner.stroked(pen(2, .miter(limit: 4), .butt), tolerance: 0.01)
                 let bevel = try corner.stroked(pen(2, .bevel, .butt), tolerance: 0.01)
@@ -142,7 +139,6 @@
 
             @Test
             func `A miter longer than the limit times the width becomes a bevel`() throws {
-                // At a right angle the miter is √2 times the width.
                 let corner = run([(0, 0), (10, 0), (10, 10)])
                 let under = try corner.stroked(pen(2, .miter(limit: 1.42), .butt), tolerance: 0.01)
                 let over = try corner.stroked(pen(2, .miter(limit: 1.41), .butt), tolerance: 0.01)
@@ -187,7 +183,7 @@
 
             @Test
             func `A curve is stroked along its flattening, inside the tolerance of the true stroke`() throws {
-                let arc = Geo.Arc(center: at(0, 0), radius: 10, start: .zero, end: .pi.two)
+                let arc = try #require(Geo.Arc(center: at(0, 0), radius: 10, start: .zero, end: .pi.two))
                 let ring = Geo.Path(subpaths: [.init(start: at(10, 0), segments: [.arc(arc)], isClosed: true)])
                 let outline = try ring.stroked(pen(2, .bevel, .butt), tolerance: 0.01)
                 for direction in [0.0, 0.05, 0.4, 1.3, 2.2, 3.1, 4.7, 6.2] {
@@ -201,8 +197,7 @@
 
             @Test
             func `Vertices that flattening put inside a curve take round joins whatever join is asked`() throws {
-                // A tight circle under a wide pen: flattening makes 23 chords, so a bevel at each vertex would cut 0.09 deep.
-                let arc = Geo.Arc(center: at(0, 0), radius: 1, start: .zero, end: .pi.two)
+                let arc = try #require(Geo.Arc(center: at(0, 0), radius: 1, start: .zero, end: .pi.two))
                 let ring = Geo.Path(subpaths: [.init(start: at(1, 0), segments: [.arc(arc)], isClosed: true)])
                 let flat = try ring.flattened(tolerance: 0.01)
                 #expect(flat.segmentCount == 23)
@@ -213,7 +208,6 @@
                     #expect(outline.contains(at(10.97 * unit.x, 10.97 * unit.y), rule: .nonzero))
                     #expect(!outline.contains(at(11.01 * unit.x, 11.01 * unit.y), rule: .nonzero))
                 }
-                // The start of the closed subpath is a corner of the path itself, so it takes the bevel.
                 #expect(!outline.contains(at(10.97, 0), rule: .nonzero))
                 #expect(try ring.stroked(pen(20, .round, .butt), tolerance: 0.01).contains(at(10.97, 0), rule: .nonzero))
             }

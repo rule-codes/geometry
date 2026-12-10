@@ -3,7 +3,7 @@
 
     extension Geometry.Path.Stroke {
 
-        public enum Join {
+        @frozen public enum Join {
 
             case miter(limit: Scale<1, Scalar>)
 

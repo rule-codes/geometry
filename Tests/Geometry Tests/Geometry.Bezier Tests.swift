@@ -58,8 +58,8 @@
         @Suite
         struct `Geometry.Bezier - Initialization` {
             @Test
-            func `Bezier initialization`() {
-                let bezier: Geometry<Double, Void>.Bezier = .init(controlPoints: [
+            func `Bezier initialization`() throws {
+                let bezier: Geometry<Double, Void>.Bezier = try .init(controlPoints: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 2),
                     .init(x: 3, y: 2),
@@ -121,12 +121,10 @@
             }
 
             @Test
-            func `isValid`() {
-                let valid: Geometry<Double, Void>.Bezier = .linear(from: .zero, to: .init(x: 1, y: 1))
-                #expect(valid.isValid)
-
-                let invalid: Geometry<Double, Void>.Bezier = .init(controlPoints: [.zero])
-                #expect(!invalid.isValid)
+            func `A curve needs a control point`() {
+                #expect(throws: Geometry<Double, Void>.Bezier.Error.empty) {
+                    try Geometry<Double, Void>.Bezier(controlPoints: [])
+                }
             }
 
             @Test
@@ -137,10 +135,10 @@
                     control2: .init(x: 5, y: 6),
                     to: .init(x: 7, y: 8)
                 )
-                #expect(bezier.start?.x == 1)
-                #expect(bezier.start?.y == 2)
-                #expect(bezier.end?.x == 7)
-                #expect(bezier.end?.y == 8)
+                #expect(bezier.start.x == 1)
+                #expect(bezier.start.y == 2)
+                #expect(bezier.end.x == 7)
+                #expect(bezier.end.y == 8)
             }
         }
     }
@@ -157,9 +155,8 @@
                     to: .init(x: 4, y: 0)
                 )
                 let point = bezier.point(at: 0)
-                #expect(point != nil)
-                #expect(isApprox(point!.x, X(0)))
-                #expect(isApprox(point!.y, Y(0)))
+                #expect(isApprox(point.x, X(0)))
+                #expect(isApprox(point.y, Y(0)))
             }
 
             @Test
@@ -171,9 +168,8 @@
                     to: .init(x: 4, y: 0)
                 )
                 let point = bezier.point(at: 1)
-                #expect(point != nil)
-                #expect(isApprox(point!.x, X(4)))
-                #expect(isApprox(point!.y, Y(0)))
+                #expect(isApprox(point.x, X(4)))
+                #expect(isApprox(point.y, Y(0)))
             }
 
             @Test
@@ -182,7 +178,7 @@
                     from: .init(x: 0, y: 0),
                     to: .init(x: 10, y: 10)
                 )
-                let point = bezier.point(at: 0.5)!
+                let point = bezier.point(at: 0.5)
                 #expect(isApprox(point.x, X(5)))
                 #expect(isApprox(point.y, Y(5)))
             }
@@ -194,7 +190,7 @@
                     control: .init(x: 2, y: 4),
                     to: .init(x: 4, y: 0)
                 )
-                let point = bezier.point(at: 0.5)!
+                let point = bezier.point(at: 0.5)
                 #expect(isApprox(point.x, X(2)))
                 #expect(isApprox(point.y, Y(2)))
             }
@@ -255,17 +251,17 @@
                     control2: .init(x: 10, y: 10),
                     to: .init(x: 10, y: 0)
                 )
-                let split = bezier.split(at: 0.5)!
+                let split = bezier.split(at: 0.5)
 
-                #expect(isApprox(split.left.start!.x, X(0)))
-                #expect(isApprox(split.left.start!.y, Y(0)))
+                #expect(isApprox(split.left.start.x, X(0)))
+                #expect(isApprox(split.left.start.y, Y(0)))
 
-                #expect(isApprox(split.right.end!.x, X(10)))
-                #expect(isApprox(split.right.end!.y, Y(0)))
+                #expect(isApprox(split.right.end.x, X(10)))
+                #expect(isApprox(split.right.end.y, Y(0)))
 
-                let midpoint = bezier.point(at: 0.5)!
-                #expect(isApprox(split.left.end!.x, midpoint.x))
-                #expect(isApprox(split.right.start!.x, midpoint.x))
+                let midpoint = bezier.point(at: 0.5)
+                #expect(isApprox(split.left.end.x, midpoint.x))
+                #expect(isApprox(split.right.start.x, midpoint.x))
             }
 
             @Test
@@ -296,7 +292,7 @@
                     control2: .init(x: 3, y: 10),
                     to: .init(x: 4, y: 0)
                 )
-                let bbox = bezier.boundingBoxConservative!
+                let bbox = bezier.boundingBoxConservative
                 #expect(bbox.llx == X(0))
                 #expect(bbox.lly == Y(0))
                 #expect(bbox.urx == X(4))
@@ -343,10 +339,10 @@
                     to: .init(x: 10, y: 10)
                 )
                 let translated = bezier.translated(by: .init(dx: 5, dy: 5), using: Geometry<Double, Void>.Point<2>.cartesian)
-                #expect(translated.start?.x == X(5))
-                #expect(translated.start?.y == Y(5))
-                #expect(translated.end?.x == X(15))
-                #expect(translated.end?.y == Y(15))
+                #expect(translated.start.x == X(5))
+                #expect(translated.start.y == Y(5))
+                #expect(translated.end.x == X(15))
+                #expect(translated.end.y == Y(15))
             }
 
             @Test
@@ -355,9 +351,9 @@
                     from: .init(x: 0, y: 0),
                     to: .init(x: 10, y: 0)
                 )
-                let scaled = bezier.scaled(by: 2, about: bezier.start!)
-                #expect(scaled.start?.x == X(0))
-                #expect(scaled.end?.x == X(20))
+                let scaled = bezier.scaled(by: 2, about: bezier.start)
+                #expect(scaled.start.x == X(0))
+                #expect(scaled.end.x == X(20))
             }
 
             @Test
@@ -369,8 +365,8 @@
                     to: .init(x: 4, y: 0)
                 )
                 let reversed = bezier.reversed
-                #expect(reversed.start?.x == X(4))
-                #expect(reversed.end?.x == X(0))
+                #expect(reversed.start.x == X(4))
+                #expect(reversed.end.x == X(0))
             }
         }
     }
@@ -379,8 +375,8 @@
         @Suite
         struct `Geometry.Bezier - Ellipse Approximation` {
             @Test
-            func `Approximating unit circle`() {
-                let circle: Geometry<Double, Void>.Circle = .unit
+            func `Approximating unit circle`() throws {
+                let circle: Geometry<Double, Void>.Circle = try .init(radius: 1)
                 let beziers = Geometry<Double, Void>.Bezier.approximating(circle)
                 #expect(beziers.count == 4)
 
@@ -388,43 +384,43 @@
                     #expect(b.degree == 3)
                 }
 
-                #expect(isApprox(beziers[0].start!.x, X(1)))
-                #expect(isApprox(beziers[0].start!.y, Y(0)))
+                #expect(isApprox(beziers[0].start.x, X(1)))
+                #expect(isApprox(beziers[0].start.y, Y(0)))
 
-                #expect(isApprox(beziers[3].end!.x, X(1)))
-                #expect(isApprox(beziers[3].end!.y, Y(0)))
+                #expect(isApprox(beziers[3].end.x, X(1)))
+                #expect(isApprox(beziers[3].end.y, Y(0)))
             }
 
             @Test
-            func `Approximating ellipse`() {
-                let ellipse: Geometry<Double, Void>.Ellipse = .init(semiaxes: .init(major: 10, minor: 5))
+            func `Approximating ellipse`() throws {
+                let ellipse = Geometry<Double, Void>.Ellipse(center: .zero, semiaxes: try .init(major: 10, minor: 5))
                 let beziers = Geometry<Double, Void>.Bezier.approximating(ellipse)
                 #expect(beziers.count == 4)
 
-                #expect(isApprox(beziers[0].start!.x, X(10)))
-                #expect(isApprox(beziers[0].start!.y, Y(0)))
+                #expect(isApprox(beziers[0].start.x, X(10)))
+                #expect(isApprox(beziers[0].start.y, Y(0)))
 
-                #expect(isApprox(beziers[1].start!.x, X(0)))
-                #expect(isApprox(beziers[1].start!.y, Y(5)))
+                #expect(isApprox(beziers[1].start.x, X(0)))
+                #expect(isApprox(beziers[1].start.y, Y(5)))
             }
 
             @Test
-            func `Bezier approximation is continuous`() {
+            func `Bezier approximation is continuous`() throws {
                 let ellipse: Geometry<Double, Void>.Ellipse = .init(
                     center: .init(x: 5, y: 5),
-                    semiaxes: .init(major: 10, minor: 5)
+                    semiaxes: try .init(major: 10, minor: 5)
                 )
                 let beziers = Geometry<Double, Void>.Bezier.approximating(ellipse)
 
                 for i in 0..<3 {
-                    let end = beziers[i].end!
-                    let start = beziers[i + 1].start!
+                    let end = beziers[i].end
+                    let start = beziers[i + 1].start
                     #expect(isApprox(end.x, start.x))
                     #expect(isApprox(end.y, start.y))
                 }
 
-                let lastEnd = beziers[3].end!
-                let firstStart = beziers[0].start!
+                let lastEnd = beziers[3].end
+                let firstStart = beziers[0].start
                 #expect(isApprox(lastEnd.x, firstStart.x))
                 #expect(isApprox(lastEnd.y, firstStart.y))
             }
@@ -440,11 +436,11 @@
                     from: .init(x: 0, y: 0),
                     to: .init(x: 10, y: 20)
                 )
-                let mapped: Geometry<Float, Void>.Bezier = bezier.map { Float($0) }
+                let mapped: Geometry<Float, Void>.Bezier = bezier.map { $0.map { Float($0) } }
                 let expectedStartX: Geometry<Float, Void>.X = 0
                 let expectedEndX: Geometry<Float, Void>.X = 10
-                #expect(mapped.start?.x == expectedStartX)
-                #expect(mapped.end?.x == expectedEndX)
+                #expect(mapped.start.x == expectedStartX)
+                #expect(mapped.end.x == expectedEndX)
             }
         }
     }

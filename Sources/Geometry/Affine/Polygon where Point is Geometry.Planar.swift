@@ -1,0 +1,287 @@
+#if Affine
+    public import Affine
+    public import Displacement
+    import Point
+    public import Vector
+    public import Tagged
+    public import Scale
+    import Angle
+    import Direction
+    import Trigonometry
+    public import Space
+    public import Linear
+    public import Polygon
+    public import Segment
+
+    extension Polygon where Point: Geometry.Planar, Point.Component: SignedNumeric {
+
+        @inlinable
+        public var shoelace: Linear<Point.Component, Point.Frame>.Area {
+            let zeroX = Point.Plane.X.zero
+            let zeroY = Point.Plane.Y.zero
+            var sum: Linear<Point.Component, Point.Frame>.Area = Tagged(_unchecked: .zero)
+
+            for i in vertices.indices {
+                let j = (i + 1) % vertices.count
+
+                let xi = vertices[i].x - zeroX
+                let yi = vertices[i].y - zeroY
+                let xj = vertices[j].x - zeroX
+                let yj = vertices[j].y - zeroY
+
+                sum = sum + xi * yj - xj * yi
+            }
+            return sum
+        }
+    }
+
+    extension Polygon where Point: Geometry.Planar, Point.Component: FloatingPoint {
+
+        @inlinable
+        public var area: Point.Plane.Area {
+            let signedArea = shoelace.underlying
+            return Point.Plane.Area(_unchecked: (signedArea < 0 ? -signedArea : signedArea) / 2)
+        }
+
+        @inlinable
+        public var perimeter: Point.Plane.Perimeter {
+            var sum: Point.Plane.Length = .zero
+            for i in vertices.indices {
+                let j = (i + 1) % vertices.count
+                sum += vertices[i].planar.distance(to: vertices[j].planar)
+            }
+            return sum
+        }
+    }
+
+    extension Polygon where Point: Geometry.Planar, Point.Component: FloatingPoint {
+
+        @inlinable
+        public var centroid: Point? {
+            let a = shoelace.underlying
+            guard abs(a) > .ulpOfOne else { return nil }
+
+            var cx: Point.Component = .zero
+            var cy: Point.Component = .zero
+
+            for i in vertices.indices {
+                let j = (i + 1) % vertices.count
+
+                let xi = vertices[i].x.underlying
+                let yi = vertices[i].y.underlying
+                let xj = vertices[j].x.underlying
+                let yj = vertices[j].y.underlying
+
+                let cross = xi * yj - xj * yi
+
+                cx += (xi + xj) * cross
+                cy += (yi + yj) * cross
+            }
+
+            let factor: Point.Component = 1 / (3 * a)
+            return Point(x: Point.Plane.X(_unchecked: cx * factor), y: Point.Plane.Y(_unchecked: cy * factor))
+        }
+    }
+
+    extension Polygon where Point: Geometry.Planar, Point.Component: FloatingPoint {
+
+        @inlinable
+        public var boundingBox: Point.Plane.Rectangle {
+            let first = vertices[0]
+
+            var minX = first.x.underlying
+            var maxX = first.x.underlying
+            var minY = first.y.underlying
+            var maxY = first.y.underlying
+
+            for vertex in vertices.dropFirst() {
+                minX = min(minX, vertex.x.underlying)
+                maxX = max(maxX, vertex.x.underlying)
+                minY = min(minY, vertex.y.underlying)
+                maxY = max(maxY, vertex.y.underlying)
+            }
+
+            return Point.Plane.Rectangle(
+                llx: Point.Plane.X(_unchecked: minX),
+                lly: Point.Plane.Y(_unchecked: minY),
+                urx: Point.Plane.X(_unchecked: maxX),
+                ury: Point.Plane.Y(_unchecked: maxY)
+            )
+        }
+    }
+
+    extension Polygon where Point: Geometry.Planar, Point.Component: SignedNumeric & Comparable {
+
+        @inlinable
+        public var isConvex: Bool {
+            var sign: Linear<Point.Component, Point.Frame>.Area?
+            let zero: Linear<Point.Component, Point.Frame>.Area = Tagged(_unchecked: .zero)
+
+            for i in vertices.indices {
+                let j = (i + 1) % vertices.count
+                let k = (i + 2) % vertices.count
+
+                let v1x = vertices[j].x - vertices[i].x
+                let v1y = vertices[j].y - vertices[i].y
+                let v2x = vertices[k].x - vertices[j].x
+                let v2y = vertices[k].y - vertices[j].y
+
+                let cross = v1x * v2y - v1y * v2x
+
+                if let existingSign = sign {
+                    if cross > zero && existingSign < zero { return false }
+                    if cross < zero && existingSign > zero { return false }
+                } else if cross != zero {
+                    sign = cross
+                }
+            }
+
+            return true
+        }
+    }
+
+    extension Polygon where Point: Geometry.Planar, Point.Component: SignedNumeric & Comparable {
+
+        @inlinable
+        public var isCounterClockwise: Bool {
+            shoelace > Tagged(_unchecked: .zero)
+        }
+
+        @inlinable
+        public var isClockwise: Bool {
+            shoelace < Tagged(_unchecked: .zero)
+        }
+    }
+
+    extension Polygon where Point: Geometry.Planar, Point.Component: FloatingPoint {
+
+        @inlinable
+        public func contains(_ point: Point) -> Bool {
+            var inside = false
+            var j = vertices.endIndex - 1
+
+            for i in vertices.indices {
+                let vi = vertices[i]
+                let vj = vertices[j]
+
+                if (vi.y.underlying > point.y.underlying) != (vj.y.underlying > point.y.underlying) {
+                    let slope =
+                        (vj.x.underlying - vi.x.underlying) / (vj.y.underlying - vi.y.underlying)
+                    let xIntersect = vi.x.underlying + slope * (point.y.underlying - vi.y.underlying)
+                    if point.x.underlying < xIntersect {
+                        inside.toggle()
+                    }
+                }
+                j = i
+            }
+
+            return inside
+        }
+
+        @inlinable
+        public func isOnBoundary(_ point: Point) -> Bool {
+            let threshold = Point.Plane.Distance(_unchecked: .ulpOfOne * 100)
+            for edge in edges {
+                if Point.Plane.distance(from: Point.Plane.LineSegment(start: edge.start.planar, end: edge.end.planar), to: point.planar) < threshold {
+                    return true
+                }
+            }
+            return false
+        }
+    }
+
+    extension Polygon where Point: Geometry.Planar, Point.Component: FloatingPoint {
+
+        @inlinable
+        public func translated<Failure: Swift::Error>(
+            by vector: Point.Plane.Vector<2>,
+            using relationship: Affine<Point.Plane.Point<2>, Displacement::Displacement<2, Point.Component>, Failure>
+        ) throws(Failure) -> Self {
+            let offset = Displacement::Displacement<2, Point.Component>(components: Vector::Vector(vector.components))
+            return try map { (point: Point) throws(Failure) -> Point in
+                Point(planar: try relationship.translated(point.planar, by: offset))
+            }
+        }
+
+        @inlinable
+        public func scaled(by factor: Scale<1, Point.Component>) -> Self? {
+            guard let center = centroid else { return nil }
+            return scaled(by: factor, about: center)
+        }
+
+        @inlinable
+        public func scaled(by factor: Scale<1, Point.Component>, about point: Point) -> Self {
+            map { v in
+                Point(
+                    x: point.x + factor * (v.x - point.x),
+                    y: point.y + factor * (v.y - point.y)
+                )
+            }
+        }
+    }
+
+    extension Polygon where Point: Geometry.Planar, Point.Component: FloatingPoint {
+
+        @inlinable
+        public func triangulate() -> [Point.Plane.Triangle]? {
+            let vertices = map { $0.planar }.vertices
+            if vertices.count == 3 {
+                return [Point.Plane.Triangle(a: vertices[0], b: vertices[1], c: vertices[2])]
+            }
+
+            let sides = map { $0.planar }.edges
+            for i in sides.indices {
+                for j in stride(from: i + 2, to: sides.count, by: 1)
+                where (j + 1) % sides.count != i {
+                    if Point.Plane.intersects(sides[i], sides[j]) { return nil }
+                }
+            }
+
+            var remaining = isClockwise ? Array(vertices.reversed()) : vertices
+            var triangles: [Point.Plane.Triangle] = []
+            triangles.reserveCapacity(vertices.count - 2)
+
+            while remaining.count > 3 {
+                var earFound = false
+
+                for i in remaining.indices {
+                    let prev = (i + remaining.count - 1) % remaining.count
+                    let next = (i + 1) % remaining.count
+
+                    let a = remaining[prev]
+                    let b = remaining[i]
+                    let c = remaining[next]
+
+                    let cross = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+
+                    guard cross > Tagged(_unchecked: Point.Component(0)) else { continue }
+
+                    let triangle = Point.Plane.Triangle(a: a, b: b, c: c)
+                    var isEar = true
+
+                    for j in remaining.indices {
+                        if j == prev || j == i || j == next { continue }
+                        if triangle.contains(remaining[j]) {
+                            isEar = false
+                            break
+                        }
+                    }
+
+                    if isEar {
+                        triangles.append(triangle)
+                        remaining.remove(at: i)
+                        earFound = true
+                        break
+                    }
+                }
+
+                if !earFound { return nil }
+            }
+
+            triangles.append(Point.Plane.Triangle(a: remaining[0], b: remaining[1], c: remaining[2]))
+
+            return triangles
+        }
+    }
+
+#endif

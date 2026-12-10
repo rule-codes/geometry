@@ -1,7 +1,7 @@
 #if Affine
     extension Geometry.Path {
 
-        public struct Stroke {
+        @frozen public struct Stroke {
 
             public var width: Geometry.Length
 

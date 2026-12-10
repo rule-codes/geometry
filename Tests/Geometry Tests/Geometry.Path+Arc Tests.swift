@@ -12,7 +12,7 @@
         abs(a[0] - b[0]) <= tolerance && abs(a[1] - b[1]) <= tolerance
     }
 
-    private func arc(_ center: Geo.Point<2>, _ radius: Double, from start: Double, through sweep: Double) -> Geo.Arc {
+    private func arc(_ center: Geo.Point<2>, _ radius: Double, from start: Double, through sweep: Double) -> Geo.Arc? {
         Geo.Arc(
             center: center,
             radius: .quantized(radius),
@@ -37,7 +37,7 @@
 
         @Test(arguments: sweeps)
         func `An open arc runs from the arc's start point to its end point`(sweep: Double) throws {
-            let arc = arc(at(2, -1), 3, from: 0.7, through: sweep)
+            let arc = try #require(arc(at(2, -1), 3, from: 0.7, through: sweep))
             let path = Geo.Path(arc)
             let subpath = path.subpaths[0]
             #expect(path.subpaths.count == 1 && !subpath.isClosed)
@@ -47,14 +47,14 @@
         }
 
         @Test(arguments: sweeps)
-        func `An open arc is as long as its radius times its sweep, more than a turn included`(sweep: Double) {
-            let path = Geo.Path(arc(at(0, 0), 2.5, from: -1, through: sweep))
+        func `An open arc is as long as its radius times its sweep, more than a turn included`(sweep: Double) throws {
+            let path = Geo.Path(try #require(arc(at(0, 0), 2.5, from: -1, through: sweep)))
             #expect(abs(path.subpaths[0].length().underlying - 2.5 * abs(sweep)) < 1e-9)
         }
 
         @Test(arguments: [0.4, Double.pi / 2, 2.2, -2.2, 5.0])
         func `A sector's area is half the radius squared times its sweep`(sweep: Double) throws {
-            let path = Geo.Path(sector: arc(at(1, 4), 2, from: 0.3, through: sweep))
+            let path = Geo.Path(sector: try #require(arc(at(1, 4), 2, from: 0.3, through: sweep)))
             #expect(path.subpaths.count == 1 && path.subpaths[0].isClosed)
             #expect(path.subpaths[0].start == at(1, 4))
             #expect(abs(abs(try area(path)) - 2 * abs(sweep)) < 1e-3)
@@ -63,7 +63,7 @@
 
         @Test
         func `A sector of more than a turn is the whole disc, wound once`() throws {
-            let path = Geo.Path(sector: arc(at(0, 0), 1, from: 0, through: 3 * Double.pi))
+            let path = Geo.Path(sector: try #require(arc(at(0, 0), 1, from: 0, through: 3 * Double.pi)))
             #expect(abs(try area(path) - Double.pi) < 1e-3)
             #expect(path.winding(around: at(0.5, -0.2)) == 1)
             #expect(path.contains(at(-0.9, 0), rule: .evenodd))

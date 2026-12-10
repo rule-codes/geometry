@@ -1,7 +1,7 @@
 public import Inset
 public import Linear
 
-public enum Geometry<Scalar: ~Copyable, Space>: ~Copyable {}
+@frozen public enum Geometry<Scalar: ~Copyable, Space>: ~Copyable {}
 
 extension Geometry: Copyable where Scalar: Copyable {}
 extension Geometry: Sendable where Scalar: Sendable {}

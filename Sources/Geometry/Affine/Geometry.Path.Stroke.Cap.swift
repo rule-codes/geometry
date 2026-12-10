@@ -1,7 +1,7 @@
 #if Affine
     extension Geometry.Path.Stroke {
 
-        public enum Cap: Sendable, Hashable, CaseIterable {
+        @frozen public enum Cap: Sendable, Hashable, CaseIterable {
 
             case butt
 

@@ -10,7 +10,15 @@
 
     private func close(_ a: Double, _ b: Double, _ tolerance: Double = 1e-9) -> Bool { abs(a - b) <= tolerance }
 
-    private let disc = Plane.Region.ball(Plane.Circle(center: point(0, 0), radius: .quantized(10)))
+    private func circle(_ x: Double, _ y: Double, _ radius: Double) -> Plane.Circle {
+        do {
+            return try Plane.Circle(center: point(x, y), radius: radius)
+        } catch {
+            return Plane.Circle(center: point(x, y), radius: .zero)
+        }
+    }
+
+    private let disc = Plane.Region.ball(circle(0, 0, 10))
     private let box = Plane.Rectangle(llx: .quantized(-20), lly: .quantized(-10), urx: .quantized(20), ury: .quantized(10))
 
     enum `Geometry.Region Tests` {}
@@ -19,7 +27,7 @@
         @Suite
         struct `Geometry.Region - Distance` {
             @Test
-            func `A disc's distance is the distance from its centre less its radius, and its gradient points away`() {
+            func `A disc's distance is the distance from its centre less its radius, and its gradient points away`() throws {
                 let sample = disc.sample(at: point(13, 4))
                 #expect(close(sample.distance, (169.0 + 16).squareRoot() - 10))
                 #expect(close(sample.gradient[0], 13 / (185.0).squareRoot()))
@@ -29,7 +37,7 @@
             }
 
             @Test
-            func `A rounded rectangle is a plain rectangle without a radius and a capsule at half its shorter side`() {
+            func `A rounded rectangle is a plain rectangle without a radius and a capsule at half its shorter side`() throws {
                 let plain = Plane.Region.rectangle(box, radius: 0)
                 #expect(close(plain.distance(to: point(25, 0)), 5))
                 #expect(close(plain.distance(to: point(0, 7)), -3))
@@ -43,7 +51,7 @@
             }
 
             @Test
-            func `The gradient is the distance's rate of change`() {
+            func `The gradient is the distance's rate of change`() throws {
                 let regions: [Plane.Region] = [disc, .rectangle(box, radius: 6), .capsule(box)]
                 let step = 1e-6
                 for region in regions {
@@ -84,11 +92,11 @@
 
         @Suite
         struct `Geometry.Region - Union` {
-            static let left = Plane.Region.ball(Plane.Circle(center: point(-15, 0), radius: .quantized(10)))
-            static let right = Plane.Region.ball(Plane.Circle(center: point(15, 0), radius: .quantized(10)))
+            static let left = Plane.Region.ball(circle(-15, 0, 10))
+            static let right = Plane.Region.ball(circle(15, 0, 10))
 
             @Test
-            func `Far from the neck the smooth union is the plain union, bit for bit`() {
+            func `Far from the neck the smooth union is the plain union, bit for bit`() throws {
                 let joined = Plane.Region.union([Self.left, Self.right], radius: 6)
                 for (x, y) in [(-30.0, 0.0), (-15.0, 12.0), (28.0, -3.0), (15.0, 0.0)] {
                     let a = Self.left.sample(at: point(x, y))
@@ -98,7 +106,7 @@
             }
 
             @Test
-            func `The neck fills the gap: never above the plain union and at most a quarter of the radius below it`() {
+            func `The neck fills the gap: never above the plain union and at most a quarter of the radius below it`() throws {
                 let joined = Plane.Region.union([Self.left, Self.right], radius: 24)
                 #expect(joined.distance(to: point(0, 0)) == -1)
                 #expect(Plane.Region.union([Self.left, Self.right], radius: 0).distance(to: point(0, 0)) == 5)
@@ -113,10 +121,10 @@
             }
 
             @Test
-            func `The union changes continuously with its parts and its radius`() {
+            func `The union changes continuously with its parts and its radius`() throws {
                 func neck(_ gap: Double, _ radius: Double) -> Double {
-                    let a = Plane.Region.ball(Plane.Circle(center: point(-10 - gap / 2, 0), radius: .quantized(10)))
-                    let b = Plane.Region.ball(Plane.Circle(center: point(10 + gap / 2, 0), radius: .quantized(10)))
+                    let a = Plane.Region.ball(circle(-10 - gap / 2, 0, 10))
+                    let b = Plane.Region.ball(circle(10 + gap / 2, 0, 10))
                     return Plane.Region.union([a, b], radius: radius).distance(to: point(0, 3))
                 }
                 var gap = 20.0
@@ -216,8 +224,6 @@
         }
         @Suite
         struct `Geometry.Region - Path sample` {
-            /// The path's sample as it was first written: the corners gathered into an array, then each side from
-            /// one corner to the next, the last back to the first. Other regions are sampled as they are.
             fileprivate static func reference(_ region: Plane.Region, _ x: Double, _ y: Double) -> Plane.Region.Sample {
                 switch region {
                 case .path(let path):

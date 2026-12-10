@@ -3,9 +3,6 @@
 
     extension Geometry.Region.Sample where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        /// A disc's sample at a point `dx`, `dy` from its centre: the distance to its circle, and the direction away
-        /// from the centre; at the centre itself, minus the radius and no direction. Written once for the renderer
-        /// in pure Swift and a GPU's kernels.
         @inlinable
         @inline(__always)
         public static func ball(_ dx: Scalar, _ dy: Scalar, radius: Scalar) -> Self {
@@ -14,24 +11,18 @@
             return Self(distance: length - radius, x: dx / length, y: dy / length)
         }
 
-        /// A corner's radius as a box holds it: 0 for one that is not a number or below 0, and at most half the
-        /// shorter side.
         @inlinable
         @inline(__always)
         public static func corner(_ radius: Scalar, halves x: Scalar, _ y: Scalar) -> Scalar {
             Swift.min(Swift.max(radius.isNaN ? 0 : radius, 0), Swift.min(x, y))
         }
 
-        /// A superellipse's exponent as a box holds it: 2 for one that is not a number, and at least 1.
         @inlinable
         @inline(__always)
         public static func exponent(_ exponent: Scalar) -> Scalar {
             Swift.max(exponent.isNaN ? 2 : exponent, 1)
         }
 
-        /// A box's sample at a point `dx`, `dy` from its centre, its half sides `halfX` and `halfY`, its corners
-        /// rounded by `radius` (held by `corner(_:halves:_:)`): circular arcs, the exact distance; or with an
-        /// `exponent`, quarters of a superellipse, as `Geometry.Superellipse` describes.
         @inlinable
         @inline(__always)
         public static func box(_ dx: Scalar, _ dy: Scalar, halfX: Scalar, halfY: Scalar, radius: Scalar, exponent: Scalar? = nil) -> Self {
@@ -67,10 +58,6 @@
             return Self(distance: (norm - round) / length, x: sx * fx / length, y: sy * fy / length)
         }
 
-        /// A polygon's sample at a point under the nonzero rule: the distance to its nearest edge, negative inside,
-        /// and the direction away from that edge's nearest point. `edges` calls its visitor with each edge's ends;
-        /// a polygon with no edges is infinitely far. Whether the point is inside is counted from the edges, unless
-        /// `side` says it, as a path whose sides curve between the edges' ends does.
         @inlinable
         @inline(__always)
         public static func polygon(

@@ -1,31 +1,22 @@
 #if Affine
     public import Direction
+    public import Magnitude
     public import Numeric
     import Point
     import Vector
 
-    extension Geometry {
+    extension Geometry where Scalar: BinaryFloatingPoint & Magnitude::Magnitude.Scalar {
 
-        /// A region of the plane known by its signed distance: how far a point lies outside its boundary,
-        /// negative inside. A disc, a rectangle with rounded corners, the inside of a path, or a union of
-        /// regions whose boundaries are joined by a rounded neck where they come close.
-        public enum Region {
+        @frozen public enum Region {
 
-            /// The points of a circle.
             case ball(Geometry.Circle)
 
-            /// The points of a rectangle with its corners rounded by a radius, held to 0 up to half its shorter
-            /// side: a capsule at that half.
             case rectangle(Geometry.Rectangle, radius: Scalar)
 
-            /// The points of a rectangle whose corners are quarters of a superellipse.
             case superellipse(Geometry.Superellipse)
 
-            /// The points a path holds under the nonzero rule. Every segment counts as the line between its
-            /// ends, so a path with curves is flattened first: `init(_:tolerance:)` does that.
             case path(Geometry.Path)
 
-            /// The points of the regions, their boundaries joined where they come within `radius` of each other.
             case union([Region], radius: Scalar)
         }
     }
@@ -36,13 +27,11 @@
 
     extension Geometry.Region where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        /// The inside of a path under the nonzero rule, its curves flattened to within the tolerance.
         @inlinable
         public init(_ path: Geometry.Path, tolerance: Geometry.Length) throws(Geometry.Path.Error) {
             self = .path(try path.flattened(tolerance: tolerance))
         }
 
-        /// A rectangle whose shorter sides are half circles.
         @inlinable
         public static func capsule(_ rectangle: Geometry.Rectangle) -> Self {
             let width = rectangle.urx.underlying - rectangle.llx.underlying
@@ -50,13 +39,11 @@
             return .rectangle(rectangle, radius: Swift.min(abs(width), abs(height)) / 2)
         }
 
-        /// The signed distance at a point, and the way it grows fastest.
         @inlinable
         public func sample(at point: Geometry.Point<2>) -> Sample {
             sample(point[0], point[1])
         }
 
-        /// The signed distance at a point: `sample(at:)`'s distance.
         @inlinable
         public func distance(to point: Geometry.Point<2>) -> Scalar {
             sample(point[0], point[1]).distance
@@ -66,7 +53,7 @@
         func sample(_ x: Scalar, _ y: Scalar) -> Sample {
             switch self {
             case .ball(let circle):
-                return .ball(x - circle.center[0], y - circle.center[1], radius: circle.radius.underlying)
+                return .ball(x - circle.center[0], y - circle.center[1], radius: circle.radius.value)
 
             case .rectangle(let rectangle, let radius):
                 let left = Swift.min(rectangle.llx.underlying, rectangle.urx.underlying)
@@ -101,7 +88,6 @@
             }
         }
 
-        /// A rectangle that holds every point at no positive distance, or nil for a region that holds none.
         @inlinable
         public var boundingBox: Geometry.Rectangle? {
             guard let box = bounds else { return nil }
@@ -112,7 +98,7 @@
         var bounds: (Scalar, Scalar, Scalar, Scalar)? {
             switch self {
             case .ball(let circle):
-                let radius = abs(circle.radius.underlying)
+                let radius = abs(circle.radius.value)
                 return (circle.center[0] - radius, circle.center[1] - radius, circle.center[0] + radius, circle.center[1] + radius)
 
             case .superellipse(let shape):

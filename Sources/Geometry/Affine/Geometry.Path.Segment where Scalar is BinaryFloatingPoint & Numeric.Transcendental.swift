@@ -8,7 +8,6 @@
 
     extension Geometry.Path.Segment where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        /// The segment's length, its curves measured with a number of chords.
         @inlinable
         func length(bezierSegments: Cardinal) -> Scalar {
             switch self {
@@ -22,29 +21,32 @@
             }
         }
 
-        /// The segment from its start to a length along it shorter than its whole length.
         @inlinable
         func prefix(length: Scalar, of whole: Scalar, bezierSegments: Cardinal) -> Self {
             let share: Scalar = whole > 0 ? length / whole : 0
             switch self {
             case .line(let line):
-                return .line(Geometry.Line.Segment(start: line.start, end: Geometry.point(on: line, at: Scale(share))))
+                return .line(Geometry.LineSegment(start: line.start, end: Geometry.point(on: line, at: Scale(share))))
 
             case .arc(let arc):
                 var cut = arc
-                cut.end = arc.start + Scale(share) * arc.sweep
+                do {
+                    cut.interval = try Angle.Sweep(start: arc.start, amount: Scale(share) * arc.sweep)
+                } catch {}
                 return .arc(cut)
 
             case .bezier(let bezier):
                 let parameter: Scalar = Self.parameter(reaching: length) { parameter in
-                    bezier.split(at: Scale(parameter))?.left.length(segments: bezierSegments).underlying ?? 0
+                    bezier.split(at: Scale(parameter)).left.length(segments: bezierSegments).underlying
                 }
-                return .bezier(bezier.split(at: Scale(parameter))?.left ?? bezier)
+                return .bezier(bezier.split(at: Scale(parameter)).left)
 
             case .ellipticalArc(let arc):
                 func cut(_ parameter: Scalar) -> Geometry.Ellipse.Arc {
                     var cut = arc
-                    cut.end = arc.start + Scale(parameter) * arc.sweep
+                    do {
+                        cut.interval = try Angle.Sweep(start: arc.start, amount: Scale(parameter) * arc.sweep)
+                    } catch {}
                     return cut
                 }
                 let parameter: Scalar = Self.parameter(reaching: length) { parameter in
@@ -54,7 +56,6 @@
             }
         }
 
-        /// The parameter in 0...1 at which a length that grows with it reaches a target, by bisection.
         @inlinable
         static func parameter(reaching target: Scalar, _ length: (Scalar) -> Scalar) -> Scalar {
             var low: Scalar = 0

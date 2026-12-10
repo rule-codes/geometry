@@ -12,10 +12,11 @@
     import Trigonometry
 
     public import Numeric
+    public import Magnitude
 
-    extension Geometry {
+    extension Geometry where Scalar: BinaryFloatingPoint & Magnitude::Magnitude.Scalar {
 
-        public struct Path {
+        @frozen public struct Path {
 
             public var subpaths: [Subpath]
 
@@ -51,13 +52,9 @@
         @inlinable
         public func toBeziers() -> [[Geometry.Bezier]] { beziers }
 
-        /// The path as Béziers, one list for each subpath, a closed subpath with its closing line.
         @inlinable
         public var beziers: [[Geometry.Bezier]] { .init(path: self) }
 
-        /// The union of the conservative boxes of the path's Béziers, in order, as `toBeziers()` gives them, a closing
-        /// line included; nil when the first has no control points. Lines and Béziers are read in place, so no Bézier
-        /// is made for them.
         @inlinable
         public var boundingBox: Geometry.Rectangle? {
             var box: Geometry.Rectangle?
@@ -88,7 +85,6 @@
             return box
         }
 
-        /// The conservative box of the line from `start` to `end`, as `Bezier.linear(from:to:)` has it.
         @inlinable
         static func box(_ start: Geometry.Point<2>, _ end: Geometry.Point<2>) -> Geometry.Rectangle {
             var minX = start.x
@@ -102,7 +98,6 @@
             return Geometry.Rectangle(llx: minX, lly: minY, urx: maxX, ury: maxY)
         }
 
-        /// Joins `next` to `box`; false when it is the path's first box and missing.
         @inlinable
         static func include(_ next: Geometry.Rectangle?, into box: inout Geometry.Rectangle?, started: inout Bool) -> Bool {
             defer { started = true }
@@ -141,16 +136,11 @@
 
     extension Geometry.Path where Scalar: BinaryFloatingPoint {
 
-        /// A rectangle's border as one closed subpath, counterclockwise from its lower-left corner, with
-        /// every corner a quarter circle of `radius`, held to half the shorter side.
         @inlinable
         public init(_ rectangle: Geometry.Rectangle, radius: Geometry.Radius = .quantized(0)) {
             self.init(rectangle, lowerLeft: radius, lowerRight: radius, upperRight: radius, upperLeft: radius)
         }
 
-        /// A rectangle's border as one closed subpath, counterclockwise from its lower-left corner, with
-        /// each corner a quarter circle of its own radius, held to half the shorter side. A corner whose
-        /// radius is not positive, or not a number, is square.
         @inlinable
         public init(
             _ rectangle: Geometry.Rectangle,
@@ -172,7 +162,7 @@
                 Geometry.Point(x: Geometry.X.quantized(x), y: Geometry.Y.quantized(y))
             }
             func side(_ start: Geometry.Point<2>, _ end: Geometry.Point<2>) -> Segment {
-                .line(Geometry.Line.Segment(start: start, end: end))
+                .line(Geometry.LineSegment(start: start, end: end))
             }
 
             let (ll, lr, ur, ul) = (held(lowerLeft), held(lowerRight), held(upperRight), held(upperLeft))
@@ -180,7 +170,8 @@
             var segments: [Segment] = []
             func corner(_ x: Scalar, _ y: Scalar, _ round: Scalar, from start: Angle.Radian.Value<Scalar>) {
                 guard round > 0 else { return }
-                segments.append(.arc(.quadrant(center: at(x, y), radius: Geometry.Radius.quantized(round), start: start)))
+                guard let arc = Geometry.Arc.quadrant(center: at(x, y), radius: Geometry.Radius.quantized(round), start: start) else { return }
+                segments.append(.arc(arc))
             }
             segments.append(side(at(left + ll, lower), at(right - lr, lower)))
             corner(right - lr, lower + lr, lr, from: .zero - quarter)
@@ -195,19 +186,18 @@
 
         @inlinable
         public init(_ circle: Geometry.Circle) {
-            let right = Geometry.Point(x: Geometry.X.quantized(circle.center.x.underlying + circle.radius.underlying), y: circle.center.y)
-            self.init(subpaths: [
-                Subpath(
-                    start: right,
-                    segments: [.arc(.circle(center: circle.center, radius: circle.radius))],
-                    isClosed: true
-                )
-            ])
+            let right = Geometry.Point(x: Geometry.X.quantized(circle.center.x.underlying + circle.radius.value), y: circle.center.y)
+            let turn: Angle.Sweep<Scalar>
+            do {
+                turn = try Angle.Sweep<Scalar>(start: .zero, amount: .pi.two)
+            } catch {
+                self.init(subpaths: [])
+                return
+            }
+            let arc = Geometry.Arc(center: circle.center, radius: circle.radius, interval: turn)
+            self.init(subpaths: [Subpath(start: right, segments: [.arc(arc)], isClosed: true)])
         }
 
-        /// The closed smooth curve through the vertices in order and back to the first: the uniform
-        /// Catmull–Rom spline, one cubic Bézier from each vertex to the next, whose tangent at a vertex is
-        /// half the chord from the vertex before it to the vertex after it. Nil for fewer than three vertices.
         @inlinable
         public static func loop(through vertices: [Geometry.Point<2>]) -> Self? {
             guard vertices.count >= 3 else { return nil }
@@ -227,23 +217,6 @@
                 )
             }
             return Self(subpaths: [Subpath(start: vertices[0], segments: segments, isClosed: true)])
-        }
-    }
-
-    extension Geometry.Path {
-
-        @inlinable
-        public func map<Result, E: Swift::Error>(
-            _ transform: (Scalar) throws(E) -> Result
-        ) throws(E) -> Geometry<Result, Space>.Path {
-            .init(
-                subpaths: try subpaths.map {
-                    (
-                        subpath: Geometry<Scalar, Space>.Path.Subpath
-                    ) throws(E) -> Geometry<Result, Space>.Path.Subpath in
-                    try subpath.map(transform)
-                }
-            )
         }
     }
 
@@ -289,13 +262,6 @@
             rule.contains(winding(around: point))
         }
 
-        /// The points of a square lattice that the path holds under a rule: of cells `spacing` wide, cell
-        /// (column, row) spanning column·spacing to (column + 1)·spacing in x and row·spacing to
-        /// (row + 1)·spacing in y, the point of every cell that the path's bounding box meets and that
-        /// `contains(_:rule:)` holds. A cell's point is `place(column, row)` of the way across and up it, its
-        /// centre unless `place` says otherwise. The points come row by row in increasing y, each row in
-        /// increasing x. A spacing that is not positive and finite, a path with no box, and a box more than
-        /// 2³¹ cells from the origin give none.
         @inlinable
         public func lattice(
             spacing: Scalar,

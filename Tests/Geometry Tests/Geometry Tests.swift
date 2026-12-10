@@ -393,7 +393,7 @@
             }
 
             @Test
-            func `Line segment vector`() {
+            func `Line segment vector`() throws {
                 let segment: Geometry<Double, Void>.LineSegment = .init(
                     start: .init(x: 10, y: 20),
                     end: .init(x: 30, y: 50)
@@ -407,8 +407,8 @@
     @Suite
     struct `Line Tests` {
         @Test
-        func `Line from point and direction`() {
-            let line: Geometry<Double, Void>.Line = .init(
+        func `Line from point and direction`() throws {
+            let line: Geometry<Double, Void>.Line = try .init(
                 point: .init(x: 0, y: 0),
                 direction: .init(dx: 1, dy: 1)
             )
@@ -419,8 +419,8 @@
         }
 
         @Test
-        func `Line from two points`() {
-            let line: Geometry<Double, Void>.Line = .init(
+        func `Line from two points`() throws {
+            let line: Geometry<Double, Void>.Line = try .init(
                 from: .init(x: 0, y: 0),
                 to: .init(x: 10, y: 20)
             )
@@ -431,8 +431,8 @@
         }
 
         @Test
-        func `Line point at parameter`() {
-            let line: Geometry<Double, Void>.Line = .init(
+        func `Line point at parameter`() throws {
+            let line: Geometry<Double, Void>.Line = try .init(
                 point: .init(x: 0, y: 0),
                 direction: .init(dx: 10, dy: 10)
             )
@@ -442,9 +442,9 @@
         }
 
         @Test
-        func `Line distance to point`() {
+        func `Line distance to point`() throws {
 
-            let line: Geometry<Double, Void>.Line = .init(
+            let line: Geometry<Double, Void>.Line = try .init(
                 point: .init(x: 0, y: 0),
                 direction: .init(dx: 1, dy: 0)
             )
@@ -452,17 +452,15 @@
             let point: Geometry<Double, Void>.Point<2> = .init(x: 5, y: 3)
             #expect(line.distance(to: point) == 3)
 
-            let degenerateLine: Geometry<Double, Void>.Line = .init(
-                point: .init(x: 0, y: 0),
-                direction: .init(dx: 0, dy: 0)
-            )
-            #expect(degenerateLine.distance(to: point) == nil)
+            #expect(throws: Geometry<Double, Void>.Line.Error.zeroDirection) {
+                try Geometry<Double, Void>.Line(point: .init(x: 0, y: 0), direction: .init(dx: 0, dy: 0))
+            }
         }
 
         @Test
         func `Line Segment via nested type`() {
 
-            let segment: Geometry<Double, Void>.Line.Segment = .init(
+            let segment: Geometry<Double, Void>.LineSegment = .init(
                 start: .init(x: 0, y: 0),
                 end: .init(x: 3, y: 4)
             )
@@ -470,12 +468,12 @@
         }
 
         @Test
-        func `Segment to Line conversion`() {
-            let segment: Geometry<Double, Void>.Line.Segment = .init(
+        func `Segment to Line conversion`() throws {
+            let segment: Geometry<Double, Void>.LineSegment = .init(
                 start: .init(x: 10, y: 20),
                 end: .init(x: 30, y: 50)
             )
-            let line = Geometry.line(extending: segment)
+            let line = try Geometry.line(extending: segment)
             #expect(line.point.x == 10)
             #expect(line.point.y == 20)
             #expect(line.direction.dx == 20)

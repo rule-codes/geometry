@@ -5,7 +5,7 @@ public import Vector
 
 extension Geometry {
 
-    public struct Size<let N: Int> {
+    @frozen public struct Size<let N: Int> {
 
         @usableFromInline
         internal var _storage: Vector::Vector<N, Scalar>

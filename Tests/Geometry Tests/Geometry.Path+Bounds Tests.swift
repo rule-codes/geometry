@@ -7,14 +7,10 @@
 
     private func at(_ x: Double, _ y: Double) -> Geo.Point<2> { .init([x, y]) }
 
-    /// The box as it was worked out before: from every Bézier `toBeziers()` makes.
     private func plain(_ path: Geo.Path) -> Geo.Rectangle? {
         let beziers = path.beziers.flatMap { $0 }
         guard let first = beziers.first?.boundingBoxConservative else { return nil }
-        return beziers.dropFirst().reduce(first) { box, bezier in
-            guard let next = bezier.boundingBoxConservative else { return box }
-            return box.union(next)
-        }
+        return beziers.dropFirst().reduce(first) { box, bezier in box.union(bezier.boundingBoxConservative) }
     }
 
     private func bits(_ box: Geo.Rectangle?) -> [UInt64]? {
@@ -26,8 +22,8 @@
     @Suite
     struct `Bounds Tests` {
         @Test
-        func `A path's box, read in place, is bit for bit the box of its Béziers`() {
-            let arc = Geo.Arc(center: at(1, 1), radius: 2, start: .zero, end: Angle.Radian.Value(_unchecked: 2.5))
+        func `A path's box, read in place, is bit for bit the box of its Béziers`() throws {
+            let arc = try #require(Geo.Arc(center: at(1, 1), radius: 2, start: .zero, end: Angle.Radian.Value(_unchecked: 2.5)))
             let curve = Geo.Bezier.cubic(from: at(0, 0), control1: at(-3, 4), control2: at(5, -2), to: at(2, 2))
             let paths: [Geo.Path] = [
                 .init(subpaths: []),
@@ -41,8 +37,6 @@
                     .init(start: at(-0.0, 0), segments: [line(at(-0.0, 0), at(0, -0.0))]),
                 ]),
                 .init(subpaths: [.init(start: at(0, 0), segments: [line(at(0, 0), at(.nan, 1)), line(at(.nan, 1), at(4, 4))], isClosed: true)]),
-                .init(subpaths: [.init(start: at(0, 0), segments: [.bezier(.init(controlPoints: [])), line(at(0, 0), at(1, 1))])]),
-                .init(subpaths: [.init(start: at(0, 0), segments: [line(at(0, 0), at(1, 1)), .bezier(.init(controlPoints: []))], isClosed: true)]),
                 Geo.Path(Geo.Rectangle(llx: 0, lly: 0, urx: 10, ury: 6), radius: 2),
             ]
             for path in paths {

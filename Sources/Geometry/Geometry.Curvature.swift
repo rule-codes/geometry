@@ -1,6 +1,6 @@
 extension Geometry where Scalar: ~Copyable {
 
-    public enum Curvature: Sendable, Hashable, CaseIterable {
+    @frozen public enum Curvature: Sendable, Hashable, CaseIterable {
 
         case convex
 
