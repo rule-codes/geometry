@@ -12,7 +12,7 @@
 
     public import Space
     public import Linear
-    public import Numeric
+    import Numeric
 
     extension Geometry {
 
