@@ -7,7 +7,8 @@
 
     extension Geometry where Scalar: BinaryFloatingPoint & Magnitude::Magnitude.Scalar {
 
-        @frozen public enum Region {
+        // UNFROZEN: the kinds of region may grow, such as an intersection.
+        public enum Region {
 
             case ball(Geometry.Circle)
 

@@ -1,7 +1,8 @@
 #if Affine
     extension Geometry.Path {
 
-        @frozen public enum Error: Swift::Error, Sendable, Hashable {
+        // UNFROZEN: errors gain cases as path operations grow.
+        public enum Error: Swift::Error, Sendable, Hashable {
 
             case tolerance
 

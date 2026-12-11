@@ -1,7 +1,8 @@
 #if Affine
     extension Geometry.Path {
 
-        @frozen public struct Stroke {
+        // UNFROZEN: a stroke style that may gain fields, such as a dash pattern.
+        public struct Stroke {
 
             public var width: Geometry.Length
 

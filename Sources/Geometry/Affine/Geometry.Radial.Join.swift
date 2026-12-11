@@ -1,7 +1,8 @@
 #if Affine
     extension Geometry.Radial {
 
-        @frozen public enum Join {
+        // UNFROZEN: the ways to join a radial outline's corners may grow.
+        public enum Join {
 
             case straight
 

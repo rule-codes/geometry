@@ -3,7 +3,7 @@
 
     extension Geometry {
 
-        @frozen public enum Polyline {}
+        public enum Polyline {}
     }
 
     extension Geometry.Polyline where Scalar: BinaryFloatingPoint {

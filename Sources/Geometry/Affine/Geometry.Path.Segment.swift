@@ -15,7 +15,8 @@
 
     extension Geometry.Path {
 
-        @frozen public enum Segment {
+        // UNFROZEN: the kinds of path segment may grow.
+        public enum Segment {
 
             case line(Geometry.LineSegment)
 
