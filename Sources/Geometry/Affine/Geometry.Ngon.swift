@@ -134,10 +134,6 @@
 
     extension Geometry.Ngon where Scalar: SignedNumeric {
 
-        @available(*, deprecated, renamed: "shoelace")
-        @inlinable
-        public var signedDoubleArea: Linear<Scalar, Space>.Area { shoelace }
-
         @inlinable
         public var shoelace: Linear<Scalar, Space>.Area {
 
@@ -432,13 +428,6 @@
         @inlinable
         public static func area<let N: Int>(of ngon: Ngon<N>) -> Area {
             Area(abs(ngon.signedArea.underlying))
-        }
-
-        @available(*, deprecated, renamed: "shoelace(of:)")
-        @inlinable
-        public static func signedDoubleArea<let N: Int>(of ngon: Ngon<N>) -> Linear<Scalar, Space>.Area
-        where Scalar: SignedNumeric {
-            shoelace(of: ngon)
         }
 
         @inlinable
@@ -777,12 +766,6 @@
 
     extension Geometry.Ngon where N == 3, Scalar: FloatingPoint {
 
-        @available(*, deprecated, message: "rewrite: contains($0, boundary: .included)")
-        @inlinable
-        public func containsBarycentric(_ point: Geometry.Point<2>) -> Bool {
-            contains(point, boundary: .included)
-        }
-
         @inlinable
         public func contains(_ point: Geometry.Point<2>, boundary: Geometry.Boundary) -> Bool {
             guard let bary = barycentric(point) else { return false }
@@ -791,12 +774,6 @@
             case .included: return bary.u >= zero && bary.v >= zero && bary.w >= zero
             case .excluded: return bary.u > zero && bary.v > zero && bary.w > zero
             }
-        }
-
-        @available(*, deprecated, renamed: "contains(_:boundary:)")
-        @inlinable
-        public func contains(_ point: Geometry.Point<2>, edge: Geometry.Boundary) -> Bool {
-            contains(point, boundary: edge)
         }
     }
 

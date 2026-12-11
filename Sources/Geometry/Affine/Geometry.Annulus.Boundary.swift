@@ -7,8 +7,5 @@
 
             case outer
         }
-
-        @available(*, deprecated, renamed: "Boundary")
-        public typealias Edge = Boundary
     }
 #endif

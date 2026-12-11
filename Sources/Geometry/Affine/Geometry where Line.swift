@@ -29,13 +29,6 @@
     }
 
     extension Geometry where Scalar: FloatingPoint {
-        @available(*, deprecated, message: "rewrite: vector(of: $0).dot(vector(of: $0))")
-        @inlinable
-        public static func lengthSquared(of segment: LineSegment) -> Scalar {
-            let displacement = vector(of: segment)
-            return displacement.dot(displacement)
-        }
-
         @inlinable
         public static func length(of segment: LineSegment) -> Length {
             Length(vector(of: segment).length.underlying)

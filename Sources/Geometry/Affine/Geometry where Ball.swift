@@ -65,7 +65,7 @@
     extension Geometry where Scalar: FloatingPoint & Magnitude::Magnitude.Scalar {
 
         @inlinable
-        public static func surfaceArea(of sphere: Sphere) -> Scalar {
+        public static func area(of sphere: Sphere) -> Scalar {
             4 * Scalar.pi * sphere.radius.value * sphere.radius.value
         }
 

@@ -150,7 +150,7 @@
             func `Sphere surface area`() throws {
                 let sphere: Geometry<Double, Void>.Sphere = try .init(center: .zero, radius: 2)
 
-                #expect(isApproxScalar(Geometry<Double, Void>.surfaceArea(of: sphere), 16 * .pi))
+                #expect(isApproxScalar(Geometry<Double, Void>.area(of: sphere), 16 * .pi))
             }
 
             @Test

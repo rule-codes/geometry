@@ -154,7 +154,7 @@
             }
 
             @Test
-            func `Geometry.signedDoubleArea(of:) CCW positive`() throws {
+            func `Geometry.shoelace(of:) CCW positive`() throws {
                 let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 1, y: 0),
@@ -166,7 +166,7 @@
             }
 
             @Test
-            func `Geometry.signedDoubleArea(of:) CW negative`() throws {
+            func `Geometry.shoelace(of:) CW negative`() throws {
                 let polygon: Geometry<Double, Void>.Polygon = try .init(vertices: [
                     .init(x: 0, y: 0),
                     .init(x: 0, y: 1),

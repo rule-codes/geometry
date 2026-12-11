@@ -51,37 +51,11 @@
 
     extension Geometry.Path.Subpath {
 
-        @available(*, deprecated, renamed: "init(start:segments:isClosed:)")
-        @inlinable
-        public init(
-            startPoint: consuming Geometry.Point<2>,
-            segments: consuming [Geometry.Path.Segment],
-            isClosed: Bool = false
-        ) {
-            self.start = startPoint
-            self.segments = segments
-            self.isClosed = isClosed
-        }
-
-        @available(*, deprecated, renamed: "start")
-        @inlinable
-        public var startPoint: Geometry.Point<2> {
-            get { start }
-            set { start = newValue }
-        }
-    }
-
-    extension Geometry.Path.Subpath {
-
         @inlinable
         public var isEmpty: Bool { segments.isEmpty }
     }
 
     extension Geometry.Path.Subpath where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @available(*, deprecated, renamed: "end")
-        @inlinable
-        public var endPoint: Geometry.Point<2>? { end }
 
         @inlinable
         public var end: Geometry.Point<2>? {
@@ -90,13 +64,6 @@
     }
 
     extension Geometry.Path.Subpath where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @available(*, deprecated, message: "rewrite: length(bezierSegments: Cardinal(UInt(clamping: $0)))")
-        @_disfavoredOverload
-        @inlinable
-        public func length(bezierSegments: Int) -> Geometry.ArcLength {
-            length(bezierSegments: Cardinal(UInt(clamping: bezierSegments)))
-        }
 
         @inlinable
         public func length(bezierSegments: Cardinal = 100) -> Geometry.ArcLength {

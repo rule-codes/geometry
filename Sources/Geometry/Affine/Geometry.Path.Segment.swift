@@ -15,8 +15,7 @@
 
     extension Geometry.Path {
 
-        // UNFROZEN: the kinds of path segment may grow.
-        public enum Segment {
+        @frozen public enum Segment {
 
             case line(Geometry.LineSegment)
 
@@ -37,14 +36,6 @@
     #endif
 
     extension Geometry.Path.Segment where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @available(*, deprecated, renamed: "start")
-        @inlinable
-        public var startPoint: Geometry.Point<2>? { start }
-
-        @available(*, deprecated, renamed: "end")
-        @inlinable
-        public var endPoint: Geometry.Point<2>? { end }
 
         @inlinable
         public var start: Geometry.Point<2>? {
@@ -115,10 +106,6 @@
     }
 
     extension Geometry.Path.Segment where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
-
-        @available(*, deprecated, message: "rewrite: beziers")
-        @inlinable
-        public func toBeziers() -> [Geometry.Bezier] { beziers }
 
         @inlinable
         public var beziers: [Geometry.Bezier] { .init(segment: self) }

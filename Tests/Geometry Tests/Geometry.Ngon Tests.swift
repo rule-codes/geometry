@@ -220,7 +220,7 @@
             }
 
             @Test
-            func `Geometry.signedDoubleArea(of:) CCW positive`() {
+            func `Geometry.shoelace(of:) CCW positive`() {
                 let triangle: Geometry<Double, Void>.Triangle = .init(
                     a: .init(x: 0, y: 0),
                     b: .init(x: 4, y: 0),
@@ -231,7 +231,7 @@
             }
 
             @Test
-            func `Geometry.signedDoubleArea(of:) CW negative`() {
+            func `Geometry.shoelace(of:) CW negative`() {
                 let triangle: Geometry<Double, Void>.Triangle = .init(
                     a: .init(x: 0, y: 0),
                     b: .init(x: 0, y: 3),

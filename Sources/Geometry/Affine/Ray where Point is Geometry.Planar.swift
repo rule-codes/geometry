@@ -71,12 +71,6 @@
             point.distance(to: closest(to: point))
         }
 
-        @available(*, deprecated, renamed: "closest(to:)")
-        @inlinable
-        public func closestPoint(to point: Point) -> Point {
-            closest(to: point)
-        }
-
         @inlinable
         public func closest(to point: Point) -> Point {
 

@@ -48,10 +48,6 @@
 
     extension Geometry.Path where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
-        @available(*, deprecated, message: "rewrite: beziers")
-        @inlinable
-        public func toBeziers() -> [[Geometry.Bezier]] { beziers }
-
         @inlinable
         public var beziers: [[Geometry.Bezier]] { .init(path: self) }
 
