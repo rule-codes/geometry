@@ -57,6 +57,7 @@
             with ngon: Ngon<N>
         ) -> [Point<2>] {
             var result: [Point<2>] = []
+            result.reserveCapacity(N)
             let edges = ngon.edges
             for i in 0..<N {
                 if let point = intersection(segment, edges.segments[i]) {

@@ -44,15 +44,22 @@
                 }
                 return points[Swift.min(Swift.max(index, 0), last)]
             }
+            func subdivisions(_ segment: Int) -> Int {
+                let p1 = sample(segment)
+                let p2 = sample(segment + 1)
+                let dx = p2[0] - p1[0]
+                let dy = p2[1] - p1[1]
+                return Swift.max(2, Int((dx * dx + dy * dy).squareRoot() / step))
+            }
+            var total = closure == .open ? 1 : 0
+            for segment in 0..<segments { total += subdivisions(segment) }
+            output.reserveCapacity(total)
             for segment in 0..<segments {
                 let p0 = sample(segment - 1)
                 let p1 = sample(segment)
                 let p2 = sample(segment + 1)
                 let p3 = sample(segment + 2)
-                let dx = p2[0] - p1[0]
-                let dy = p2[1] - p1[1]
-                let distance = (dx * dx + dy * dy).squareRoot()
-                let subdivisions = Swift.max(2, Int(distance / step))
+                let subdivisions = subdivisions(segment)
                 for part in 0..<subdivisions {
                     let t = Scalar(part) / Scalar(subdivisions)
                     let t2 = t * t
@@ -79,13 +86,22 @@
             let count = points.count
             let last = points.index(before: points.endIndex)
             let segments = closure == .closed ? count : last
+            func subdivisions(_ segment: Int) -> Int {
+                let start = points[segment]
+                let end = points[(segment + 1) % count]
+                let dx = end[0] - start[0]
+                let dy = end[1] - start[1]
+                return Swift.max(1, Int((dx * dx + dy * dy).squareRoot() / step))
+            }
+            var total = closure == .open ? 1 : 0
+            for segment in 0..<Swift.max(0, segments) { total += subdivisions(segment) }
+            output.reserveCapacity(total)
             for segment in 0..<Swift.max(0, segments) {
                 let start = points[segment]
                 let end = points[(segment + 1) % count]
                 let dx = end[0] - start[0]
                 let dy = end[1] - start[1]
-                let distance = (dx * dx + dy * dy).squareRoot()
-                let subdivisions = Swift.max(1, Int(distance / step))
+                let subdivisions = subdivisions(segment)
                 for part in 0..<subdivisions {
                     let fraction = Scalar(part) / Scalar(subdivisions)
                     output.append(Geometry.Point<2>([start[0] + dx * fraction, start[1] + dy * fraction]))
@@ -125,8 +141,9 @@
         @inlinable
         public static func lengths(of points: [Geometry.Point<2>]) -> [Scalar] {
             guard !points.isEmpty else { return [] }
-            var distances: [Scalar] = [0]
+            var distances: [Scalar] = []
             distances.reserveCapacity(points.count)
+            distances.append(0)
             for index in points.indices.dropFirst() {
                 let dx = points[index][0] - points[index - 1][0]
                 let dy = points[index][1] - points[index - 1][1]
@@ -158,7 +175,12 @@
 
         @inlinable
         public static func point(atShare share: Scalar, along points: [Geometry.Point<2>]) -> Geometry.Point<2>? {
-            let total = lengths(of: points).last ?? 0
+            var total: Scalar = 0
+            for index in points.indices.dropFirst() {
+                let dx = points[index][0] - points[index - 1][0]
+                let dy = points[index][1] - points[index - 1][1]
+                total += (dx * dx + dy * dy).squareRoot()
+            }
             return point(at: Swift.min(Swift.max(share.isNaN ? 0 : share, 0), 1) * total, along: points)
         }
 
@@ -168,7 +190,21 @@
             from first: Geometry.Point<2>,
             through rest: some Swift.Sequence<Geometry.Point<2>>
         ) -> Geometry.Point<2> {
-            point(at: length, along: [first] + rest) ?? first
+            guard length > 0 else { return first }
+            var previous = first
+            var walked: Scalar = 0
+            for next in rest {
+                let dx = next[0] - previous[0]
+                let dy = next[1] - previous[1]
+                let piece = (dx * dx + dy * dy).squareRoot()
+                if piece > 0, walked + piece >= length {
+                    let share = (length - walked) / piece
+                    return Geometry.Point<2>([previous[0] + dx * share, previous[1] + dy * share])
+                }
+                walked += piece
+                previous = next
+            }
+            return previous
         }
 
         @inlinable
@@ -177,13 +213,19 @@
             from first: Geometry.Point<2>,
             through rest: some Swift.Sequence<Geometry.Point<2>>
         ) -> Geometry.Point<2> {
-            point(atShare: share, along: [first] + rest) ?? first
+            var points: [Geometry.Point<2>] = []
+            points.reserveCapacity(1 + rest.underestimatedCount)
+            points.append(first)
+            points.append(contentsOf: rest)
+            return point(atShare: share, along: points) ?? first
         }
 
         @inlinable
         public static func prefix(_ points: [Geometry.Point<2>], length: Scalar) -> [Geometry.Point<2>] {
             guard let first = points.first, length > 0 else { return [] }
-            var kept = [first]
+            var kept: [Geometry.Point<2>] = []
+            kept.reserveCapacity(points.count)
+            kept.append(first)
             var walked: Scalar = 0
             for index in points.indices.dropFirst() {
                 let dx = points[index][0] - points[index - 1][0]
@@ -209,20 +251,31 @@
             halfWidth: (_ along: Scalar, _ total: Scalar) -> Scalar
         ) -> [Geometry.Point<2>] {
             guard points.count >= 2 else { return [] }
-            let normals = normals(of: points)
-            let lengths = lengths(of: points)
-            let total = lengths.last ?? 0
-            var left: [Geometry.Point<2>] = []
-            var right: [Geometry.Point<2>] = []
-            left.reserveCapacity(points.count)
-            right.reserveCapacity(points.count)
-            for index in points.indices {
-                let half = halfWidth(lengths[index], total)
-                let normal = normals[index]
-                left.append(Geometry.Point<2>([points[index][0] + normal[0] * half, points[index][1] + normal[1] * half]))
-                right.append(Geometry.Point<2>([points[index][0] - normal[0] * half, points[index][1] - normal[1] * half]))
+            let count = points.count
+            let last = points.endIndex - 1
+            var total: Scalar = 0
+            for index in points.indices.dropFirst() {
+                let dx = points[index][0] - points[index - 1][0]
+                let dy = points[index][1] - points[index - 1][1]
+                total += (dx * dx + dy * dy).squareRoot()
             }
-            return left + right.reversed()
+            var ribbon = [Geometry.Point<2>](repeating: points[0], count: 2 * count)
+            var along: Scalar = 0
+            for index in points.indices {
+                if index > 0 {
+                    let dx = points[index][0] - points[index - 1][0]
+                    let dy = points[index][1] - points[index - 1][1]
+                    along += (dx * dx + dy * dy).squareRoot()
+                }
+                let next = points[Swift.min(index + 1, last)]
+                let previous = points[Swift.max(index - 1, 0)]
+                let normal = normal(of: Vector<2, Scalar>(x: next[0] - previous[0], y: next[1] - previous[1]))
+                let half = halfWidth(along, total)
+                let point = points[index]
+                ribbon[index] = Geometry.Point<2>([point[0] + normal[0] * half, point[1] + normal[1] * half])
+                ribbon[2 * count - 1 - index] = Geometry.Point<2>([point[0] - normal[0] * half, point[1] - normal[1] * half])
+            }
+            return ribbon
         }
     }
 #endif

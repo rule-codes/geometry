@@ -53,12 +53,14 @@
                 let dy = controlPoints[i + 1].y.underlying - controlPoints[i].y.underlying
                 differences.append(Point.Plane.Point<2>(x: .init(_unchecked: dx), y: .init(_unchecked: dy)))
             }
-            let p: Point.Plane.Point<2>
-            do {
-                p = try Bezier<Point.Plane.Point<2>>(controlPoints: differences).point(at: t)
-            } catch {
-                return nil
+            var count = differences.count
+            while count > 1 {
+                for index in 0..<(count - 1) {
+                    differences[index] = differences[index].lerp(to: differences[index + 1], t: t)
+                }
+                count -= 1
             }
+            let p = differences[0]
             return Linear<Point.Component, Point.Frame>.Vector<2>(
                 dx: .init(_unchecked: n * p.x.underlying),
                 dy: .init(_unchecked: n * p.y.underlying)
@@ -116,11 +118,14 @@
 
         @inlinable
         public func length(segments: Cardinal = 100) -> Point.Plane.ArcLength {
-            let points = subdivide(into: segments)
-            guard points.count >= 2 else { return .zero }
+            let count = Int(bitPattern: segments)
+            guard count > 0 else { return .zero }
             var len: Point.Plane.Length = .zero
-            for i in points.indices.dropLast() {
-                len += points[i].distance(to: points[i + 1])
+            var previous = start
+            for i in 1...count {
+                let next = point(at: .init(Point.Component(i) / Point.Component(count)))
+                len += previous.distance(to: next)
+                previous = next
             }
             return len
         }

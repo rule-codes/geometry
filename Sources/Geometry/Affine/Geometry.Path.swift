@@ -67,10 +67,30 @@
                         guard Self.include(bezier.boundingBoxConservative, into: &box, started: &started) else { return nil }
                         last = bezier.end
 
-                    case .arc, .ellipticalArc:
-                        for bezier in segment.beziers {
-                            guard Self.include(bezier.boundingBoxConservative, into: &box, started: &started) else { return nil }
-                            last = bezier.end
+                    case .arc(let arc):
+                        guard let pieces = Geometry.arcPieces(sweep: arc.sweep.underlying, start: arc.start.underlying, end: arc.end.underlying) else {
+                            continue
+                        }
+                        var angle = arc.start
+                        for _ in 0..<pieces.count {
+                            let next: Angle.Radian.Value<Scalar> = angle + Angle.Radian.Value(_unchecked: pieces.angle)
+                            let corners = Geometry.arcCorners(arc, from: angle, to: next)
+                            guard Self.include(Self.box(corners), into: &box, started: &started) else { return nil }
+                            last = corners.3
+                            angle = next
+                        }
+
+                    case .ellipticalArc(let arc):
+                        guard let pieces = Geometry.arcPieces(sweep: arc.sweep.underlying, start: arc.start.underlying, end: arc.end.underlying) else {
+                            continue
+                        }
+                        var angle = arc.start
+                        for _ in 0..<pieces.count {
+                            let next: Angle.Radian.Value<Scalar> = angle + Angle.Radian.Value(_unchecked: pieces.angle)
+                            let corners = Geometry.ellipticalArcCorners(arc, from: angle, to: next)
+                            guard Self.include(Self.box(corners), into: &box, started: &started) else { return nil }
+                            last = corners.3
+                            angle = next
                         }
                     }
                 }
@@ -95,6 +115,26 @@
         }
 
         @inlinable
+        static func box(
+            _ corners: (Geometry.Point<2>, Geometry.Point<2>, Geometry.Point<2>, Geometry.Point<2>)
+        ) -> Geometry.Rectangle {
+            var minX = corners.0.x
+            var maxX = corners.0.x
+            var minY = corners.0.y
+            var maxY = corners.0.y
+            func include(_ point: Geometry.Point<2>) {
+                minX = .min(minX, point.x)
+                maxX = .max(maxX, point.x)
+                minY = .min(minY, point.y)
+                maxY = .max(maxY, point.y)
+            }
+            include(corners.1)
+            include(corners.2)
+            include(corners.3)
+            return Geometry.Rectangle(llx: minX, lly: minY, urx: maxX, ury: maxY)
+        }
+
+        @inlinable
         static func include(_ next: Geometry.Rectangle?, into box: inout Geometry.Rectangle?, started: inout Bool) -> Bool {
             defer { started = true }
             guard let next else { return started }
@@ -109,6 +149,7 @@
         public static func polygon(vertices: [Geometry.Point<2>]) -> Self? {
             guard vertices.count >= 3 else { return nil }
             var segments: [Segment] = []
+            segments.reserveCapacity(vertices.endIndex - 1)
             for i in vertices.indices.dropLast() {
                 segments.append(.line(.init(start: vertices[i], end: vertices[i + 1])))
             }
@@ -121,6 +162,7 @@
         public static func polyline(vertices: [Geometry.Point<2>]) -> Self? {
             guard vertices.count >= 2 else { return nil }
             var segments: [Segment] = []
+            segments.reserveCapacity(vertices.endIndex - 1)
             for i in vertices.indices.dropLast() {
                 segments.append(.line(.init(start: vertices[i], end: vertices[i + 1])))
             }
@@ -164,6 +206,7 @@
             let (ll, lr, ur, ul) = (held(lowerLeft), held(lowerRight), held(upperRight), held(upperLeft))
             let quarter: Angle.Radian.Value<Scalar> = .pi.half
             var segments: [Segment] = []
+            segments.reserveCapacity(8)
             func corner(_ x: Scalar, _ y: Scalar, _ round: Scalar, from start: Angle.Radian.Value<Scalar>) {
                 guard round > 0 else { return }
                 guard let arc = Geometry.Arc.quadrant(center: at(x, y), radius: Geometry.Radius.quantized(round), start: start) else { return }
@@ -197,12 +240,13 @@
         @inlinable
         public static func loop(through vertices: [Geometry.Point<2>]) -> Self? {
             guard vertices.count >= 3 else { return nil }
-            let next = Array(vertices.dropFirst() + vertices.prefix(1))
-            let before = Array(vertices.suffix(1) + vertices.dropLast())
-            let after = Array(next.dropFirst() + next.prefix(1))
+            let count = vertices.count
             func at(_ x: Scalar, _ y: Scalar) -> Geometry.Point<2> { Geometry.Point<2>([x, y]) }
-            let segments = zip(zip(before, vertices), zip(next, after)).map { pair, ahead -> Segment in
-                let ((before, from), (to, after)) = (pair, ahead)
+            let segments = vertices.indices.map { index -> Segment in
+                let before = vertices[(index + count - 1) % count]
+                let from = vertices[index]
+                let to = vertices[(index + 1) % count]
+                let after = vertices[(index + 2) % count]
                 return .bezier(
                     .cubic(
                         from: from,
@@ -313,7 +357,11 @@
             path: Geometry<Scalar, Space>.Path
         ) where Element == [Geometry<Scalar, Space>.Bezier] {
             self = path.subpaths.map { subpath in
-                var beziers = subpath.segments.flatMap { [Geometry<Scalar, Space>.Bezier](segment: $0) }
+                var count = 1
+                for segment in subpath.segments { count += [Geometry<Scalar, Space>.Bezier].count(of: segment) }
+                var beziers: [Geometry<Scalar, Space>.Bezier] = []
+                beziers.reserveCapacity(count)
+                for segment in subpath.segments { beziers.append(segment: segment) }
                 if subpath.isClosed, let last = beziers.last?.end {
                     if last != subpath.start {
                         beziers.append(.linear(from: last, to: subpath.start))

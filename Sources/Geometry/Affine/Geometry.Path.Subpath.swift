@@ -175,9 +175,11 @@
 
         @inlinable
         func flattened(tolerance: Scalar) -> Self {
+            let vertices = polyline(tolerance: tolerance)
             var lines: [Geometry.Path.Segment] = []
+            lines.reserveCapacity(Swift.max(vertices.endIndex - 1, 0))
             var previous = start
-            for vertex in polyline(tolerance: tolerance).dropFirst() {
+            for vertex in vertices.dropFirst() {
                 let next = Geometry.Point<2>([vertex.x, vertex.y])
                 lines.append(.line(.init(start: previous, end: next)))
                 previous = next

@@ -18,6 +18,7 @@
                 pieces.append(.line(Geometry.LineSegment(start: end, end: start)))
             }
             var kept: [Geometry.Path.Segment] = []
+            kept.reserveCapacity(pieces.count)
             for piece in pieces {
                 guard rest > 0 else { break }
                 let whole: Scalar = piece.length(bezierSegments: bezierSegments)

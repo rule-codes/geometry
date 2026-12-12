@@ -171,6 +171,7 @@
         public func intersections<let N: Int>(with ngon: Point.Plane.Ngon<N>) -> [Point]
         where Point.Component: AdditiveArithmetic {
             var result: [Point] = []
+            result.reserveCapacity(N)
             let edges = ngon.edges
             for i in 0..<N {
                 let edge = edges.segments[i]

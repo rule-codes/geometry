@@ -116,12 +116,12 @@
             case .path(let path):
                 var box: (Scalar, Scalar, Scalar, Scalar)?
                 for subpath in path.subpaths {
-                    var points = [subpath.start]
-                    for segment in subpath.segments { if let end = segment.end { points.append(end) } }
-                    for point in points {
+                    func include(_ point: Geometry.Point<2>) {
                         let old = box ?? (point[0], point[1], point[0], point[1])
                         box = (Swift.min(old.0, point[0]), Swift.min(old.1, point[1]), Swift.max(old.2, point[0]), Swift.max(old.3, point[1]))
                     }
+                    include(subpath.start)
+                    for segment in subpath.segments { if let end = segment.end { include(end) } }
                 }
                 return box
 

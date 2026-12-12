@@ -81,10 +81,13 @@
         public static var zero: Self { .init(InlineArray(repeating: .zero)) }
         @inlinable
         public static var cartesian: Affine<Self, Displacement::Displacement<N, Scalar>, Never> {
-            let canonical = Point::Point<N, Scalar>.cartesian
-            return .init(
-                translating: { point, delta in .init(.init(_unchecked: canonical.translated(point.position.underlying, by: delta))) },
-                displacement: { start, end in canonical.displacement(from: start.position.underlying, to: end.position.underlying) }
+            .init(
+                translating: { point, delta in
+                    Self(InlineArray { (index: Int) in point.coordinates[index] + delta.components.components[index] })
+                },
+                displacement: { start, end in
+                    Displacement::Displacement(InlineArray { (index: Int) in end.coordinates[index] - start.coordinates[index] })
+                }
             )
         }
     }

@@ -83,6 +83,7 @@
         @inlinable
         public func intersections<let N: Int>(with ngon: Point.Plane.Ngon<N>) -> [Point] {
             var result: [Point] = []
+            result.reserveCapacity(N)
             let edges = ngon.edges
             for i in 0..<N {
                 let seg = edges.segments[i]

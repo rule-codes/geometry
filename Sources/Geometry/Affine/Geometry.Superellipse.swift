@@ -62,6 +62,7 @@
                 Geometry.Point(x: Geometry.X.quantized(x), y: Geometry.Y.quantized(y))
             }
             var points: [Geometry.Point<2>] = []
+            points.reserveCapacity(round > 0 ? 4 * (count + 1) : 4)
             func corner(_ x: Scalar, _ y: Scalar, from quarter: Int) {
                 guard round > 0 else {
                     points.append(at(x, y))
@@ -83,6 +84,7 @@
             corner(left + round, upper - round, from: 1)
             corner(left + round, lower + round, from: 2)
             var segments: [Segment] = []
+            segments.reserveCapacity(points.count)
             for index in points.indices {
                 let next = points[(index + 1) % points.count]
                 guard points[index] != next else { continue }

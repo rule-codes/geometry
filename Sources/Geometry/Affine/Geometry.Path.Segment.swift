@@ -89,18 +89,51 @@
         public init<Scalar: BinaryFloatingPoint & Numeric.Transcendental, Space>(
             segment: Geometry<Scalar, Space>.Path.Segment
         ) where Element == Geometry<Scalar, Space>.Bezier {
-            switch segment {
-            case .line(let seg):
-                self = [.linear(from: seg.start, to: seg.end)]
+            self.init()
+            reserveCapacity(Self.count(of: segment))
+            append(segment: segment)
+        }
 
-            case .bezier(let bez):
-                self = [bez]
+        @inlinable
+        static func count<Scalar: BinaryFloatingPoint & Numeric.Transcendental, Space>(
+            of segment: Geometry<Scalar, Space>.Path.Segment
+        ) -> Int where Element == Geometry<Scalar, Space>.Bezier {
+            switch segment {
+            case .line, .bezier:
+                1
 
             case .arc(let arc):
-                self.init(arc: arc)
+                Geometry<Scalar, Space>.arcPieces(
+                    sweep: arc.sweep.underlying,
+                    start: arc.start.underlying,
+                    end: arc.end.underlying
+                )?.count ?? 0
 
             case .ellipticalArc(let arc):
-                self.init(ellipticalArc: arc)
+                Geometry<Scalar, Space>.arcPieces(
+                    sweep: arc.sweep.underlying,
+                    start: arc.start.underlying,
+                    end: arc.end.underlying
+                )?.count ?? 0
+            }
+        }
+
+        @inlinable
+        mutating func append<Scalar: BinaryFloatingPoint & Numeric.Transcendental, Space>(
+            segment: Geometry<Scalar, Space>.Path.Segment
+        ) where Element == Geometry<Scalar, Space>.Bezier {
+            switch segment {
+            case .line(let seg):
+                append(.linear(from: seg.start, to: seg.end))
+
+            case .bezier(let bez):
+                append(bez)
+
+            case .arc(let arc):
+                append(arc: arc)
+
+            case .ellipticalArc(let arc):
+                append(ellipticalArc: arc)
             }
         }
     }

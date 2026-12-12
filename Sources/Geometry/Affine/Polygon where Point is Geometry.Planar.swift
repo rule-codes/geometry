@@ -181,8 +181,10 @@
         @inlinable
         public func isOnBoundary(_ point: Point) -> Bool {
             let threshold = Point.Plane.Distance(_unchecked: .ulpOfOne * 100)
-            for edge in edges {
-                if Point.Plane.distance(from: Point.Plane.LineSegment(start: edge.start.planar, end: edge.end.planar), to: point.planar) < threshold {
+            for index in vertices.indices {
+                let start = vertices[index].planar
+                let end = vertices[(index + 1) % vertices.count].planar
+                if Point.Plane.distance(from: Point.Plane.LineSegment(start: start, end: end), to: point.planar) < threshold {
                     return true
                 }
             }
@@ -224,22 +226,24 @@
 
         @inlinable
         public func triangulate() -> [Point.Plane.Triangle]? {
-            let vertices = map { $0.planar }.vertices
-            if vertices.count == 3 {
-                return [Point.Plane.Triangle(a: vertices[0], b: vertices[1], c: vertices[2])]
+            var remaining = vertices.map { $0.planar }
+            let count = remaining.count
+            if count == 3 {
+                return [Point.Plane.Triangle(a: remaining[0], b: remaining[1], c: remaining[2])]
             }
 
-            let sides = map { $0.planar }.edges
-            for i in sides.indices {
-                for j in stride(from: i + 2, to: sides.count, by: 1)
-                where (j + 1) % sides.count != i {
-                    if Point.Plane.intersects(sides[i], sides[j]) { return nil }
+            for i in 0..<count {
+                let side = Point.Plane.LineSegment(start: remaining[i], end: remaining[(i + 1) % count])
+                for j in stride(from: i + 2, to: count, by: 1)
+                where (j + 1) % count != i {
+                    let other = Point.Plane.LineSegment(start: remaining[j], end: remaining[(j + 1) % count])
+                    if Point.Plane.intersects(side, other) { return nil }
                 }
             }
 
-            var remaining = isClockwise ? Array(vertices.reversed()) : vertices
+            if isClockwise { remaining.reverse() }
             var triangles: [Point.Plane.Triangle] = []
-            triangles.reserveCapacity(vertices.count - 2)
+            triangles.reserveCapacity(count - 2)
 
             while remaining.count > 3 {
                 var earFound = false
