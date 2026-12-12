@@ -115,7 +115,7 @@
 
             @Test
             func `A circle is its full arc from its rightmost point`() throws {
-                let path = Geo.Path(try Geo.Circle(center: at(3, -1), radius: 2))
+                let path = Geo.Path(Geo.Circle(center: at(3, -1), radius: 2))
                 #expect(path.subpaths.count == 1)
                 #expect(path.subpaths[0].isClosed)
                 #expect(path.subpaths[0].start == at(5, -1))
@@ -236,14 +236,14 @@
                     try #require(
                         Geo.Ellipse.Arc(
                             center: at(1, -2),
-                            semiaxes: try .init(major: 3, minor: 1.5),
+                            semiaxes: .init(major: 3, minor: 1.5),
                             rotation: Angle.Radian.Value(_unchecked: 0.4),
                             start: Angle.Radian.Value(_unchecked: 0.3),
                             end: Angle.Radian.Value(_unchecked: 2.9)
                         )
                     ),
                     try #require(
-                        Geo.Ellipse.Arc(center: at(0, 0), semiaxes: try .init(major: 1, minor: 2), rotation: .zero, start: Angle.Radian.Value(_unchecked: 1), end: Angle.Radian.Value(_unchecked: -8))
+                        Geo.Ellipse.Arc(center: at(0, 0), semiaxes: .init(major: 1, minor: 2), rotation: .zero, start: Angle.Radian.Value(_unchecked: 1), end: Angle.Radian.Value(_unchecked: -8))
                     ),
                 ]
                 for arc in arcs {
@@ -258,7 +258,7 @@
 
             @Test
             func `A reflection reverses the sweep and a rotation keeps it`() throws {
-                let arc = try #require(Geo.Ellipse.Arc(center: at(0, 0), semiaxes: try .init(major: 2, minor: 1), rotation: .zero, start: .zero, end: Angle.Radian.Value(_unchecked: 1)))
+                let arc = try #require(Geo.Ellipse.Arc(center: at(0, 0), semiaxes: .init(major: 2, minor: 1), rotation: .zero, start: .zero, end: Angle.Radian.Value(_unchecked: 1)))
                 #expect(arc.isCounterClockwise)
                 #expect(arc.transformed(by: Map(rows: [[0, -1, 0], [1, 0, 0]]))?.isCounterClockwise == true)
                 #expect(arc.transformed(by: Map(rows: [[1, 0, 0], [0, -1, 0]]))?.isCounterClockwise == false)
@@ -299,7 +299,7 @@
             func `A path keeps its subpaths, their order, their closedness and its lines and curves`() throws {
                 let curve = Geo.Bezier.quadratic(from: at(1, 0), control: at(2, 2), to: at(3, 0))
                 let arc = try #require(Geo.Arc(center: at(0, 0), radius: 1, start: .zero, end: .pi.full))
-                let ellipse = try #require(Geo.Ellipse.Arc(center: at(0, 0), semiaxes: try .init(major: 2, minor: 1), rotation: .zero, start: .zero, end: .pi.half))
+                let ellipse = try #require(Geo.Ellipse.Arc(center: at(0, 0), semiaxes: .init(major: 2, minor: 1), rotation: .zero, start: .zero, end: .pi.half))
                 let path = Geo.Path(subpaths: [
                     .init(start: at(0, 0), segments: [line(0, 0, 1, 0), .bezier(curve)], isClosed: true),
                     .init(start: at(1, 0), segments: [.arc(arc), .ellipticalArc(ellipse)], isClosed: false),
@@ -416,7 +416,7 @@
 
             @Test
             func `An elliptical arc is flattened by its longer radius`() throws {
-                let arc = try #require(Geo.Ellipse.Arc(center: at(0, 0), semiaxes: try .init(major: 10, minor: 1), rotation: .zero, start: .zero, end: .pi.half))
+                let arc = try #require(Geo.Ellipse.Arc(center: at(0, 0), semiaxes: .init(major: 10, minor: 1), rotation: .zero, start: .zero, end: .pi.half))
                 let path = Geo.Path(subpaths: [.init(start: at(10, 0), segments: [.ellipticalArc(arc)], isClosed: false)])
                 let flat = try path.flattened(tolerance: 0.01)
                 for segment in flat.subpaths[0].segments {
@@ -558,7 +558,7 @@
             @Test
             func `A rotated elliptical arc is followed exactly`() throws {
                 let turn = 0.5
-                let arc = try #require(Geo.Ellipse.Arc(center: at(3, 4), semiaxes: try .init(major: 2, minor: 1), rotation: Angle.Radian.Value(_unchecked: turn), start: .zero, end: .pi.two))
+                let arc = try #require(Geo.Ellipse.Arc(center: at(3, 4), semiaxes: .init(major: 2, minor: 1), rotation: Angle.Radian.Value(_unchecked: turn), start: .zero, end: .pi.two))
                 let path = Geo.Path(subpaths: [.init(start: arc.point(at: 0), segments: [.ellipticalArc(arc)], isClosed: true)])
                 let major = (x: Double.cos(turn), y: Double.sin(turn))
                 let minor = (x: -Double.sin(turn), y: Double.cos(turn))
@@ -662,7 +662,7 @@
                 #expect(abs(part.length().underlying - whole * 0.3) < 1e-9)
                 let mirrored = subpath.prefix(length: .quantized(whole * 0.5))
                 #expect(near(try #require(mirrored.end), at(2.5, 2.25), within: 1e-3))
-                let ellipse = try #require(Geo.Ellipse.Arc(center: at(0, 0), semiaxes: try .init(major: 3, minor: 1), rotation: .zero, start: .zero, end: Angle.Radian.Value(_unchecked: Double.pi)))
+                let ellipse = try #require(Geo.Ellipse.Arc(center: at(0, 0), semiaxes: .init(major: 3, minor: 1), rotation: .zero, start: .zero, end: Angle.Radian.Value(_unchecked: Double.pi)))
                 let arc = Geo.Path.Subpath(start: at(3, 0), segments: [.ellipticalArc(ellipse)], isClosed: false)
                 let top = arc.prefix(length: .quantized(arc.length().underlying / 2))
                 #expect(near(try #require(top.end), at(0, 1), within: 1e-3))

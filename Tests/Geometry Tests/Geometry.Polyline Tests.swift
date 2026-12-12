@@ -104,7 +104,7 @@
             let ellipse = try #require(
                 Plane.Ellipse(
                     center: Plane.Point<2>(x: 0, y: 0),
-                    semiaxes: try .init(major: 10, minor: 5),
+                    semiaxes: .init(major: 10, minor: 5),
                     rotation: .zero
                 )
             )

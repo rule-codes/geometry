@@ -290,7 +290,7 @@
                     origin: .zero,
                     direction: .init(dx: 1, dy: 0)
                 )
-                let circle: Geometry<Double, Void>.Circle = try .init(
+                let circle: Geometry<Double, Void>.Circle = .init(
                     center: .init(x: 10, y: 0),
                     radius: 5
                 )
@@ -309,7 +309,7 @@
                     origin: .init(x: 0, y: 5),
                     direction: .init(dx: 1, dy: 0)
                 )
-                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
 
                 let intersections = ray.intersection(with: circle)
                 #expect(intersections.count == 1)
@@ -323,7 +323,7 @@
                     origin: .init(x: 0, y: 10),
                     direction: .init(dx: 1, dy: 0)
                 )
-                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
 
                 let intersections = ray.intersection(with: circle)
                 #expect(intersections.isEmpty)
@@ -335,7 +335,7 @@
                     origin: .zero,
                     direction: .init(dx: 1, dy: 0)
                 )
-                let circle: Geometry<Double, Void>.Circle = try .init(center: .zero, radius: 5)
+                let circle: Geometry<Double, Void>.Circle = .init(center: .zero, radius: 5)
 
                 let intersections = ray.intersection(with: circle)
                 #expect(intersections.count == 1)

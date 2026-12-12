@@ -73,7 +73,7 @@
                 let ellipse: Geometry<Double, Void>.Ellipse = try #require(
                     .init(
                         center: .init(x: 10, y: 20),
-                        semiaxes: try .init(major: 8, minor: 5),
+                        semiaxes: .init(major: 8, minor: 5),
                         rotation: .zero
                     )
                 )
@@ -101,7 +101,7 @@
 
             @Test
             func `Ellipse from circle`() throws {
-                let circle: Geometry<Double, Void>.Circle = try .init(
+                let circle: Geometry<Double, Void>.Circle = .init(
                     center: .init(x: 5, y: 10),
                     radius: 7
                 )
@@ -201,7 +201,7 @@
             func `Geometry.contains(_:point:) center`() throws {
                 let ellipse: Geometry<Double, Void>.Ellipse = .init(
                     center: .init(x: 5, y: 5),
-                    semiaxes: try .init(major: 10, minor: 5)
+                    semiaxes: .init(major: 10, minor: 5)
                 )
                 #expect(Geometry.contains(ellipse, point: ellipse.center))
             }
@@ -307,7 +307,7 @@
             func `Contains center`() throws {
                 let ellipse: Geometry<Double, Void>.Ellipse = .init(
                     center: .init(x: 5, y: 5),
-                    semiaxes: try .init(major: 10, minor: 5)
+                    semiaxes: .init(major: 10, minor: 5)
                 )
                 #expect(ellipse.contains(ellipse.center))
             }
@@ -352,7 +352,7 @@
             func `Bounding box with center offset`() throws {
                 let ellipse: Geometry<Double, Void>.Ellipse = .init(
                     center: .init(x: 10, y: 20),
-                    semiaxes: try .init(major: 5, minor: 3)
+                    semiaxes: .init(major: 5, minor: 3)
                 )
                 let bbox = ellipse.boundingBox
                 #expect(isApprox(bbox.llx, X(5)))
@@ -442,7 +442,7 @@
                 for c in Self.counts {
                     let arc = Geometry<Double, Void>.Ellipse.Arc(
                         center: .zero,
-                        semiaxes: try .init(major: 5, minor: 3),
+                        semiaxes: .init(major: 5, minor: 3),
                         rotation: .zero,
                         start: Angle.Radian.Value(_unchecked: c.start),
                         end: Angle.Radian.Value(_unchecked: c.end)
