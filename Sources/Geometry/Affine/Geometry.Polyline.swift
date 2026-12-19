@@ -26,9 +26,7 @@
         }
 
         @inlinable
-        // swift-linter:disable:next compound identifier
-        // REASON: the spline is named for Edwin Catmull and Raphael Rom (1974); `catmullRom` is that name.
-        public static func catmullRom(
+        public static func spline(
             _ points: [Geometry.Point<2>],
             closure: Closure,
             step: Scalar = 2.5

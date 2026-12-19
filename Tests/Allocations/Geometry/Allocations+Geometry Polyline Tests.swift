@@ -13,8 +13,8 @@
             let rest: [G.Point<2>] = [G.Point<2>([4, 0]), G.Point<2>([4, 4])]
             let points: [G.Point<2>] = [first] + rest
             let vector = Vector<2, Swift.Double>(x: 3, y: 4)
-            Self.record("Geometry.Polyline.catmullRom(_:closure:step:)", expected: 1) {
-                Benchmark.consume(Line.catmullRom(points, closure: .open, step: 2))
+            Self.record("Geometry.Polyline.spline(_:closure:step:)", expected: 1) {
+                Benchmark.consume(Line.spline(points, closure: .open, step: 2))
             }
             Self.record("Geometry.Polyline.subdivided(_:closure:step:)", expected: 1) {
                 Benchmark.consume(Line.subdivided(points, closure: .closed, step: 2))

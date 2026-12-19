@@ -59,18 +59,18 @@
         }
 
         @Test
-        func `catmullRom interpolates endpoints for open spline and wraps for closed spline`() {
+        func `spline interpolates endpoints for open spline and wraps for closed spline`() {
             let input = [
                 Plane.Point<2>([0, 0]),
                 Plane.Point<2>([10, 10]),
                 Plane.Point<2>([20, 0]),
             ]
-            let open = Plane.Polyline.catmullRom(input, closure: .open, step: 5)
+            let open = Plane.Polyline.spline(input, closure: .open, step: 5)
             #expect(open.first == input.first)
             #expect(open.last == input.last)
             #expect(open.count > input.count)
 
-            let closed = Plane.Polyline.catmullRom(input, closure: .closed, step: 5)
+            let closed = Plane.Polyline.spline(input, closure: .closed, step: 5)
             #expect(closed.count > input.count)
         }
 
