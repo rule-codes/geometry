@@ -168,8 +168,8 @@
             let cy: Point.Component = ellipse.center.y.underlying
             let a: Point.Component = ellipse.semiaxes.major.value
             let b: Point.Component = ellipse.semiaxes.minor.value
-            let cosR: Point.Component = ellipse.rotation.cos.value
-            let sinR: Point.Component = ellipse.rotation.sin.value
+            let cosR: Point.Component = ellipse.orientation.angle.cos.value
+            let sinR: Point.Component = ellipse.orientation.angle.sin.value
 
             func rotated(x: Point.Component, y: Point.Component) -> Point {
                 let rx: Point.Component = x * cosR - y * sinR

@@ -74,14 +74,14 @@
                     .init(
                         center: .init(x: 10, y: 20),
                         semiaxes: .init(major: 8, minor: 5),
-                        rotation: .zero
+                        orientation: .zero
                     )
                 )
                 #expect(ellipse.center.x == 10)
                 #expect(ellipse.center.y == 20)
                 #expect(ellipse.semiaxes.major.value == 8)
                 #expect(ellipse.semiaxes.minor.value == 5)
-                #expect(ellipse.rotation == .zero)
+                #expect(ellipse.orientation.angle == .zero)
             }
 
             @Test
@@ -89,7 +89,7 @@
                 let ellipse: Geometry<Double, Void>.Ellipse = try ellipse(10, 5)
                 #expect(ellipse.center.x == 0)
                 #expect(ellipse.center.y == 0)
-                #expect(ellipse.rotation == .zero)
+                #expect(ellipse.orientation.angle == .zero)
             }
 
             @Test
@@ -110,7 +110,7 @@
                 #expect(ellipse.center.y == 10)
                 #expect(ellipse.semiaxes.major.value == 7)
                 #expect(ellipse.semiaxes.minor.value == 7)
-                #expect(ellipse.rotation == .zero)
+                #expect(ellipse.orientation.angle == .zero)
                 #expect(ellipse.isCircle)
             }
         }
@@ -408,7 +408,7 @@
             func `Rotation`() throws {
                 let ellipse: Geometry<Double, Void>.Ellipse = try ellipse(10, 5)
                 let rotated = try #require(ellipse.rotated(by: .pi.half))
-                #expect(isApprox(rotated.rotation, .pi.half))
+                #expect(isApprox(rotated.orientation.angle, .pi.half))
             }
         }
     }
@@ -443,7 +443,7 @@
                     let arc = Geometry<Double, Void>.Ellipse.Arc(
                         center: .zero,
                         semiaxes: .init(major: 5, minor: 3),
-                        rotation: .zero,
+                        orientation: .zero,
                         start: Angle.Radian.Value(_unchecked: c.start),
                         end: Angle.Radian.Value(_unchecked: c.end)
                     )
@@ -467,7 +467,7 @@
                         to: end,
                         rx: 5,
                         ry: 5,
-                        xAxisRotation: .zero,
+                        xAxisOrientation: .zero,
                         extent: .minor,
                         direction: .positive
                     )
@@ -492,7 +492,7 @@
                         to: end,
                         rx: 10,
                         ry: 10,
-                        xAxisRotation: .zero,
+                        xAxisOrientation: .zero,
                         extent: .minor,
                         direction: .negative
                     )
@@ -503,7 +503,7 @@
                         to: end,
                         rx: 10,
                         ry: 10,
-                        xAxisRotation: .zero,
+                        xAxisOrientation: .zero,
                         extent: .major,
                         direction: .negative
                     )
@@ -526,7 +526,7 @@
                         to: end,
                         rx: 1,
                         ry: 1,
-                        xAxisRotation: .zero,
+                        xAxisOrientation: .zero,
                         extent: .minor,
                         direction: .positive
                     )
@@ -545,7 +545,7 @@
                         to: end,
                         rx: 0,
                         ry: 4,
-                        xAxisRotation: .zero,
+                        xAxisOrientation: .zero,
                         extent: .minor,
                         direction: .positive
                     ) == nil
@@ -555,7 +555,7 @@
                     to: end,
                     rx: 0,
                     ry: 4,
-                    xAxisRotation: .zero,
+                    xAxisOrientation: .zero,
                     extent: .minor,
                     direction: .positive
                 )
@@ -572,7 +572,7 @@
                         to: point,
                         rx: 5,
                         ry: 5,
-                        xAxisRotation: .zero,
+                        xAxisOrientation: .zero,
                         extent: .minor,
                         direction: .positive
                     ) == nil
@@ -588,7 +588,7 @@
                     to: end,
                     rx: 5,
                     ry: 5,
-                    xAxisRotation: .zero,
+                    xAxisOrientation: .zero,
                     extent: .minor,
                     direction: .positive
                 )

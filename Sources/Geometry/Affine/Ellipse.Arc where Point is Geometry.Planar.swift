@@ -23,11 +23,11 @@
         public init?(
             center: Point,
             semiaxes: Ellipse.Semiaxes,
-            rotation: Angle.Radian.Value<Angular>,
+            orientation: Angle.Radian.Value<Angular>,
             start: Angle.Radian.Value<Angular>,
             end: Angle.Radian.Value<Angular>
         ) {
-            guard let ellipse = Ellipse(center: center, semiaxes: semiaxes, rotation: rotation) else { return nil }
+            guard let ellipse = Ellipse(center: center, semiaxes: semiaxes, orientation: orientation) else { return nil }
             do {
                 self.init(ellipse: ellipse, interval: try Angle.Sweep(start: start, amount: end - start))
             } catch {
@@ -42,7 +42,7 @@
         public var semiaxes: Ellipse.Semiaxes { ellipse.semiaxes }
 
         @inlinable
-        public var rotation: Angle.Radian.Value<Angular> { ellipse.rotation }
+        public var orientation: Rotation<2, Angular> { ellipse.orientation }
 
         @inlinable
         public var start: Angle.Radian.Value<Angular> { interval.start }
@@ -88,8 +88,8 @@
             let x = a * cosT.value
             let y = b * sinT.value
 
-            let cosR = rotation.cos
-            let sinR = rotation.sin
+            let cosR = orientation.angle.cos
+            let sinR = orientation.angle.sin
 
             return Point(
                 x: center.x + Point.Plane.Width.quantized(x * cosR.value - y * sinR.value),
@@ -108,8 +108,8 @@
             let dx = -a * sinT.value
             let dy = b * cosT.value
 
-            let cosR = rotation.cos
-            let sinR = rotation.sin
+            let cosR = orientation.angle.cos
+            let sinR = orientation.angle.sin
 
             let sign: Point.Component = sweep.underlying >= 0 ? 1 : -1
 
@@ -160,7 +160,7 @@
 
             let a = semiaxes.major.value
             let b = semiaxes.minor.value
-            let phi = rotation.underlying
+            let phi = orientation.angle.underlying
 
             let tanPhi = Point.Component._tan(phi)
             let xExtremaAngle = Point.Component._atan2(-b * tanPhi, a)
@@ -214,8 +214,8 @@
             let dx = point.x.underlying - center.x.underlying
             let dy = point.y.underlying - center.y.underlying
 
-            let cosR = rotation.cos.value
-            let sinR = rotation.sin.value
+            let cosR = orientation.angle.cos.value
+            let sinR = orientation.angle.sin.value
             let localX = dx * cosR + dy * sinR
             let localY = -dx * sinR + dy * cosR
 
@@ -243,7 +243,7 @@
             to end: Point,
             rx: Point.Plane.Length,
             ry: Point.Plane.Length,
-            xAxisRotation: Angle.Radian.Value<Point.Component>,
+            xAxisOrientation: Angle.Radian.Value<Point.Component>,
             extent: Ellipse.Arc.Extent,
             direction: Direction::Direction
         ) {
@@ -260,7 +260,7 @@
 
             if rxVal == 0 || ryVal == 0 { return nil }
 
-            let phi = xAxisRotation.underlying
+            let phi = xAxisOrientation.underlying
             let cosPhi = Point.Component._cos(phi)
             let sinPhi = Point.Component._sin(phi)
 
@@ -331,7 +331,7 @@
             self.init(
                 center: Point(x: Point.Plane.X.quantized(cx), y: Point.Plane.Y.quantized(cy)),
                 semiaxes: semiaxes,
-                rotation: xAxisRotation,
+                orientation: xAxisOrientation,
                 start: Angle.Radian.Value(_unchecked: startAngleVal),
                 end: Angle.Radian.Value(_unchecked: endAngleVal)
             )
@@ -407,7 +407,7 @@
             return Geometry<Point.Component, Target>.Ellipse.Arc(
                 center: center.planar.transformed(by: map, to: space),
                 semiaxes: semiaxes,
-                rotation: Angle.Radian.Value(_unchecked: outer),
+                orientation: Angle.Radian.Value(_unchecked: outer),
                 start: Angle.Radian.Value(_unchecked: sense * (start.underlying + inner)),
                 end: Angle.Radian.Value(_unchecked: sense * (end.underlying + inner))
             )
@@ -423,8 +423,8 @@
 
         @inlinable
         var frame: (center: (x: Point.Component, y: Point.Component), major: (x: Point.Component, y: Point.Component), minor: (x: Point.Component, y: Point.Component)) {
-            let cosine = Point.Component.cos(rotation.underlying)
-            let sine = Point.Component.sin(rotation.underlying)
+            let cosine = Point.Component.cos(orientation.angle.underlying)
+            let sine = Point.Component.sin(orientation.angle.underlying)
             let a = semiaxes.major.value
             let b = semiaxes.minor.value
             return ((center.x.underlying, center.y.underlying), (a * cosine, a * sine), (-b * sine, b * cosine))

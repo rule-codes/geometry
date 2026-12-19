@@ -25,8 +25,8 @@
         }
 
         @inlinable
-        public init?(center: Point, semiaxes: Semiaxes, rotation: Angle.Radian.Value<Angular>) {
-            guard let orientation = Self.orientation(rotation) else { return nil }
+        public init?(center: Point, semiaxes: Semiaxes, orientation angle: Angle.Radian.Value<Angular>) {
+            guard let orientation = Self.orientation(angle) else { return nil }
             self.init(center: center, semiaxes: semiaxes, orientation: orientation)
         }
 
@@ -36,22 +36,13 @@
         }
 
         @inlinable
-        public static func orientation(_ rotation: Angle.Radian.Value<Angular>) -> Rotation<2, Angular>? {
-            guard rotation.underlying != 0 else { return .identity }
+        public static func orientation(_ angle: Angle.Radian.Value<Angular>) -> Rotation<2, Angular>? {
+            guard angle.underlying != 0 else { return .identity }
             do {
-                return Rotation(try Rotation<2, Angular>.Plane(first: .primary, second: .secondary, angle: rotation))
+                return Rotation(try Rotation<2, Angular>.Plane(first: .primary, second: .secondary, angle: angle))
             } catch {
                 return nil
             }
-        }
-
-        @inlinable
-        public var rotation: Angle.Radian.Value<Angular> {
-            var total: Angular = 0
-            for plane in orientation.planes {
-                total += plane.first.underlying < plane.second.underlying ? plane.angle.underlying : -plane.angle.underlying
-            }
-            return Angle.Radian.Value(_unchecked: total)
         }
 
         @inlinable
@@ -110,7 +101,7 @@
 
         @inlinable
         public func rotated(by angle: Angle.Radian.Value<Angular>) -> Self? {
-            Self(center: center, semiaxes: semiaxes, rotation: rotation + angle)
+            Self(center: center, semiaxes: semiaxes, orientation: orientation.angle + angle)
         }
     }
 
@@ -120,8 +111,8 @@
         @inlinable
         public var foci: (f1: Point, f2: Point) {
             let c = focalDistance.underlying
-            let dx = c * rotation.cos.value
-            let dy = c * rotation.sin.value
+            let dx = c * orientation.angle.cos.value
+            let dy = c * orientation.angle.sin.value
             return (
                 Point(x: center.x - Point.Plane.Width.quantized(dx), y: center.y - Point.Plane.Height.quantized(dy)),
                 Point(x: center.x + Point.Plane.Width.quantized(dx), y: center.y + Point.Plane.Height.quantized(dy))
@@ -137,8 +128,8 @@
         public func point(at t: Angle.Radian.Value<Angular>) -> Point {
             let x = semiaxes.major.value * t.cos.value
             let y = semiaxes.minor.value * t.sin.value
-            let cosR = rotation.cos.value
-            let sinR = rotation.sin.value
+            let cosR = orientation.angle.cos.value
+            let sinR = orientation.angle.sin.value
             return Point(
                 x: Point.Plane.X.quantized(center.x.underlying + x * cosR - y * sinR),
                 y: Point.Plane.Y.quantized(center.y.underlying + x * sinR + y * cosR)
@@ -158,8 +149,8 @@
         public func tangent(at t: Angle.Radian.Value<Angular>) -> Point.Plane.Vector<2> {
             let dx = -semiaxes.major.value * t.sin.value
             let dy = semiaxes.minor.value * t.cos.value
-            let cosR = rotation.cos.value
-            let sinR = rotation.sin.value
+            let cosR = orientation.angle.cos.value
+            let sinR = orientation.angle.sin.value
             return Point.Plane.Vector(
                 dx: Linear<Point.Component, Point.Frame>.Dx.quantized(dx * cosR - dy * sinR),
                 dy: Linear<Point.Component, Point.Frame>.Dy.quantized(dx * sinR + dy * cosR)
@@ -170,8 +161,8 @@
         public func contains(_ point: Point) -> Bool {
             let dx = point.x.underlying - center.x.underlying
             let dy = point.y.underlying - center.y.underlying
-            let cosR = rotation.cos.value
-            let sinR = rotation.sin.value
+            let cosR = orientation.angle.cos.value
+            let sinR = orientation.angle.sin.value
             let localX = dx * cosR + dy * sinR
             let localY = -dx * sinR + dy * cosR
             let a = semiaxes.major.value
@@ -183,8 +174,8 @@
         public var boundingBox: Point.Plane.Rectangle {
             let aSq = semiaxes.major.value * semiaxes.major.value
             let bSq = semiaxes.minor.value * semiaxes.minor.value
-            let cos = rotation.cos.value
-            let sin = rotation.sin.value
+            let cos = orientation.angle.cos.value
+            let sin = orientation.angle.sin.value
             let halfWidth = Point.Plane.Length.quantized((aSq * cos * cos + bSq * sin * sin).squareRoot())
             let halfHeight = Point.Plane.Length.quantized((aSq * sin * sin + bSq * cos * cos).squareRoot())
             return Point.Plane.Rectangle(
@@ -195,5 +186,4 @@
             )
         }
     }
-
 #endif

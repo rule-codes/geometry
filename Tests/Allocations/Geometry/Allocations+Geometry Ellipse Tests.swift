@@ -20,12 +20,12 @@
             Self.record("Ellipse.init(center:semiaxes:)", expected: 0) {
                 Benchmark.consume(G.Ellipse(center: center, semiaxes: semiaxes))
             }
-            Self.record("Ellipse.init(center:semiaxes:rotation:)", expected: 1) {
-                Benchmark.consume(G.Ellipse(center: center, semiaxes: semiaxes, rotation: .pi.half))
+            Self.record("Ellipse.init(center:semiaxes:orientation:)", expected: 1) {
+                Benchmark.consume(G.Ellipse(center: center, semiaxes: semiaxes, orientation: .pi.half))
             }
             Self.record("Ellipse.init(_:)", expected: 0) { Benchmark.consume(G.Ellipse(circle)) }
             Self.record("Ellipse.orientation(_:)", expected: 1) { Benchmark.consume(G.Ellipse.orientation(.pi.half)) }
-            Self.record("Ellipse.rotation", expected: 0) { Benchmark.consume(ellipse.rotation) }
+            Self.record("Ellipse.orientation.angle", expected: 0) { Benchmark.consume(ellipse.orientation.angle) }
             Self.record("Ellipse.axis(_:)", expected: 0) { Benchmark.consume(ellipse.axis(.major)) }
             Self.record("Ellipse.eccentricity", expected: 0) { Benchmark.consume(ellipse.eccentricity) }
             Self.record("Ellipse.focalDistance", expected: 0) { Benchmark.consume(ellipse.focalDistance) }
@@ -53,13 +53,13 @@
             let vector = G.Vector<2>(dx: 1, dy: 2)
             let affine = G.Point<2>.cartesian
             let semiaxes: G.Ellipse.Semiaxes = try .init(major: 3, minor: 2)
-            let arc = try #require(G.Ellipse.Arc(center: center, semiaxes: semiaxes, rotation: .zero, start: .zero, end: .pi.half))
-            Self.record("Ellipse.Arc.init(center:semiaxes:rotation:start:end:)", expected: 0) {
-                Benchmark.consume(G.Ellipse.Arc(center: center, semiaxes: semiaxes, rotation: .zero, start: .zero, end: .pi.half))
+            let arc = try #require(G.Ellipse.Arc(center: center, semiaxes: semiaxes, orientation: .zero, start: .zero, end: .pi.half))
+            Self.record("Ellipse.Arc.init(center:semiaxes:orientation:start:end:)", expected: 0) {
+                Benchmark.consume(G.Ellipse.Arc(center: center, semiaxes: semiaxes, orientation: .zero, start: .zero, end: .pi.half))
             }
             Self.record("Ellipse.Arc.center", expected: 0) { Benchmark.consume(arc.center) }
             Self.record("Ellipse.Arc.semiaxes", expected: 0) { Benchmark.consume(arc.semiaxes) }
-            Self.record("Ellipse.Arc.rotation", expected: 0) { Benchmark.consume(arc.rotation) }
+            Self.record("Ellipse.Arc.orientation.angle", expected: 0) { Benchmark.consume(arc.orientation.angle) }
             Self.record("Ellipse.Arc.start", expected: 0) { Benchmark.consume(arc.start) }
             Self.record("Ellipse.Arc.end", expected: 0) { Benchmark.consume(arc.end) }
             Self.record("Ellipse.Arc.sweep", expected: 0) { Benchmark.consume(arc.sweep) }
@@ -84,10 +84,10 @@
             let map = Matrix<2, 3, Swift.Double>(rows: [[2, 0, 1], [0, 3, -1]])
             let semiaxes: G.Ellipse.Semiaxes = try .init(major: 3, minor: 2)
             let circular = try #require(G.Arc(center: center, radius: 2, start: .zero, end: .pi.half))
-            let arc = try #require(G.Ellipse.Arc(center: center, semiaxes: semiaxes, rotation: .zero, start: .zero, end: .pi.half))
-            Self.record("Ellipse.Arc.init(from:to:rx:ry:xAxisRotation:extent:direction:)", expected: 0) {
+            let arc = try #require(G.Ellipse.Arc(center: center, semiaxes: semiaxes, orientation: .zero, start: .zero, end: .pi.half))
+            Self.record("Ellipse.Arc.init(from:to:rx:ry:xAxisOrientation:extent:direction:)", expected: 0) {
                 Benchmark.consume(
-                    G.Ellipse.Arc(from: center, to: end, rx: 5, ry: 5, xAxisRotation: .zero, extent: .minor, direction: .positive)
+                    G.Ellipse.Arc(from: center, to: end, rx: 5, ry: 5, xAxisOrientation: .zero, extent: .minor, direction: .positive)
                 )
             }
             Self.record("Ellipse.Arc.init(_:)", expected: 0) { Benchmark.consume(G.Ellipse.Arc(circular)) }

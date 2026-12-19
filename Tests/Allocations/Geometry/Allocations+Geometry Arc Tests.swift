@@ -59,7 +59,7 @@
                 G.Ellipse.Arc(
                     center: center,
                     semiaxes: try .init(major: 3, minor: 2),
-                    rotation: .zero,
+                    orientation: .zero,
                     start: .zero,
                     end: .pi.half
                 )

@@ -66,7 +66,7 @@
             to end: Geometry.Point<2>,
             rx: Geometry.Length,
             ry: Geometry.Length,
-            xAxisRotation: Angle.Radian.Value<Scalar>,
+            xAxisOrientation: Angle.Radian.Value<Scalar>,
             extent: Geometry.Ellipse.Arc.Extent,
             direction: Direction::Direction
         ) {
@@ -75,7 +75,7 @@
                 to: end,
                 rx: rx,
                 ry: ry,
-                xAxisRotation: xAxisRotation,
+                xAxisOrientation: xAxisOrientation,
                 extent: extent,
                 direction: direction
             )

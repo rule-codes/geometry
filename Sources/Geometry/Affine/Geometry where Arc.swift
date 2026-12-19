@@ -168,7 +168,7 @@
             let cy = arc.center.y.underlying
             let a = arc.semiaxes.major.value
             let b = arc.semiaxes.minor.value
-            let phi = arc.rotation.underlying
+            let phi = arc.orientation.angle.underlying
             let cosPhi = Scalar._cos(phi)
             let sinPhi = Scalar._sin(phi)
 

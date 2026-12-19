@@ -111,14 +111,14 @@
             let length = G.ArcLength.quantized(2)
             Self.record("Geometry.Path.Segment.start", expected: 0) { Benchmark.consume(segment.start) }
             Self.record("Geometry.Path.Segment.end", expected: 0) { Benchmark.consume(segment.end) }
-            Self.record("Geometry.Path.Segment.init(from:to:rx:ry:xAxisRotation:extent:direction:)", expected: 0) {
+            Self.record("Geometry.Path.Segment.init(from:to:rx:ry:xAxisOrientation:extent:direction:)", expected: 0) {
                 Benchmark.consume(
                     G.Path.Segment(
                         from: origin,
                         to: far,
                         rx: rx,
                         ry: rx,
-                        xAxisRotation: .zero,
+                        xAxisOrientation: .zero,
                         extent: .minor,
                         direction: .positive
                     )
