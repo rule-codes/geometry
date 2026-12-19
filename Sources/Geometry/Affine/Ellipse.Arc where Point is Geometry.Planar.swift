@@ -42,6 +42,9 @@
         public var semiaxes: Ellipse.Semiaxes { ellipse.semiaxes }
 
         @inlinable
+        public func semiaxis(_ axis: Ellipse.Axis) -> Point.Plane.Length { ellipse.semiaxis(axis) }
+
+        @inlinable
         public var orientation: Rotation<2, Angular> { ellipse.orientation }
 
         @inlinable

@@ -31,8 +31,8 @@
             }
         }
 
-        @usableFromInline
-        var measure: Point.Plane.Radius {
+        @inlinable
+        public var measure: Point.Plane.Radius {
             Point.Plane.Radius.quantized(radius.value)
         }
 

@@ -46,6 +46,11 @@
         }
 
         @inlinable
+        public func semiaxis(_ axis: Axis) -> Point.Plane.Length {
+            Point.Plane.Length.quantized(semiaxes.length(axis).value)
+        }
+
+        @inlinable
         public func axis(_ axis: Axis) -> Point.Plane.Length {
             Point.Plane.Length.quantized(semiaxes.length(axis).value * 2)
         }

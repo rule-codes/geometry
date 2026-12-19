@@ -37,8 +37,8 @@
             self.init(center: center, radius: try Magnitude(validating: radius.underlying))
         }
 
-        @usableFromInline
-        var measure: Point.Plane.Radius {
+        @inlinable
+        public var measure: Point.Plane.Radius {
             Point.Plane.Radius(_unchecked: radius.value)
         }
 
