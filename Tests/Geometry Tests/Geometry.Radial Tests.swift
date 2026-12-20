@@ -95,7 +95,7 @@
             #expect(star.scaled(by: Scale(1)).radius(at: Angle.Radian.Value(0.7)) == star.radius(at: Angle.Radian.Value(0.7)))
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `A radial curve is Sendable, so a mixed one can cross into a task`() async {
             let mixed = Geo.Radial(radius: 1).mixed(to: Geo.Radial(radius: 3), at: Scale(0.5))
             async let reach = mixed.radius(at: Angle.Radian.Value(1)).underlying
