@@ -132,7 +132,7 @@ let package = Package(
             name: "Geometry Boundary",
             dependencies: [
                 .target(name: "Geometry"),
-                .product(name: "Boundary", package: "boundary"),
+                .product(name: "Boundary", package: "boundary", condition: .when(traits: ["Boundary"])),
             ]
         ),
         .testTarget(
