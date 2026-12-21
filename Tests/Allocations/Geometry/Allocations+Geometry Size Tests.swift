@@ -35,7 +35,7 @@
             let encoder = JSONEncoder()
             let decoder = JSONDecoder()
             let data = try encoder.encode(size)
-            Self.record("Geometry.Size.init(_:)", expected: 0) {
+            Self.record("Geometry.Size.init(_: InlineArray<N, Scalar>)", expected: 0) {
                 Benchmark.consume(GeometryB.Size<2>([scalar, scalar]))
                 Benchmark.consume(GeometryB.Size<1>(scalar))
             }

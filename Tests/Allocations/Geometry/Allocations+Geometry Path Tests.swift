@@ -17,6 +17,7 @@
             let arc = G.Arc.quadrant(center: origin, radius: radius)!
             let polygon = try G.Polygon(vertices: square)
             let polygons = [polygon]
+            let star = try #require(G.Star(points: 5, outer: radius, inner: G.Radius.quantized(0.5), at: origin))
             let subpath = G.Path.Subpath(start: origin, segments: [], isClosed: false)
             let subpaths = [subpath]
             Self.record("Geometry.Path.init(subpaths:)", expected: 0) { Benchmark.consume(G.Path(subpaths: subpaths)) }
@@ -34,7 +35,9 @@
                     G.Path(rectangle, lowerLeft: radius, lowerRight: radius, upperRight: radius, upperLeft: radius)
                 )
             }
-            Self.record("Geometry.Path.init(_:)", expected: 2) { Benchmark.consume(G.Path(circle)) }
+            Self.record("Geometry.Path.init(_: Geometry.Circle)", expected: 2) { Benchmark.consume(G.Path(circle)) }
+            Self.record("Geometry.Path.init(_: Geometry.Arc)", expected: 2) { Benchmark.consume(G.Path(arc)) }
+            Self.record("Geometry.Path.init(_: Geometry.Star)", expected: 4) { Benchmark.consume(G.Path(star)) }
             Self.record("Geometry.Path.init(sector:)", expected: 2) { Benchmark.consume(G.Path(sector: arc)) }
             Self.record("Geometry.Path.init(_:winding:)", expected: 2) {
                 Benchmark.consume(G.Path(polygons, winding: .counterclockwise))

@@ -18,6 +18,7 @@
             let affine = G.Point<2>.cartesian
             let bezier = G.Bezier.cubic(from: start, control1: control1, control2: control2, to: end)
             let circle = try G.Circle(center: start, radius: 2)
+            let ellipse = G.Ellipse(center: start, semiaxes: try .init(major: 2, minor: 2))
             Self.record("Bezier.linear(from:to:)", expected: 1) { Benchmark.consume(G.Bezier.linear(from: start, to: end)) }
             Self.record("Bezier.quadratic(from:control:to:)", expected: 1) {
                 Benchmark.consume(G.Bezier.quadratic(from: start, control: control1, to: end))
@@ -38,12 +39,17 @@
             }
             Self.record("Bezier.scaled(by:)", expected: 1) { Benchmark.consume(bezier.scaled(by: 2)) }
             Self.record("Bezier.scaled(by:about:)", expected: 1) { Benchmark.consume(bezier.scaled(by: 2, about: end)) }
-            Self.record("Bezier.approximating(_:)", expected: 5) { Benchmark.consume(G.Bezier.approximating(circle)) }
+            Self.record("Bezier.approximating(_: Ball::Ball<Point, Point.Component>)", expected: 5) {
+                Benchmark.consume(G.Bezier.approximating(circle))
+            }
+            Self.record("Bezier.approximating(_: Ellipse::Ellipse<Point, Point.Component, Point.Component>)", expected: 5) {
+                Benchmark.consume(G.Bezier.approximating(ellipse))
+            }
             Self.record("Bezier.transformed(by:to:)", expected: 1) {
                 Benchmark.consume(bezier.transformed(by: map, to: Swift.Int.self))
             }
             Self.record("Bezier.transformed(by:)", expected: 1) { Benchmark.consume(bezier.transformed(by: map)) }
-            Self.record("Geometry.point(of:at:)", expected: 1) { Benchmark.consume(G.point(of: bezier, at: 0.5)) }
+            Self.record("Geometry.point(of: Bezier, at: Scale<1, Scalar>)", expected: 1) { Benchmark.consume(G.point(of: bezier, at: 0.5)) }
             Self.record("Geometry.derivative(of:at:)", expected: 1) { Benchmark.consume(G.derivative(of: bezier, at: 0.5)) }
         }
     }

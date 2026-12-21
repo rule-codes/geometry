@@ -19,8 +19,10 @@
             let point = GeometryB.Point<2>(x: x, y: y)
             let integral = Geometry<Swift.Int, Swift.Int>.Point<2>([1, 2])
             let position = point.position
-            Self.record("Geometry.Point.init(_:)", expected: 0) {
+            Self.record("Geometry.Point.init(_: InlineArray<N, Scalar>)", expected: 0) {
                 Benchmark.consume(GeometryB.Point<2>([1.0, 2.0]))
+            }
+            Self.record("Geometry.Point.init(_: Tagged<Space, Point::Point<N, Scalar>>)", expected: 0) {
                 Benchmark.consume(GeometryB.Point<2>(position))
             }
             Self.record("Geometry.Point.init(_:_:)", expected: 0) {

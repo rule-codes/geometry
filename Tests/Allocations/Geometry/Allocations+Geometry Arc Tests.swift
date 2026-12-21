@@ -32,6 +32,7 @@
             Self.record("Arc.quadrant(center:radius:start:)", expected: 0) {
                 Benchmark.consume(G.Arc.quadrant(center: center, radius: 2))
             }
+            Self.record("Arc.measure", expected: 0) { Benchmark.consume(arc.measure) }
             Self.record("Arc.isCounterClockwise", expected: 0) { Benchmark.consume(arc.isCounterClockwise) }
             Self.record("Arc.isFullCircle", expected: 0) { Benchmark.consume(arc.isFullCircle) }
             Self.record("Arc.point(at:)", expected: 0) { Benchmark.consume(arc.point(at: 0.5)) }
@@ -47,7 +48,7 @@
                 Benchmark.consume(arc.transformed(by: map, to: Swift.Int.self))
             }
             Self.record("Arc.transformed(by:)", expected: 1) { Benchmark.consume(arc.transformed(by: map)) }
-            Self.record("Geometry.bounds(of:)", expected: 0) { Benchmark.consume(G.bounds(of: arc)) }
+            Self.record("Geometry.bounds(of: Arc)", expected: 0) { Benchmark.consume(G.bounds(of: arc)) }
         }
 
         @Test

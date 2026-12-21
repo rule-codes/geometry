@@ -21,16 +21,21 @@
             Self.record("Ball.init(radius:)", expected: 0) {
                 do { Benchmark.consume(try G.Circle(radius: 2)) } catch {}
             }
+            Self.record("Ball.measure", expected: 0) { Benchmark.consume(circle.measure) }
             Self.record("Ball.diameter", expected: 0) { Benchmark.consume(circle.diameter) }
             Self.record("Ball.circumference", expected: 0) { Benchmark.consume(circle.circumference) }
             Self.record("Ball.area", expected: 0) { Benchmark.consume(circle.area) }
             Self.record("Ball.boundingBox", expected: 0) { Benchmark.consume(circle.boundingBox) }
-            Self.record("Ball.contains(_:)", expected: 0) { Benchmark.consume(circle.contains(point)) }
+            Self.record("Ball.contains(_: Point)", expected: 0) { Benchmark.consume(circle.contains(point)) }
+            Self.record("Ball.contains(_: Ball)", expected: 0) { Benchmark.consume(circle.contains(other)) }
             Self.record("Ball.contains(_:boundary:)", expected: 0) {
                 Benchmark.consume(circle.contains(point, boundary: .included))
             }
             Self.record("Ball.intersects(_:)", expected: 0) { Benchmark.consume(circle.intersects(other)) }
-            Self.record("Ball.intersection(with:)", expected: 1) { Benchmark.consume(circle.intersection(with: line)) }
+            Self.record("Ball.intersection(with: Line::Line<Point, Linear<Point.Component, Point.Frame>.Vector<2>>)", expected: 1) {
+                Benchmark.consume(circle.intersection(with: line))
+            }
+            Self.record("Ball.intersection(with: Ball)", expected: 1) { Benchmark.consume(circle.intersection(with: other)) }
             Self.record("Ball.translated(by:using:)", expected: 0) {
                 Benchmark.consume(circle.translated(by: vector, using: affine))
             }
@@ -51,12 +56,16 @@
             let point = G.Point<2>(x: 1, y: 0.5)
             let circle = try G.Circle(center: center, radius: 2)
             let other = try G.Circle(center: G.Point<2>(x: 3, y: 0), radius: 2)
+            let line = try G.Line(point: center, direction: G.Vector<2>(dx: 1, dy: 0))
             let sphere = try G.Sphere(center: G.Point<3>(x: 0, y: 0, z: 0), radius: 2)
-            Self.record("Geometry.area(of:)", expected: 0) { Benchmark.consume(G.area(of: circle)) }
-            Self.record("Geometry.contains(_:point:)", expected: 0) { Benchmark.consume(G.contains(circle, point: point)) }
-            Self.record("Geometry.contains(_:_:)", expected: 0) { Benchmark.consume(G.contains(circle, other)) }
-            Self.record("Geometry.intersects(_:_:)", expected: 0) { Benchmark.consume(G.intersects(circle, other)) }
-            Self.record("Geometry.intersection(_:_:)", expected: 1) { Benchmark.consume(G.intersection(circle, other)) }
+            Self.record("Geometry.area(of: Circle)", expected: 0) { Benchmark.consume(G.area(of: circle)) }
+            Self.record("Geometry.contains(_: Circle, point: Point<2>)", expected: 0) { Benchmark.consume(G.contains(circle, point: point)) }
+            Self.record("Geometry.contains(_: Circle, _: Circle)", expected: 0) { Benchmark.consume(G.contains(circle, other)) }
+            Self.record("Geometry.intersects(_: Circle, _: Circle)", expected: 0) { Benchmark.consume(G.intersects(circle, other)) }
+            Self.record("Geometry.intersection(_: Circle, _: Circle)", expected: 1) { Benchmark.consume(G.intersection(circle, other)) }
+            Self.record("Geometry.area(of: Sphere)", expected: 0) { Benchmark.consume(G.area(of: sphere)) }
+            Self.record("Geometry.bounds(of: Circle)", expected: 0) { Benchmark.consume(G.bounds(of: circle)) }
+            Self.record("Geometry.intersection(_: Circle, _: Line)", expected: 1) { Benchmark.consume(G.intersection(circle, line)) }
             Self.record("Geometry.volume(of:)", expected: 0) { Benchmark.consume(G.volume(of: sphere)) }
         }
     }

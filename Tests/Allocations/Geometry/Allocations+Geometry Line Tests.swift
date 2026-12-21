@@ -46,6 +46,8 @@
             let segment = G.LineSegment(start: start, end: end)
             let line = try G.Line(from: start, to: end)
             let triangle = G.Triangle(a: .init(x: 0, y: -1), b: .init(x: 4, y: -1), c: .init(x: 2, y: 3))
+            let crossing = G.LineSegment(start: G.Point<2>(x: 0, y: 2), end: G.Point<2>(x: 4, y: 0))
+            let otherLine = try G.Line(from: G.Point<2>(x: 0, y: 2), to: G.Point<2>(x: 4, y: 0))
             Self.record("Geometry.vector(of:)", expected: 0) { Benchmark.consume(G.vector(of: segment)) }
             Self.record("Geometry.line(extending:)", expected: 0) {
                 do { Benchmark.consume(try G.line(extending: segment)) } catch {}
@@ -56,7 +58,21 @@
             Self.record("Geometry.intersections(of:with:)", expected: 1) {
                 Benchmark.consume(G.intersections(of: segment, with: triangle))
             }
-            Self.record("Geometry.distance(from:to:)", expected: 0) { Benchmark.consume(G.distance(from: line, to: point)) }
+            Self.record("Geometry.distance(from: Line, to: Point<2>)", expected: 0) {
+                Benchmark.consume(G.distance(from: line, to: point))
+            }
+            Self.record("Geometry.distance(from: LineSegment, to: Point<2>)", expected: 0) {
+                Benchmark.consume(G.distance(from: segment, to: point))
+            }
+            Self.record("Geometry.intersects(_: LineSegment, _: LineSegment)", expected: 0) {
+                Benchmark.consume(G.intersects(segment, crossing))
+            }
+            Self.record("Geometry.intersection(_: LineSegment, _: LineSegment)", expected: 0) {
+                Benchmark.consume(G.intersection(segment, crossing))
+            }
+            Self.record("Geometry.intersection(_: Line, _: Line)", expected: 0) {
+                Benchmark.consume(G.intersection(line, otherLine))
+            }
             Self.record("Geometry.projection(of:onto:)", expected: 0) { Benchmark.consume(G.projection(of: point, onto: line)) }
         }
 
@@ -68,6 +84,9 @@
             let point = G.Point<2>(x: 1, y: 3)
             let ray = try G.Ray(from: origin, through: through)
             let line = try G.Line(from: G.Point<2>(x: 0, y: 2), to: G.Point<2>(x: 4, y: 0))
+            let otherRay = try G.Ray(from: G.Point<2>(x: 0, y: 2), through: G.Point<2>(x: 4, y: 0))
+            let segment = G.LineSegment(start: G.Point<2>(x: 0, y: 2), end: G.Point<2>(x: 4, y: 0))
+            let circle = try G.Circle(center: G.Point<2>(x: 2, y: 1), radius: 2)
             let triangle = G.Triangle(a: .init(x: 1, y: -1), b: .init(x: 4, y: -1), c: .init(x: 2, y: 3))
             Self.record("Ray.init(from:through:)", expected: 0) {
                 do { Benchmark.consume(try G.Ray(from: origin, through: through)) } catch {}
@@ -80,7 +99,17 @@
             Self.record("Ray.contains(_:)", expected: 0) { Benchmark.consume(ray.contains(point)) }
             Self.record("Ray.distance(to:)", expected: 0) { Benchmark.consume(ray.distance(to: point)) }
             Self.record("Ray.closest(to:)", expected: 0) { Benchmark.consume(ray.closest(to: point)) }
-            Self.record("Ray.intersection(with:)", expected: 0) { Benchmark.consume(ray.intersection(with: line)) }
+            Self.record("Ray.intersection(with: Ray)", expected: 0) { Benchmark.consume(ray.intersection(with: otherRay)) }
+            Self.record("Ray.intersection(with: Point.Plane.Line)", expected: 0) { Benchmark.consume(ray.intersection(with: line)) }
+            Self.record("Ray.intersection(with: Segment::Segment<Point>)", expected: 0) {
+                Benchmark.consume(ray.intersection(with: segment))
+            }
+            Self.record("Ray.intersection(with: Ball::Ball<Point, Point.Component>)", expected: 3) {
+                Benchmark.consume(ray.intersection(with: circle))
+            }
+            Self.record("Geometry.point(of: Ray, at: Scale<1, Scalar>)", expected: 0) { Benchmark.consume(G.point(of: ray, at: 0.5)) }
+            Self.record("Geometry.contains(_: Ray, point: Point<2>)", expected: 0) { Benchmark.consume(G.contains(ray, point: point)) }
+            Self.record("Geometry.distance(from: Ray, to: Point<2>)", expected: 0) { Benchmark.consume(G.distance(from: ray, to: point)) }
             Self.record("Ray.intersections(with:)", expected: 1) { Benchmark.consume(ray.intersections(with: triangle)) }
         }
 
@@ -111,9 +140,10 @@
             Self.record("Polygon.scaled(by:)", expected: 1) { Benchmark.consume(polygon.scaled(by: 2)) }
             Self.record("Polygon.scaled(by:about:)", expected: 1) { Benchmark.consume(polygon.scaled(by: 2, about: point)) }
             Self.record("Polygon.triangulate()", expected: 2) { Benchmark.consume(polygon.triangulate()) }
-            Self.record("Geometry.shoelace(of:)", expected: 0) { Benchmark.consume(G.shoelace(of: polygon)) }
-            Self.record("Geometry.perimeter(of:)", expected: 0) { Benchmark.consume(G.perimeter(of: polygon)) }
-            Self.record("Geometry.centroid(of:)", expected: 0) { Benchmark.consume(G.centroid(of: polygon)) }
+            Self.record("Geometry.shoelace(of: Polygon)", expected: 0) { Benchmark.consume(G.shoelace(of: polygon)) }
+            Self.record("Geometry.perimeter(of: Polygon)", expected: 0) { Benchmark.consume(G.perimeter(of: polygon)) }
+            Self.record("Geometry.centroid(of: Polygon)", expected: 0) { Benchmark.consume(G.centroid(of: polygon)) }
+            Self.record("Geometry.area(of: Polygon)", expected: 0) { Benchmark.consume(G.area(of: polygon)) }
             Self.record("Geometry.union(_:_:)", expected: 0) { Benchmark.consume(G.union(rectangle, other)) }
         }
     }

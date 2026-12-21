@@ -26,6 +26,7 @@
             Self.record("Ellipse.init(_:)", expected: 0) { Benchmark.consume(G.Ellipse(circle)) }
             Self.record("Ellipse.orientation(_:)", expected: 1) { Benchmark.consume(G.Ellipse.orientation(.pi.half)) }
             Self.record("Ellipse.orientation.angle", expected: 0) { Benchmark.consume(ellipse.orientation.angle) }
+            Self.record("Ellipse.semiaxis(_:)", expected: 0) { Benchmark.consume(ellipse.semiaxis(.major)) }
             Self.record("Ellipse.axis(_:)", expected: 0) { Benchmark.consume(ellipse.axis(.major)) }
             Self.record("Ellipse.eccentricity", expected: 0) { Benchmark.consume(ellipse.eccentricity) }
             Self.record("Ellipse.focalDistance", expected: 0) { Benchmark.consume(ellipse.focalDistance) }
@@ -43,6 +44,13 @@
             Self.record("Ellipse.tangent(at:)", expected: 0) { Benchmark.consume(ellipse.tangent(at: .pi.half)) }
             Self.record("Ellipse.contains(_:)", expected: 0) { Benchmark.consume(ellipse.contains(point)) }
             Self.record("Ellipse.boundingBox", expected: 0) { Benchmark.consume(ellipse.boundingBox) }
+            Self.record("Geometry.area(of: Ellipse)", expected: 0) { Benchmark.consume(G.area(of: ellipse)) }
+            Self.record("Geometry.contains(_: Ellipse, point: Point<2>)", expected: 0) {
+                Benchmark.consume(G.contains(ellipse, point: point))
+            }
+            Self.record("Geometry.point(of: Ellipse, at: Angle.Radian.Value<Scalar>)", expected: 0) {
+                Benchmark.consume(G.point(of: ellipse, at: .pi.half))
+            }
         }
 
         @Test
@@ -57,6 +65,8 @@
             Self.record("Ellipse.Arc.init(center:semiaxes:orientation:start:end:)", expected: 0) {
                 Benchmark.consume(G.Ellipse.Arc(center: center, semiaxes: semiaxes, orientation: .zero, start: .zero, end: .pi.half))
             }
+            Self.record("Ellipse.Arc.semiaxis(_:)", expected: 0) { Benchmark.consume(arc.semiaxis(.major)) }
+            Self.record("Ellipse.Arc.orientation", expected: 0) { Benchmark.consume(arc.orientation) }
             Self.record("Ellipse.Arc.center", expected: 0) { Benchmark.consume(arc.center) }
             Self.record("Ellipse.Arc.semiaxes", expected: 0) { Benchmark.consume(arc.semiaxes) }
             Self.record("Ellipse.Arc.orientation.angle", expected: 0) { Benchmark.consume(arc.orientation.angle) }

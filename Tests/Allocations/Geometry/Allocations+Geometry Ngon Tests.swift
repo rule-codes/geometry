@@ -35,13 +35,13 @@
             Self.record("Geometry.Ngon.init(vertices:)", expected: 0) {
                 Benchmark.consume(GeometryB.Quadrilateral(vertices: array))
             }
-            Self.record("Geometry.Ngon.regular(sideLength:at:)", expected: 0) {
+            Self.record("Geometry.Ngon.regular(sideLength: Scalar, at: Geometry.Point<2>)", expected: 0) {
                 Benchmark.consume(GeometryB.Hexagon.regular(sideLength: 1.0, at: a))
             }
-            Self.record("Geometry.Ngon.regular(circumradius:at:)", expected: 0) {
+            Self.record("Geometry.Ngon.regular(circumradius: Scalar, at: Geometry.Point<2>)", expected: 0) {
                 Benchmark.consume(GeometryB.Hexagon.regular(circumradius: 1.0, at: a))
             }
-            Self.record("Geometry.Ngon.regular(inradius:at:)", expected: 0) {
+            Self.record("Geometry.Ngon.regular(inradius: Scalar, at: Geometry.Point<2>)", expected: 0) {
                 Benchmark.consume(GeometryB.Hexagon.regular(inradius: 1.0, at: a))
             }
             Self.record("Geometry.Ngon.encode(to:)", expected: 35) {
@@ -101,6 +101,10 @@
             let quad = GeometryB.Quadrilateral(a: a, b: b, c: c, d: d)
             let triangle = GeometryB.Triangle(a: a, b: b, c: c)
             let inside = GeometryB.Point<2>([3.0, 1.0])
+            Self.record("Geometry.area(of: Ngon<N>)", expected: 0) { Benchmark.consume(GeometryB.area(of: quad)) }
+            Self.record("Geometry.shoelace(of: Ngon<N>)", expected: 0) { Benchmark.consume(GeometryB.shoelace(of: quad)) }
+            Self.record("Geometry.perimeter(of: Ngon<N>)", expected: 0) { Benchmark.consume(GeometryB.perimeter(of: quad)) }
+            Self.record("Geometry.centroid(of: Ngon<N>)", expected: 0) { Benchmark.consume(GeometryB.centroid(of: quad)) }
             Self.record("Geometry.Ngon.shoelace", expected: 0) { Benchmark.consume(quad.shoelace) }
             Self.record("Geometry.Ngon.signedArea", expected: 0) { Benchmark.consume(quad.signedArea) }
             Self.record("Geometry.Ngon.area", expected: 0) { Benchmark.consume(quad.area) }
@@ -142,7 +146,7 @@
             Self.record("Geometry.Ngon.point(u:v:w:)", expected: 0) {
                 Benchmark.consume(triangle.point(u: 0.2, v: 0.3, w: 0.5))
             }
-            Self.record("Geometry.Ngon.scaled(by:)", expected: 0) {
+            Self.record("Geometry.Ngon.scaled(by: Scale<1, Scalar>)", expected: 0) {
                 Benchmark.consume(quad.scaled(by: factor))
                 Benchmark.consume(triangle.scaled(by: factor))
             }

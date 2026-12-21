@@ -18,8 +18,10 @@
             let round = GeometryB.Radial(radius: radius)
             let other = GeometryB.Radial(radius: GeometryB.Radius(3.0))
             guard let star = GeometryB.Star(points: 5, outer: radius, inner: GeometryB.Radius(1.0), at: center) else { return }
-            Self.record("Geometry.Radial.init(_:)", expected: 2) {
+            Self.record("Geometry.Radial.init(_: (Angle.Radian.Value<Scalar>) -> Radius)", expected: 1) {
                 Benchmark.consume(GeometryB.Radial { _ in radius })
+            }
+            Self.record("Geometry.Radial.init(_: Geometry.Star)", expected: 1) {
                 Benchmark.consume(GeometryB.Radial(star))
             }
             Self.record("Geometry.Radial.init(radius:)", expected: 1) { Benchmark.consume(GeometryB.Radial(radius: radius)) }
