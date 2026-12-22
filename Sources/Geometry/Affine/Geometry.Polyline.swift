@@ -215,7 +215,8 @@
             points.reserveCapacity(1 + rest.underestimatedCount)
             points.append(first)
             points.append(contentsOf: rest)
-            return point(atShare: share, along: points) ?? first
+            guard let point = point(atShare: share, along: points) else { return first }
+            return point
         }
 
         @inlinable

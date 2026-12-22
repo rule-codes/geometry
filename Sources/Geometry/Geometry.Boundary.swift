@@ -1,6 +1,6 @@
 extension Geometry {
 
-    @frozen public enum Boundary: Sendable, Hashable, CaseIterable {
+    @frozen public enum Boundary: Hashable, CaseIterable {
 
         case included
 

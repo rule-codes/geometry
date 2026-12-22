@@ -96,42 +96,6 @@ public func / <Scalar: FloatingPoint, Space>(
     Scale(lhs.underlying / rhs.underlying)
 }
 
-@_disfavoredOverload
-@inlinable
-public func + <Scalar: AdditiveArithmetic, Space>(
-    lhs: Geometry<Scalar, Space>.Height,
-    rhs: Geometry<Scalar, Space>.Height
-) -> Geometry<Scalar, Space>.Height {
-    Geometry<Scalar, Space>.Height(lhs.underlying + rhs.underlying)
-}
-
-@_disfavoredOverload
-@inlinable
-public func - <Scalar: AdditiveArithmetic, Space>(
-    lhs: Geometry<Scalar, Space>.Height,
-    rhs: Geometry<Scalar, Space>.Height
-) -> Geometry<Scalar, Space>.Height {
-    Geometry<Scalar, Space>.Height(lhs.underlying - rhs.underlying)
-}
-
-@_disfavoredOverload
-@inlinable
-public func + <Scalar: AdditiveArithmetic, Space>(
-    lhs: Geometry<Scalar, Space>.Width,
-    rhs: Geometry<Scalar, Space>.Width
-) -> Geometry<Scalar, Space>.Width {
-    Geometry<Scalar, Space>.Width(lhs.underlying + rhs.underlying)
-}
-
-@_disfavoredOverload
-@inlinable
-public func - <Scalar: AdditiveArithmetic, Space>(
-    lhs: Geometry<Scalar, Space>.Width,
-    rhs: Geometry<Scalar, Space>.Width
-) -> Geometry<Scalar, Space>.Width {
-    Geometry<Scalar, Space>.Width(lhs.underlying - rhs.underlying)
-}
-
 @inlinable
 public func + <Scalar: BinaryFloatingPoint, Space: Quantizable>(
     lhs: Geometry<Scalar, Space>.Height,
@@ -176,28 +140,10 @@ public func * <Scalar: FloatingPoint, Space>(
 @_disfavoredOverload
 @inlinable
 public func * <Scalar: FloatingPoint, Space>(
-    lhs: Scale<1, Scalar>,
-    rhs: Geometry<Scalar, Space>.Height
-) -> Geometry<Scalar, Space>.Height {
-    rhs * lhs
-}
-
-@_disfavoredOverload
-@inlinable
-public func * <Scalar: FloatingPoint, Space>(
     lhs: Geometry<Scalar, Space>.Width,
     rhs: Scale<1, Scalar>
 ) -> Geometry<Scalar, Space>.Width {
     Geometry<Scalar, Space>.Width(lhs.underlying * rhs.value)
-}
-
-@_disfavoredOverload
-@inlinable
-public func * <Scalar: FloatingPoint, Space>(
-    lhs: Scale<1, Scalar>,
-    rhs: Geometry<Scalar, Space>.Width
-) -> Geometry<Scalar, Space>.Width {
-    rhs * lhs
 }
 
 @inlinable
