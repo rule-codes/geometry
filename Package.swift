@@ -136,7 +136,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Geometry Boundary"),
                 .target(name: "Geometry"),
-                .product(name: "Boundary", package: "boundary"),
+                .product(name: "Boundary", package: "boundary", condition: .when(traits: ["Boundary"])),
                 .product(name: "Affine", package: "affine"),
                 .product(name: "Tagged", package: "tagged"),
             ]
