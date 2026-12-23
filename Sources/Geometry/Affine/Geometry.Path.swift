@@ -337,10 +337,7 @@
             let allowance = tolerance.underlying
             guard allowance.isFinite, allowance > 0 else { throw .tolerance }
             let width = stroke.width.underlying
-            guard width.isFinite, width >= 0 else { throw .width }
-            if case .miter(let limit) = stroke.join {
-                guard limit.value.isFinite, limit.value >= 1 else { throw .limit }
-            }
+            try stroke.check()
             var pieces: [Subpath] = []
             guard width > 0 else { return Self(subpaths: pieces) }
             for subpath in subpaths {

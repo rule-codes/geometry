@@ -9,6 +9,8 @@
             case width
 
             case limit
+
+            case coordinate
         }
     }
 #endif

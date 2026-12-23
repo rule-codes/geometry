@@ -348,7 +348,20 @@
                 let gap = (x: first.x - last.x, y: first.y - last.y)
                 if !((gap.x * gap.x + gap.y * gap.y).squareRoot() > tolerance) { vertices.removeLast() }
             }
+            Self.outline(vertices, isClosed: isClosed, stroke, right: half, left: half, into: &pieces)
+        }
+
+        @inlinable
+        static func outline(
+            _ vertices: [(x: Scalar, y: Scalar, smooth: Bool)],
+            isClosed: Bool,
+            _ stroke: Geometry.Path.Stroke,
+            right: Scalar,
+            left: Scalar,
+            into pieces: inout [Self]
+        ) {
             guard let first = vertices.first, let last = vertices.last else { return }
+            let half = Swift.max(right, left)
 
             guard vertices.count > 1 else {
                 switch stroke.cap {
@@ -380,11 +393,12 @@
                 let gap = (x: to.x - from.x, y: to.y - from.y)
                 let length = (gap.x * gap.x + gap.y * gap.y).squareRoot()
                 directions.append((gap.x / length, gap.y / length))
-                let offset = (x: -gap.y / length * half, y: gap.x / length * half)
+                let outer = (x: -gap.y / length * right, y: gap.x / length * right)
+                let inner = (x: -gap.y / length * left, y: gap.x / length * left)
                 pieces.append(
                     Self.ring([
-                        (from.x - offset.x, from.y - offset.y), (to.x - offset.x, to.y - offset.y),
-                        (to.x + offset.x, to.y + offset.y), (from.x + offset.x, from.y + offset.y),
+                        (from.x - outer.x, from.y - outer.y), (to.x - outer.x, to.y - outer.y),
+                        (to.x + inner.x, to.y + inner.y), (from.x + inner.x, from.y + inner.y),
                     ])
                 )
             }
@@ -397,7 +411,7 @@
                 let cross = incoming.x * outgoing.y - incoming.y * outgoing.x
                 let dot = incoming.x * outgoing.x + incoming.y * outgoing.y
                 let turn = Scalar.atan2(cross, dot)
-                guard turn != 0 else { continue }
+                guard turn != 0, (turn > 0 ? right : left) > 0 else { continue }
                 let side: Scalar = turn > 0 ? -1 : 1
                 let before = (x: -incoming.y * side, y: incoming.x * side)
                 let after = (x: -outgoing.y * side, y: outgoing.x * side)

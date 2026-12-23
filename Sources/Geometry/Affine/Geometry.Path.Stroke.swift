@@ -22,4 +22,15 @@
     extension Geometry.Path.Stroke: Sendable where Scalar: Sendable {}
     extension Geometry.Path.Stroke: Equatable where Scalar: Equatable {}
     extension Geometry.Path.Stroke: Hashable where Scalar: Hashable {}
+
+    extension Geometry.Path.Stroke {
+
+        @inlinable
+        func check() throws(Geometry.Path.Error) {
+            guard width.underlying.isFinite, width.underlying >= 0 else { throw .width }
+            if case .miter(let limit) = join {
+                guard limit.value.isFinite, limit.value >= 1 else { throw .limit }
+            }
+        }
+    }
 #endif
