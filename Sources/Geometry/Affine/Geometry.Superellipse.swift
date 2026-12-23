@@ -70,12 +70,12 @@
                 }
                 for step in 0...count {
                     let angle = (Scalar(quarter) + Scalar(step) / Scalar(count)) * Scalar.pi / 2
-                    let c = Scalar.cos(angle)
-                    let s = Scalar.sin(angle)
+                    let c = Scalar._cos(angle)
+                    let s = Scalar._sin(angle)
                     let (ac, as_) = (abs(c), abs(s))
                     let largest = Swift.max(ac, as_)
-                    func power(_ value: Scalar) -> Scalar { value > 0 ? Scalar.exp(n * Scalar.log(value / largest)) : 0 }
-                    let norm = largest * Scalar.exp(Scalar.log(power(ac) + power(as_)) / n)
+                    func power(_ value: Scalar) -> Scalar { value > 0 ? Scalar._exp(n * Scalar._log(value / largest)) : 0 }
+                    let norm = largest * Scalar._exp(Scalar._log(power(ac) + power(as_)) / n)
                     points.append(at(x + round * c / norm, y + round * s / norm))
                 }
             }

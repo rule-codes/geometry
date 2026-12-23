@@ -137,6 +137,19 @@
             #expect(sample.distance == 1)
         }
 
+        @Test func `a superellipse path has the same bits on every platform`() {
+            var digest: UInt64 = 0xCBF2_9CE4_8422_2325
+            for exponent in [2.5, 3, 4, 5, 7] {
+                let shape = Geo.Superellipse(.init(llx: 10, lly: 10, urx: 410, ury: 310), radius: 140, exponent: exponent)
+                for case .line(let line) in Geo.Path(shape, tolerance: .quantized(0.001)).subpaths.flatMap(\.segments) {
+                    for value in [line.start.x.underlying, line.start.y.underlying] {
+                        digest = (digest ^ value.bitPattern) &* 0x100_0000_01B3
+                    }
+                }
+            }
+            #expect(digest == 15_818_533_979_711_665_936)
+        }
+
         @Test func `a superellipse rim rises from nothing to the full thickness`() {
             typealias Shape = Geo.Superellipse
             #expect(Shape.height(0, thickness: 2, rim: 1, exponent: 2) == 0)
