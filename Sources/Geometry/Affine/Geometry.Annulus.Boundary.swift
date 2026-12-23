@@ -1,7 +1,7 @@
 #if Affine
     extension Geometry.Annulus {
 
-        @frozen public enum Boundary: Sendable, Hashable, CaseIterable {
+        @frozen public enum Boundary: Hashable, CaseIterable {
 
             case inner
 
