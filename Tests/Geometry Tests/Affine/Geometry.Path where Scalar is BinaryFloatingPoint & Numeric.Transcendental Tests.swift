@@ -66,7 +66,7 @@
             let union = try one.union(two, rule: rule, tolerance: fine)
             let intersection = try one.intersection(two, rule: rule, tolerance: fine)
             let less = try one.subtracting(two, rule: rule, tolerance: fine)
-            let difference = try one.symmetricDifference(two, rule: rule, tolerance: fine)
+            let difference = try one.difference(symmetric: two, rule: rule, tolerance: fine)
             let first = area(try one.simplified(rule: rule, tolerance: fine))
             let second = area(try two.simplified(rule: rule, tolerance: fine))
             #expect(first > 0 && second > 0)
@@ -94,7 +94,7 @@
             }
             let one = try #require(Narrow.Path.polygon(vertices: points(14)))
             let two = try #require(Narrow.Path.polygon(vertices: points(14)))
-            let result = try one.symmetricDifference(two, rule: .evenodd, tolerance: .quantized(1e-3))
+            let result = try one.difference(symmetric: two, rule: .evenodd, tolerance: .quantized(1e-3))
             let loops = result.subpaths.map { corners($0) }
             func side(_ a: (x: Double, y: Double), _ b: (x: Double, y: Double), _ c: (x: Double, y: Double)) -> Double {
                 let turn = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
@@ -160,7 +160,7 @@
             #expect(try one.union(back, rule: .nonzero, tolerance: fine) == one)
             #expect(try one.intersection(back, rule: .evenodd, tolerance: fine) == one)
             #expect(try one.subtracting(back, rule: .nonzero, tolerance: fine).isEmpty)
-            #expect(try one.symmetricDifference(back, rule: .nonzero, tolerance: fine).isEmpty)
+            #expect(try one.difference(symmetric: back, rule: .nonzero, tolerance: fine).isEmpty)
         }
 
         @Test

@@ -63,8 +63,8 @@
         }
 
         @inlinable
-        public func symmetricDifference(
-            _ other: Self,
+        public func difference(
+            symmetric other: Self,
             rule: Direction::Direction.Winding.Rule,
             tolerance: Geometry.Length
         ) throws(Error) -> Self {
