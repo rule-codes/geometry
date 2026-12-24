@@ -10,7 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/geometry", branch: "main")`
 - `.product(name: "Geometry", package: "geometry")`
-- `.product(name: "Geometry Boundary", package: "geometry")`
+- `.product(name: "Geometry Boundary", package: "geometry")`, which needs `traits: ["Boundary"]` on the `.package` line
 
 ## Products
 
