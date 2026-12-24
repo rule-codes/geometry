@@ -124,7 +124,7 @@
         func `Regions that share an edge join into one loop and have no intersection`() throws {
             let (left, right) = (path(box(0, 0, 2, 2)), path(box(2, 0, 5, 2)))
             #expect(try left.union(right, rule: .nonzero, tolerance: fine) == path(box(0, 0, 5, 2)))
-            #expect(try left.intersection(right, rule: .nonzero, tolerance: fine).isEmpty)
+            #expect(try left.intersection(right, rule: .nonzero, tolerance: fine) == Geo.Path(subpaths: []))
             #expect(try left.subtracting(right, rule: .nonzero, tolerance: fine) == left)
         }
 
@@ -143,14 +143,14 @@
             let union = try one.union(two, rule: .nonzero, tolerance: fine)
             #expect(union.subpaths.count == 1)
             #expect(close(area(union), 0.9))
-            #expect(try one.intersection(two, rule: .nonzero, tolerance: fine).isEmpty)
+            #expect(try one.intersection(two, rule: .nonzero, tolerance: fine) == Geo.Path(subpaths: []))
         }
 
         @Test
         func `Regions that share a corner stay two loops`() throws {
             let (one, two) = (path(box(0, 0, 1, 1)), path(box(1, 1, 2, 2)))
             #expect(try one.union(two, rule: .nonzero, tolerance: fine) == path(box(0, 0, 1, 1), box(1, 1, 2, 2)))
-            #expect(try one.intersection(two, rule: .nonzero, tolerance: fine).isEmpty)
+            #expect(try one.intersection(two, rule: .nonzero, tolerance: fine) == Geo.Path(subpaths: []))
         }
 
         @Test
@@ -188,7 +188,7 @@
         func `Regions apart have an empty intersection, and nothing with nothing is empty`() throws {
             let (one, two) = (path(box(0, 0, 1, 1)), path(box(3, 3, 4, 4)))
             let none = Geo.Path(subpaths: [])
-            #expect(try one.intersection(two, rule: .nonzero, tolerance: fine).isEmpty)
+            #expect(try one.intersection(two, rule: .nonzero, tolerance: fine) == none)
             #expect(try areas(one.union(two, rule: .nonzero, tolerance: fine)) == [1, 1])
             #expect(try none.union(none, rule: .nonzero, tolerance: fine).isEmpty)
             #expect(try one.union(none, rule: .nonzero, tolerance: fine) == one)
