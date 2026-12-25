@@ -64,7 +64,7 @@
                 Benchmark.consume(path.transformed(by: map, to: Swift.Int.self))
             }
             Self.record("Geometry.Path.transformed(by:)", expected: 2) { Benchmark.consume(path.transformed(by: map)) }
-            Self.record("Geometry.Path.flattened(tolerance:)", expected: 7) {
+            Self.record("Geometry.Path.flattened(tolerance:)", expected: 2) {
                 do { Benchmark.consume(try path.flattened(tolerance: tolerance)) } catch {}
             }
             Self.record("Geometry.Path.winding(around:)", expected: 0) { Benchmark.consume(path.winding(around: inside)) }
@@ -74,7 +74,7 @@
             Self.record("Geometry.Path.lattice(spacing:rule:place:)", expected: 5) {
                 Benchmark.consume(straight.lattice(spacing: 2, rule: .nonzero))
             }
-            Self.record("Geometry.Path.stroked(_:tolerance:)", expected: 39) {
+            Self.record("Geometry.Path.stroked(_:tolerance:)", expected: 36) {
                 do { Benchmark.consume(try straight.stroked(stroke, tolerance: tolerance)) } catch {}
             }
             Self.record("Geometry.Path.trimmed(to:)", expected: 3) { Benchmark.consume(path.trimmed(to: share)) }

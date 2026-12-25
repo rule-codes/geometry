@@ -18,7 +18,7 @@
             let gradient = Vector<2, Swift.Double>(x: 1, y: 0)
             let sample = Sample(distance: 1, gradient: gradient)
             let other = Sample(distance: 1.5, gradient: Vector<2, Swift.Double>(x: 0, y: 1))
-            Self.record("Geometry.Region.init(_:tolerance:)", expected: 6) {
+            Self.record("Geometry.Region.init(_:tolerance:)", expected: 2) {
                 do { Benchmark.consume(try G.Region(path, tolerance: tolerance)) } catch {}
             }
             Self.record("Geometry.Region.capsule(_:)", expected: 0) { Benchmark.consume(G.Region.capsule(rectangle)) }

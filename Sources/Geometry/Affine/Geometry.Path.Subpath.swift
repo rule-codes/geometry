@@ -113,14 +113,45 @@
     extension Geometry.Path.Subpath where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
         @inlinable
+        func steps(tolerance: Scalar) -> Int {
+            var total = 0
+            for segment in segments {
+                switch segment {
+                case .line, .bezier:
+                    total += 1
+
+                case .arc(let arc):
+                    total += Geometry.Ellipse.Arc(arc).steps(tolerance: tolerance) ?? 0
+
+                case .ellipticalArc(let arc):
+                    total += arc.steps(tolerance: tolerance) ?? 0
+                }
+            }
+            return total
+        }
+
+        @inlinable
         func polyline(tolerance: Scalar) -> [(x: Scalar, y: Scalar, smooth: Bool)] {
-            var result: [(x: Scalar, y: Scalar, smooth: Bool)] = [(start[0], start[1], false)]
+            var result: [(x: Scalar, y: Scalar, smooth: Bool)] = []
+            result.reserveCapacity(steps(tolerance: tolerance) + 1)
+            result.append((start[0], start[1], false))
+            vertices(tolerance: tolerance) { result.append($0) }
+            return result
+        }
+
+        @inlinable
+        func vertices(tolerance: Scalar, _ visit: ((x: Scalar, y: Scalar, smooth: Bool)) -> Void) {
+            var last = (x: start[0], y: start[1])
+
+            func add(_ vertex: (x: Scalar, y: Scalar, smooth: Bool)) {
+                last = (vertex.x, vertex.y)
+                visit(vertex)
+            }
 
             func bridge(to point: (x: Scalar, y: Scalar)) {
-                guard let last = result.last else { return }
                 let gap = (x: point.x - last.x, y: point.y - last.y)
                 if (gap.x * gap.x + gap.y * gap.y).squareRoot() > tolerance {
-                    result.append((point.x, point.y, false))
+                    add((point.x, point.y, false))
                 }
             }
 
@@ -141,27 +172,27 @@
                 var step = 1
                 while step < steps {
                     let inside = point(at: start + sweep * Scalar(step) / Scalar(steps))
-                    result.append((inside.x, inside.y, true))
+                    add((inside.x, inside.y, true))
                     step += 1
                 }
                 let end = point(at: arc.end.underlying)
-                result.append((end.x, end.y, false))
+                add((end.x, end.y, false))
             }
 
             for segment in segments {
                 switch segment {
                 case .line(let line):
                     bridge(to: (line.start[0], line.start[1]))
-                    result.append((line.end[0], line.end[1], false))
+                    add((line.end[0], line.end[1], false))
 
                 case .bezier(let bezier):
                     let points = bezier.controlPoints.map { (x: $0[0], y: $0[1]) }
-                    guard points.count > 1, let first = points.first, let last = points.last else { continue }
+                    guard points.count > 1, let first = points.first, let end = points.last else { continue }
                     bridge(to: first)
                     if points.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) {
-                        Geometry.Bezier.flatten(points, tolerance: tolerance, depth: 16, into: &result)
+                        Geometry.Bezier.flatten(points, tolerance: tolerance, depth: 16, into: visit)
                     }
-                    result.append((last.x, last.y, false))
+                    add((end.x, end.y, false))
 
                 case .arc(let arc):
                     run(along: Geometry.Ellipse.Arc(arc))
@@ -170,16 +201,14 @@
                     run(along: arc)
                 }
             }
-            return result
         }
 
         @inlinable
         func flattened(tolerance: Scalar) -> Self {
-            let vertices = polyline(tolerance: tolerance)
             var lines: [Geometry.Path.Segment] = []
-            lines.reserveCapacity(Swift.max(vertices.endIndex - 1, 0))
+            lines.reserveCapacity(steps(tolerance: tolerance))
             var previous = start
-            for vertex in vertices.dropFirst() {
+            vertices(tolerance: tolerance) { vertex in
                 let next = Geometry.Point<2>([vertex.x, vertex.y])
                 lines.append(.line(.init(start: previous, end: next)))
                 previous = next

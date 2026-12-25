@@ -237,7 +237,7 @@
             _ points: [(x: Point.Component, y: Point.Component)],
             tolerance: Point.Component,
             depth: Int,
-            into result: inout [(x: Point.Component, y: Point.Component, smooth: Bool)]
+            into visit: ((x: Point.Component, y: Point.Component, smooth: Bool)) -> Void
         ) {
             guard depth > 0, let first = points.first, let last = points.last else { return }
             let chord = (x: last.x - first.x, y: last.y - first.y)
@@ -254,9 +254,9 @@
             }
             if flat { return }
             let halves = halves(points)
-            flatten(halves.left, tolerance: tolerance, depth: depth - 1, into: &result)
-            if let middle = halves.left.last { result.append((middle.x, middle.y, true)) }
-            flatten(halves.right, tolerance: tolerance, depth: depth - 1, into: &result)
+            flatten(halves.left, tolerance: tolerance, depth: depth - 1, into: visit)
+            if let middle = halves.left.last { visit((middle.x, middle.y, true)) }
+            flatten(halves.right, tolerance: tolerance, depth: depth - 1, into: visit)
         }
 
         @inlinable
