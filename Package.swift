@@ -55,6 +55,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/size", branch: "main"),
         .package(url: "https://github.com/rule-codes/magnitude", branch: "main"),
         .package(url: "https://github.com/rule-codes/angle", branch: "main"),
+        .package(url: "https://github.com/rule-codes/rotation", branch: "main"),
         .package(url: "https://github.com/rule-codes/trigonometry", branch: "main"),
         .package(url: "https://github.com/rule-codes/numeric", branch: "main"),
         .package(url: "https://github.com/rule-codes/matrix", branch: "main"),
@@ -89,6 +90,7 @@ let package = Package(
                 .product(name: "Size", package: "size"),
                 .product(name: "Magnitude", package: "magnitude"),
                 .product(name: "Angle", package: "angle"),
+                .product(name: "Rotation", package: "rotation"),
                 .product(name: "Trigonometry", package: "trigonometry"),
                 .product(name: "Numeric", package: "numeric"),
                 .product(name: "Matrix", package: "matrix"),
@@ -121,6 +123,7 @@ let package = Package(
                 .product(name: "Matrix", package: "matrix"),
                 .product(name: "Direction", package: "direction"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
             ],
             path: "Tests/Geometry Tests"
         ),
