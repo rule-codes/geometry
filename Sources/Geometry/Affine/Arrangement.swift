@@ -6,6 +6,7 @@
         var strands: [Strand] = []
         var smooth: Set<Node> = []
         var held: [Node: Node] = [:]
+        var moved: [Node: Node] = [:]
 
         @usableFromInline
         init() {}
@@ -14,17 +15,15 @@
     extension Arrangement {
 
         mutating func hold(_ node: Node) -> Node {
-            if let known = held[node] { return known }
-            for x in (node.x - 1)...(node.x + 1) {
-                for y in (node.y - 1)...(node.y + 1) {
-                    let near = Node(x: x, y: y)
-                    if held[near] == near {
-                        held[node] = near
-                        return near
-                    }
-                }
+            if !moved.isEmpty, let known = moved[node] { return known }
+            let (column, row) = (node.x >> 1, node.y >> 1)
+            let (beside, over) = (node.x & 1 == 0 ? column - 1 : column + 1, node.y & 1 == 0 ? row - 1 : row + 1)
+            for cell in [Node(x: column, y: row), Node(x: beside, y: row), Node(x: column, y: over), Node(x: beside, y: over)] {
+                guard let near = held[cell], abs(near.x - node.x) <= 1, abs(near.y - node.y) <= 1 else { continue }
+                if near != node { moved[node] = near }
+                return near
             }
-            held[node] = node
+            held[Node(x: column, y: row)] = node
             return node
         }
 
@@ -45,9 +44,12 @@
         }
 
         @usableFromInline
-        func loops(where filled: (SIMD2<Int>) -> Bool) -> [[Corner]] {
-            let edges = noded()
-            let sides = boundary(of: edges, where: filled)
+        func loops<Failure: Swift::Error>(
+            where filled: (SIMD2<Int>) -> Bool,
+            check: () throws(Failure) -> Void
+        ) throws(Failure) -> [[Corner]] {
+            let edges = try noded(check)
+            let sides = try boundary(of: edges, where: filled, check: check)
             var degrees: [Node: Int] = [:]
             if !smooth.isEmpty {
                 for edge in edges {
@@ -96,12 +98,13 @@
             return side(right, top) > 0 && side(left, bottom) <= 0
         }
 
-        func noded() -> [Strand] {
+        func noded<Failure: Swift::Error>(_ check: () throws(Failure) -> Void) throws(Failure) -> [Strand] {
             let strands = self.strands.sorted { $0.low < $1.low }
             var nodes: [Node] = []
             nodes.reserveCapacity(2 * strands.count)
             var active: [Strand] = []
             for strand in strands {
+                try check()
                 nodes.append(strand.low)
                 nodes.append(strand.high)
                 active.removeAll { $0.high.x < strand.low.x }
@@ -116,6 +119,7 @@
             var pieces: [Strand] = []
             pieces.reserveCapacity(strands.count)
             for strand in strands {
+                try check()
                 var stops: [Node] = []
                 var index = Self.first(in: nodes) { $0.x >= strand.low.x - 1 }
                 while index < nodes.endIndex, nodes[index].x <= strand.high.x + 1 {
@@ -143,13 +147,18 @@
             return edges
         }
 
-        func boundary(of noded: [Strand], where filled: (SIMD2<Int>) -> Bool) -> [(from: Node, to: Node)] {
+        func boundary<Failure: Swift::Error>(
+            of noded: [Strand],
+            where filled: (SIMD2<Int>) -> Bool,
+            check: () throws(Failure) -> Void
+        ) throws(Failure) -> [(from: Node, to: Node)] {
             let edges = noded.sorted { $0.low != $1.low ? $0.low < $1.low : $0.run.cross($1.run) > 0 }
             var sides: [(from: Node, to: Node)] = []
             var above = [SIMD2<Int>](repeating: .zero, count: edges.count)
             var status: [Int] = []
             var next = edges.startIndex
             for node in Self.distinct(edges.flatMap { [$0.low, $0.high] }) {
+                try check()
                 let position = Self.first(in: status) { edges[$0].run.cross(node - edges[$0].low) <= 0 }
                 var end = position
                 while end < status.endIndex, edges[status[end]].high == node { end += 1 }
@@ -243,16 +252,29 @@
         }
 
         static func canonical(_ loop: [Node]) -> [Node] {
-            guard let start = loop.indices.min(by: { loop[$0] < loop[$1] }) else { return loop }
+            func reach(_ node: Node) -> Int128 { (node - loop[0]).dot(node - loop[0]) }
+            guard let start = loop.indices.max(by: { reach(loop[$0]) < reach(loop[$1]) }) else { return loop }
             var corners: [Node] = []
             corners.reserveCapacity(loop.count)
             corners.append(loop[start])
-            for offset in 1..<loop.count {
-                let node = loop[(start + offset) % loop.count]
-                let next = loop[(start + offset + 1) % loop.count]
-                if (node - corners[corners.endIndex - 1]).cross(next - node) != 0 { corners.append(node) }
+            var passed = start + 1
+            for index in (start + 1)..<(start + loop.count) {
+                let next = loop[(index + 1) % loop.count]
+                let straight = (passed...index).allSatisfy { isStraight(corners[corners.endIndex - 1], loop[$0 % loop.count], next) }
+                if !straight {
+                    corners.append(loop[index % loop.count])
+                    passed = index + 1
+                }
             }
-            return corners
+            guard let first = corners.indices.min(by: { corners[$0] < corners[$1] }) else { return corners }
+            return Array(corners[first...] + corners[..<first])
+        }
+
+        static func isStraight(_ one: Node, _ middle: Node, _ two: Node) -> Bool {
+            let run = two - one
+            let turn = (middle - one).cross(run)
+            guard turn != 0 else { return true }
+            return abs(turn) <= 2 * Int128(max(abs(run.x), abs(run.y))) && (middle - one).dot(two - middle) > 0
         }
 
         static func distinct(_ nodes: [Node]) -> [Node] {

@@ -355,6 +355,152 @@
         }
 
         @inlinable
+        static func corner(
+            _ vertex: (x: Scalar, y: Scalar, smooth: Bool),
+            _ incoming: (x: Scalar, y: Scalar),
+            _ outgoing: (x: Scalar, y: Scalar),
+            outward side: Scalar,
+            half: Scalar,
+            join: Geometry.Path.Stroke.Join,
+            cut: Geometry.Path.Stroke.Cut
+        ) -> [(x: Scalar, y: Scalar)] {
+            let before = (x: -incoming.y * side, y: incoming.x * side)
+            let after = (x: -outgoing.y * side, y: outgoing.x * side)
+            let one = (x: vertex.x + before.x * half, y: vertex.y + before.y * half)
+            let two = (x: vertex.x + after.x * half, y: vertex.y + after.y * half)
+            guard case .miter(let limit) = join else { return [one, two] }
+            let dot = incoming.x * outgoing.x + incoming.y * outgoing.y
+            if limit.value * ((1 + dot) / 2).squareRoot() >= 1 {
+                let reach = half / (1 + dot)
+                return [one, (vertex.x + (before.x + after.x) * reach, vertex.y + (before.y + after.y) * reach), two]
+            }
+            guard cut == .tangent else { return [one, two] }
+            let quarter = Scalar.atan2(abs(incoming.x * outgoing.y - incoming.y * outgoing.x), dot) / 4
+            let advance = half * Scalar.sin(quarter) / Scalar.cos(quarter)
+            return [
+                one,
+                (one.x + incoming.x * advance, one.y + incoming.y * advance),
+                (two.x - outgoing.x * advance, two.y - outgoing.y * advance),
+                two,
+            ]
+        }
+
+        @inlinable
+        static func convex(
+            _ ring: [(x: Scalar, y: Scalar, smooth: Bool)],
+            left shift: Scalar,
+            _ stroke: Geometry.Path.Stroke
+        ) -> [(x: Scalar, y: Scalar, smooth: Bool)]? {
+            func turn(_ one: Int, _ two: Int, _ three: Int) -> Scalar {
+                let (a, b, c) = (ring[one], ring[two], ring[three])
+                return (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x)
+            }
+            var count = ring.count
+            while count > 1, ring[count - 1].x == ring[0].x, ring[count - 1].y == ring[0].y { count -= 1 }
+            guard count > 2, shift > 0 || (shift < 0 && !ring.contains(where: { $0.smooth })) else { return nil }
+            let isReversed = turn(count - 1, 0, 1) < 0
+            for index in 0..<count {
+                let local = turn((index + count - 1) % count, index, (index + 1) % count)
+                let wide = index > 0 && index < count - 1 ? turn(0, index, index + 1) : local
+                guard isReversed ? local < 0 && wide < 0 : local > 0 && wide > 0 else { return nil }
+            }
+            if case .round = stroke.join, shift < 0 { return nil }
+            func place(_ index: Int) -> (x: Scalar, y: Scalar, smooth: Bool) {
+                ring[isReversed ? count - 1 - index % count : index % count]
+            }
+            let directions = (0..<count).map { index in
+                let (from, to) = (place(index), place(index + 1))
+                let gap = (x: to.x - from.x, y: to.y - from.y)
+                let length = (gap.x * gap.x + gap.y * gap.y).squareRoot()
+                return (x: gap.x / length, y: gap.y / length)
+            }
+            var result: [(x: Scalar, y: Scalar, smooth: Bool)] = []
+            result.reserveCapacity(shift > 0 ? count : 2 * count)
+            for index in 0..<count {
+                let (vertex, incoming, outgoing) = (place(index), directions[(index + count - 1) % count], directions[index])
+                if shift < 0 {
+                    let corners = corner(vertex, incoming, outgoing, outward: -1, half: -shift, join: stroke.join, cut: stroke.cut)
+                    let ends = corners.count == 2 ? corners[...] : corners.dropFirst().dropLast()
+                    for corner in ends { result.append((corner.x, corner.y, false)) }
+                } else {
+                    let reach = shift / (1 + incoming.x * outgoing.x + incoming.y * outgoing.y)
+                    result.append(
+                        (vertex.x - (incoming.y + outgoing.y) * reach, vertex.y + (incoming.x + outgoing.x) * reach, vertex.smooth)
+                    )
+                }
+            }
+            if shift > 0 {
+                for index in 0..<count {
+                    let (from, to) = (result[index], result[(index + 1) % count])
+                    guard (to.x - from.x) * directions[index].x + (to.y - from.y) * directions[index].y > 0 else { return nil }
+                }
+            }
+            guard let first = result.indices.min(by: { (result[$0].x, result[$0].y) < (result[$1].x, result[$1].y) }) else { return nil }
+            return Array(result[first...] + result[..<first])
+        }
+
+        @inlinable
+        static func moved(
+            _ loop: [(x: Scalar, y: Scalar, smooth: Bool)],
+            left shift: Scalar,
+            _ stroke: Geometry.Path.Stroke
+        ) -> Self {
+            let count = loop.count
+            let half = abs(shift)
+            let side: Scalar = shift < 0 ? -1 : 1
+            let directions = loop.indices.map { index in
+                let (from, to) = (loop[index], loop[(index + 1) % count])
+                let gap = (x: to.x - from.x, y: to.y - from.y)
+                let length = (gap.x * gap.x + gap.y * gap.y).squareRoot()
+                return (x: gap.x / length, y: gap.y / length)
+            }
+            let first = directions[count - 1]
+            let start = Geometry.Point<2>([loop[0].x - first.y * shift, loop[0].y + first.x * shift])
+            var pen = start
+            var segments: [Geometry.Path.Segment] = []
+            segments.reserveCapacity(4 * count)
+            func line(to place: (x: Scalar, y: Scalar)) {
+                let point = Geometry.Point<2>([place.x, place.y])
+                segments.append(.line(.init(start: pen, end: point)))
+                pen = point
+            }
+            for index in loop.indices {
+                let vertex = loop[index]
+                let (incoming, outgoing) = (directions[(index + count - 1) % count], directions[index])
+                let turn = Scalar.atan2(
+                    incoming.x * outgoing.y - incoming.y * outgoing.x,
+                    incoming.x * outgoing.x + incoming.y * outgoing.y
+                )
+                let end = (x: vertex.x - incoming.y * shift, y: vertex.y + incoming.x * shift)
+                let next = (x: vertex.x - outgoing.y * shift, y: vertex.y + outgoing.x * shift)
+                line(to: end)
+                guard turn != 0 else { continue }
+                guard turn * shift < 0 else {
+                    line(to: (vertex.x, vertex.y))
+                    line(to: next)
+                    continue
+                }
+                let join: Geometry.Path.Stroke.Join = vertex.smooth ? .round : stroke.join
+                if case .round = join {
+                    let angle = Scalar.atan2(end.y - vertex.y, end.x - vertex.x)
+                    let arc = Geometry.Arc(
+                        center: Geometry.Point<2>([vertex.x, vertex.y]),
+                        radius: Geometry.Radius.quantized(half),
+                        start: Angle.Radian.Value(_unchecked: angle),
+                        end: Angle.Radian.Value(_unchecked: angle + turn)
+                    )
+                    if let arc { segments.append(.arc(arc)) }
+                    pen = Geometry.Point<2>([next.x, next.y])
+                } else {
+                    for place in corner(vertex, incoming, outgoing, outward: side, half: half, join: join, cut: stroke.cut).dropFirst() {
+                        line(to: place)
+                    }
+                }
+            }
+            return Self(start: start, segments: segments, isClosed: true)
+        }
+
+        @inlinable
         func outline(
             _ stroke: Geometry.Path.Stroke,
             half: Scalar,
@@ -458,17 +604,9 @@
                     )
 
                 case .bevel, .miter:
-                    let one = (x: vertex.x + before.x * half, y: vertex.y + before.y * half)
-                    let two = (x: vertex.x + after.x * half, y: vertex.y + after.y * half)
-                    var corners = [(x: vertex.x, y: vertex.y), turn > 0 ? one : two]
-                    if case .miter(let limit) = join, limit.value * ((1 + dot) / 2).squareRoot() >= 1 {
-                        let reach = half / (1 + dot)
-                        corners.append(
-                            (vertex.x + (before.x + after.x) * reach, vertex.y + (before.y + after.y) * reach)
-                        )
-                    }
-                    corners.append(turn > 0 ? two : one)
-                    pieces.append(Self.ring(corners))
+                    let corners = Self.corner(vertex, incoming, outgoing, outward: side, half: half, join: join, cut: stroke.cut)
+                    let ring = turn > 0 ? corners : corners.reversed()
+                    pieces.append(Self.ring([(x: vertex.x, y: vertex.y)] + ring))
                 }
             }
 

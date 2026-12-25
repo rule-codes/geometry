@@ -11,6 +11,8 @@
             case limit
 
             case coordinate
+
+            case cancelled
         }
     }
 #endif

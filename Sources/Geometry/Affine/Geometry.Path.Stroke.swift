@@ -10,11 +10,14 @@
 
             public var cap: Cap
 
+            public var cut: Cut
+
             @inlinable
-            public init(width: Geometry.Length, join: Join, cap: Cap) {
+            public init(width: Geometry.Length, join: Join, cap: Cap, cut: Cut = .bevel) {
                 self.width = width
                 self.join = join
                 self.cap = cap
+                self.cut = cut
             }
         }
     }

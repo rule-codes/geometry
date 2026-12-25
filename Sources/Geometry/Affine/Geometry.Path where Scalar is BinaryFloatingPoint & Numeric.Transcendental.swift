@@ -48,57 +48,77 @@
     extension Geometry.Path where Scalar: BinaryFloatingPoint & Numeric.Transcendental {
 
         @inlinable
-        public func union(_ other: Self, rule: Direction::Direction.Winding.Rule, tolerance: Geometry.Length) throws(Error) -> Self {
-            try combined(with: other, rule: rule, tolerance: tolerance) { $0 || $1 }
+        public func union(
+            _ other: Self,
+            rule: Direction::Direction.Winding.Rule,
+            tolerance: Geometry.Length,
+            isCancelled: () -> Bool = { false }
+        ) throws(Error) -> Self {
+            try combined(with: other, rule: rule, tolerance: tolerance, isCancelled: isCancelled) { $0 || $1 }
         }
 
         @inlinable
-        public func intersection(_ other: Self, rule: Direction::Direction.Winding.Rule, tolerance: Geometry.Length) throws(Error) -> Self {
-            try combined(with: other, rule: rule, tolerance: tolerance) { $0 && $1 }
+        public func intersection(
+            _ other: Self,
+            rule: Direction::Direction.Winding.Rule,
+            tolerance: Geometry.Length,
+            isCancelled: () -> Bool = { false }
+        ) throws(Error) -> Self {
+            try combined(with: other, rule: rule, tolerance: tolerance, isCancelled: isCancelled) { $0 && $1 }
         }
 
         @inlinable
-        public func subtracting(_ other: Self, rule: Direction::Direction.Winding.Rule, tolerance: Geometry.Length) throws(Error) -> Self {
-            try combined(with: other, rule: rule, tolerance: tolerance) { $0 && !$1 }
+        public func subtracting(
+            _ other: Self,
+            rule: Direction::Direction.Winding.Rule,
+            tolerance: Geometry.Length,
+            isCancelled: () -> Bool = { false }
+        ) throws(Error) -> Self {
+            try combined(with: other, rule: rule, tolerance: tolerance, isCancelled: isCancelled) { $0 && !$1 }
         }
 
         @inlinable
         public func difference(
             symmetric other: Self,
             rule: Direction::Direction.Winding.Rule,
-            tolerance: Geometry.Length
+            tolerance: Geometry.Length,
+            isCancelled: () -> Bool = { false }
         ) throws(Error) -> Self {
-            try combined(with: other, rule: rule, tolerance: tolerance) { $0 != $1 }
+            try combined(with: other, rule: rule, tolerance: tolerance, isCancelled: isCancelled) { $0 != $1 }
         }
 
         @inlinable
-        public func simplified(rule: Direction::Direction.Winding.Rule, tolerance: Geometry.Length) throws(Error) -> Self {
-            try combined(with: Self(subpaths: []), rule: rule, tolerance: tolerance) { one, _ in one }
+        public func simplified(
+            rule: Direction::Direction.Winding.Rule,
+            tolerance: Geometry.Length,
+            isCancelled: () -> Bool = { false }
+        ) throws(Error) -> Self {
+            try combined(with: Self(subpaths: []), rule: rule, tolerance: tolerance, isCancelled: isCancelled) { one, _ in one }
         }
 
         @inlinable
         public func inset(
             by distance: Geometry.Length,
             join: Stroke.Join,
+            cut: Stroke.Cut = .bevel,
             rule: Direction::Direction.Winding.Rule,
-            tolerance: Geometry.Length
+            tolerance: Geometry.Length,
+            isCancelled: () -> Bool = { false }
         ) throws(Error) -> Self {
             let allowance = tolerance.underlying
             guard allowance.isFinite, allowance > 0 else { throw .tolerance }
             let half = abs(distance.underlying)
-            let stroke = Stroke(width: .quantized(half * 2), join: join, cap: .butt)
+            let stroke = Stroke(width: .quantized(half * 2), join: join, cap: .butt, cut: cut)
             try stroke.check()
 
             let share = allowance / 2
-            let region = Self.loops(try rings(tolerance: share), [], rule: rule) { one, _ in one }
+            let rings = try rings(tolerance: share)
+            if isCancelled() { throw .cancelled }
+            if rings.count == 1, let moved = Subpath.convex(rings[0], left: distance.underlying, stroke) { return Self(loops: [moved]) }
+            let region = try Self.loops(rings, [], rule: rule, isCancelled: isCancelled) { one, _ in one }
             guard half > 0 else { return Self(loops: region) }
-            let outward = distance.underlying < 0
-            var pieces: [Subpath] = []
-            for loop in region {
-                Subpath.outline(Self.eased(loop), isClosed: true, stroke, right: outward ? half : 0, left: outward ? 0 : half, into: &pieces)
-            }
-            let band = try Self(subpaths: pieces).rings(tolerance: share)
-            return Self(loops: Self.loops(region, band, rule: .nonzero) { outward ? $0 || $1 : $0 && !$1 })
+            let moved = Self(subpaths: region.map { Subpath.moved(Self.eased($0), left: distance.underlying, stroke) })
+            return Self(loops: try Self.loops(try moved.rings(tolerance: share), [], isCancelled: isCancelled) { turns in turns.x > 0 })
         }
     }
 
@@ -109,12 +129,13 @@
             with other: Self,
             rule: Direction::Direction.Winding.Rule,
             tolerance: Geometry.Length,
+            isCancelled: () -> Bool,
             keeping: (Bool, Bool) -> Bool
         ) throws(Error) -> Self {
             let allowance = tolerance.underlying
             guard allowance.isFinite, allowance > 0 else { throw .tolerance }
             let rings = (try rings(tolerance: allowance), try other.rings(tolerance: allowance))
-            return Self(loops: Self.loops(rings.0, rings.1, rule: rule, keeping: keeping))
+            return Self(loops: try Self.loops(rings.0, rings.1, rule: rule, isCancelled: isCancelled, keeping: keeping))
         }
 
         @inlinable
@@ -134,18 +155,31 @@
             _ one: [[(x: Scalar, y: Scalar, smooth: Bool)]],
             _ two: [[(x: Scalar, y: Scalar, smooth: Bool)]],
             rule: Direction::Direction.Winding.Rule,
+            isCancelled: () -> Bool,
             keeping: (Bool, Bool) -> Bool
-        ) -> [[(x: Scalar, y: Scalar, smooth: Bool)]] {
-            guard let grid = Grid(one + two) else { return [] }
-            var arrangement = Arrangement()
-            for ring in one { arrangement.add(ring.map(grid.corner), layer: 0) }
-            for ring in two { arrangement.add(ring.map(grid.corner), layer: 1) }
-            let loops = arrangement.loops { turns in
+        ) throws(Error) -> [[(x: Scalar, y: Scalar, smooth: Bool)]] {
+            try loops(one, two, isCancelled: isCancelled) { turns in
                 keeping(
                     rule.contains(Direction::Direction.Winding.Number(turns.x)),
                     rule.contains(Direction::Direction.Winding.Number(turns.y))
                 )
             }
+        }
+
+        @inlinable
+        static func loops(
+            _ one: [[(x: Scalar, y: Scalar, smooth: Bool)]],
+            _ two: [[(x: Scalar, y: Scalar, smooth: Bool)]],
+            isCancelled: () -> Bool,
+            where filled: (SIMD2<Int>) -> Bool
+        ) throws(Error) -> [[(x: Scalar, y: Scalar, smooth: Bool)]] {
+            func check() throws(Error) { if isCancelled() { throw .cancelled } }
+            try check()
+            guard let grid = Grid(one + two) else { return [] }
+            var arrangement = Arrangement()
+            for ring in one { arrangement.add(ring.map(grid.corner), layer: 0) }
+            for ring in two { arrangement.add(ring.map(grid.corner), layer: 1) }
+            let loops = try arrangement.loops(where: filled, check: check)
             return loops.map { $0.map(grid.point) }
         }
 

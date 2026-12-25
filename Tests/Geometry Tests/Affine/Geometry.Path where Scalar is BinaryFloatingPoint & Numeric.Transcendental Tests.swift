@@ -2,6 +2,7 @@
     import Direction
     import Geometry
     import Numeric
+    import Scale
     import Testing
 
     private typealias Geo = Geometry<Double, Void>
@@ -244,6 +245,103 @@
             let round = try square.inset(by: .quantized(-1), join: .round, rule: .nonzero, tolerance: fine)
             #expect(close(area(round), 140 + Double.pi, within: 0.01))
             #expect(try square.inset(by: .quantized(0), join: .round, rule: .nonzero, tolerance: fine) == square)
+        }
+
+        @Test
+        func `An operation that its caller cancels stops with an error, however late the caller asks`() throws {
+            let one = Geo.Path(Geo.Circle(center: .init([0, 0]), radius: 3))
+            let two = Geo.Path(Geo.Circle(center: .init([1, 0]), radius: 3))
+            let operations: [(() -> Bool) throws -> Geo.Path] = [
+                { try one.union(two, rule: .nonzero, tolerance: fine, isCancelled: $0) },
+                { try one.intersection(two, rule: .nonzero, tolerance: fine, isCancelled: $0) },
+                { try one.subtracting(two, rule: .nonzero, tolerance: fine, isCancelled: $0) },
+                { try one.difference(symmetric: two, rule: .nonzero, tolerance: fine, isCancelled: $0) },
+                { try one.simplified(rule: .nonzero, tolerance: fine, isCancelled: $0) },
+                { try one.inset(by: .quantized(1), join: .bevel, rule: .nonzero, tolerance: fine, isCancelled: $0) },
+            ]
+            for operation in operations {
+                var count = 0
+                let whole = try operation {
+                    count += 1
+                    return false
+                }
+                #expect(!whole.isEmpty)
+                #expect(count > 100)
+                for limit in [0, 10, count / 2, count - 1] {
+                    var asked = 0
+                    #expect(throws: Geo.Path.Error.cancelled) {
+                        try operation {
+                            asked += 1
+                            return asked > limit
+                        }
+                    }
+                    #expect(asked == limit + 1)
+                }
+            }
+        }
+
+        @Test
+        func `A miter past its limit is cut from edge to edge, or square across at the distance`() throws {
+            let square = path(box(0, 0, 10, 10))
+            func grown(_ limit: Scale<1, Double>, _ cut: Geo.Path.Stroke.Cut) throws -> Geo.Path {
+                try square.inset(by: .quantized(-1), join: .miter(limit: limit), cut: cut, rule: .nonzero, tolerance: fine)
+            }
+            #expect(close(area(try grown(1, .bevel)), 142))
+            let tangent = try grown(1, .tangent)
+            let side = 2 - 2.0.squareRoot()
+            #expect(corners(tangent.subpaths[0]).count == 8)
+            #expect(close(area(tangent), 144 - 2 * side * side))
+            #expect(try grown(4, .tangent) == path(box(-1, -1, 11, 11)))
+            let hole = try path(box(0, 0, 10, 10), box(3, 3, 7, 7)).inset(
+                by: .quantized(1),
+                join: .miter(limit: 1),
+                cut: .tangent,
+                rule: .evenodd,
+                tolerance: fine
+            )
+            #expect(close(area(hole), 64 - 36 + 2 * side * side))
+        }
+
+        @Test(arguments: 0..<40)
+        func `A turned outline has the corners of the one that is not turned, none where a side runs on`(step: Int) throws {
+            let angle = Double(step) * 0.157 + 0.01
+            let (sine, cosine) = (Double.sin(angle), Double.cos(angle))
+            func turned(_ points: [(Double, Double)]) -> Geo.Path {
+                path(points.map { ($0.0 * cosine - $0.1 * sine, $0.0 * sine + $0.1 * cosine) })
+            }
+            let angled = turned([(0, 0), (8, 0), (8, 4), (4, 4), (4, 8), (0, 8)])
+            let inner = try angled.inset(by: .quantized(1), join: .miter(limit: 1), cut: .tangent, rule: .nonzero, tolerance: fine)
+            #expect(inner.subpaths.map { corners($0).count } == [7])
+            let row = try (0..<6).reduce(Geo.Path(subpaths: [])) { row, place in
+                let left = Double(place) / 3
+                return try row.union(turned(box(left, 0, left + 1.0 / 3, 1)), rule: .nonzero, tolerance: fine)
+            }
+            #expect(row.subpaths.map { corners($0).count } == [4])
+            #expect(close(area(row), 2))
+        }
+
+        @Test(arguments: 0..<60 as Range<UInt64>)
+        func `A convex region alone and beside another moves the same way`(seed: UInt64) throws {
+            var source = Seeded(state: seed)
+            let count = 3 + Int(seed % 8)
+            let angles = (0..<count).map { (Double($0) + .random(in: 0...0.7, using: &source)) * 2 * .pi / Double(count) }
+            let ring = angles.map { (3 * Double.cos($0), 2 * Double.sin($0)) }
+            let alone = path(seed.isMultiple(of: 2) ? ring : ring.reversed())
+            let far = path(ring, box(100, 0, 101, 1))
+            for distance in [-1.0, -0.2, 0.1, 0.5, 1.1, 3] {
+                for cut in Geo.Path.Stroke.Cut.allCases {
+                    func moved(_ path: Geo.Path) throws -> [[(x: Double, y: Double)]] {
+                        try path.inset(by: .quantized(distance), join: .miter(limit: 1.5), cut: cut, rule: .nonzero, tolerance: fine)
+                            .subpaths.map(corners).filter { $0[0].x < 50 }
+                    }
+                    let (one, two) = (try moved(alone), try moved(far))
+                    #expect(one.count == two.count)
+                    for (left, right) in zip(one, two) {
+                        #expect(left.count == right.count)
+                        #expect(zip(left, right).allSatisfy { close($0.x, $1.x) && close($0.y, $1.y) })
+                    }
+                }
+            }
         }
 
         @Test
