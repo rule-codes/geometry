@@ -117,8 +117,14 @@
             if rings.count == 1, let moved = Subpath.convex(rings[0], left: distance.underlying, stroke) { return Self(loops: [moved]) }
             let region = try Self.loops(rings, [], rule: rule, isCancelled: isCancelled) { one, _ in one }
             guard half > 0 else { return Self(loops: region) }
-            let moved = Self(subpaths: region.map { Subpath.moved(Self.eased($0), left: distance.underlying, stroke) })
-            return Self(loops: try Self.loops(try moved.rings(tolerance: share), [], isCancelled: isCancelled) { turns in turns.x > 0 })
+            var moved: [[(x: Scalar, y: Scalar, smooth: Bool)]] = []
+            moved.reserveCapacity(region.count)
+            for loop in region {
+                let ring = Subpath.moved(Self.eased(loop), left: distance.underlying, stroke, tolerance: share)
+                guard ring.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) else { throw .coordinate }
+                moved.append(ring)
+            }
+            return Self(loops: try Self.loops(moved, [], isCancelled: isCancelled) { turns in turns.x > 0 })
         }
     }
 
@@ -177,8 +183,15 @@
             try check()
             guard let grid = Grid(one + two) else { return [] }
             var arrangement = Arrangement()
-            for ring in one { arrangement.add(ring.map(grid.corner), layer: 0) }
-            for ring in two { arrangement.add(ring.map(grid.corner), layer: 1) }
+            arrangement.reserve(one.reduce(0) { $0 + $1.count } + two.reduce(0) { $0 + $1.count })
+            for ring in one {
+                for point in ring { arrangement.add(grid.corner(point)) }
+                arrangement.close(layer: 0)
+            }
+            for ring in two {
+                for point in ring { arrangement.add(grid.corner(point)) }
+                arrangement.close(layer: 1)
+            }
             let loops = try arrangement.loops(where: filled, check: check)
             return loops.map { $0.map(grid.point) }
         }

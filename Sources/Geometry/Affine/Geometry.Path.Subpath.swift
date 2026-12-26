@@ -155,30 +155,6 @@
                 }
             }
 
-            func run(along arc: Geometry.Ellipse.Arc) {
-                guard let steps = arc.steps(tolerance: tolerance) else { return }
-                let frame = arc.frame
-                let start = arc.start.underlying
-                let sweep = arc.sweep.underlying
-                func point(at angle: Scalar) -> (x: Scalar, y: Scalar) {
-                    let cosine = Scalar.cos(angle)
-                    let sine = Scalar.sin(angle)
-                    return (
-                        frame.center.x + frame.major.x * cosine + frame.minor.x * sine,
-                        frame.center.y + frame.major.y * cosine + frame.minor.y * sine
-                    )
-                }
-                bridge(to: point(at: start))
-                var step = 1
-                while step < steps {
-                    let inside = point(at: start + sweep * Scalar(step) / Scalar(steps))
-                    add((inside.x, inside.y, true))
-                    step += 1
-                }
-                let end = point(at: arc.end.underlying)
-                add((end.x, end.y, false))
-            }
-
             for segment in segments {
                 switch segment {
                 case .line(let line):
@@ -195,12 +171,45 @@
                     add((end.x, end.y, false))
 
                 case .arc(let arc):
-                    run(along: Geometry.Ellipse.Arc(arc))
+                    Self.trace(Geometry.Ellipse.Arc(arc), tolerance: tolerance, after: &last, into: visit)
 
                 case .ellipticalArc(let arc):
-                    run(along: arc)
+                    Self.trace(arc, tolerance: tolerance, after: &last, into: visit)
                 }
             }
+        }
+
+        @inlinable
+        static func trace(
+            _ arc: Geometry.Ellipse.Arc,
+            tolerance: Scalar,
+            after last: inout (x: Scalar, y: Scalar),
+            into visit: ((x: Scalar, y: Scalar, smooth: Bool)) -> Void
+        ) {
+            guard let steps = arc.steps(tolerance: tolerance) else { return }
+            let frame = arc.frame
+            let start = arc.start.underlying
+            let sweep = arc.sweep.underlying
+            func point(at angle: Scalar) -> (x: Scalar, y: Scalar) {
+                let cosine = Scalar.cos(angle)
+                let sine = Scalar.sin(angle)
+                return (
+                    frame.center.x + frame.major.x * cosine + frame.minor.x * sine,
+                    frame.center.y + frame.major.y * cosine + frame.minor.y * sine
+                )
+            }
+            let first = point(at: start)
+            let gap = (x: first.x - last.x, y: first.y - last.y)
+            if (gap.x * gap.x + gap.y * gap.y).squareRoot() > tolerance { visit((first.x, first.y, false)) }
+            var step = 1
+            while step < steps {
+                let inside = point(at: start + sweep * Scalar(step) / Scalar(steps))
+                visit((inside.x, inside.y, true))
+                step += 1
+            }
+            let end = point(at: arc.end.underlying)
+            visit((end.x, end.y, false))
+            last = end
         }
 
         @inlinable
@@ -323,12 +332,16 @@
 
         @inlinable
         static func ring(_ corners: [(x: Scalar, y: Scalar)]) -> Self {
-            let points = corners.map { Geometry.Point<2>([$0.x, $0.y]) }
+            let start = Geometry.Point<2>([corners[0].x, corners[0].y])
             var lines: [Geometry.Path.Segment] = []
-            for index in points.indices.dropFirst() {
-                lines.append(.line(.init(start: points[index - 1], end: points[index])))
+            lines.reserveCapacity(corners.indices.dropFirst().count)
+            var previous = start
+            for corner in corners.dropFirst() {
+                let point = Geometry.Point<2>([corner.x, corner.y])
+                lines.append(.line(.init(start: previous, end: point)))
+                previous = point
             }
-            return Self(start: points[0], segments: lines, isClosed: true)
+            return Self(start: start, segments: lines, isClosed: true)
         }
 
         @inlinable
@@ -443,8 +456,9 @@
         static func moved(
             _ loop: [(x: Scalar, y: Scalar, smooth: Bool)],
             left shift: Scalar,
-            _ stroke: Geometry.Path.Stroke
-        ) -> Self {
+            _ stroke: Geometry.Path.Stroke,
+            tolerance: Scalar
+        ) -> [(x: Scalar, y: Scalar, smooth: Bool)] {
             let count = loop.count
             let half = abs(shift)
             let side: Scalar = shift < 0 ? -1 : 1
@@ -455,14 +469,17 @@
                 return (x: gap.x / length, y: gap.y / length)
             }
             let first = directions[count - 1]
-            let start = Geometry.Point<2>([loop[0].x - first.y * shift, loop[0].y + first.x * shift])
-            var pen = start
-            var segments: [Geometry.Path.Segment] = []
-            segments.reserveCapacity(4 * count)
+            var pen = (x: loop[0].x - first.y * shift, y: loop[0].y + first.x * shift)
+            var last = pen
+            var vertices: [(x: Scalar, y: Scalar, smooth: Bool)] = []
+            vertices.reserveCapacity(4 * count + 1)
+            vertices.append((pen.x, pen.y, false))
             func line(to place: (x: Scalar, y: Scalar)) {
-                let point = Geometry.Point<2>([place.x, place.y])
-                segments.append(.line(.init(start: pen, end: point)))
-                pen = point
+                let gap = (x: pen.x - last.x, y: pen.y - last.y)
+                if (gap.x * gap.x + gap.y * gap.y).squareRoot() > tolerance { vertices.append((pen.x, pen.y, false)) }
+                vertices.append((place.x, place.y, false))
+                pen = place
+                last = place
             }
             for index in loop.indices {
                 let vertex = loop[index]
@@ -489,15 +506,17 @@
                         start: Angle.Radian.Value(_unchecked: angle),
                         end: Angle.Radian.Value(_unchecked: angle + turn)
                     )
-                    if let arc { segments.append(.arc(arc)) }
-                    pen = Geometry.Point<2>([next.x, next.y])
+                    if let arc {
+                        trace(Geometry.Ellipse.Arc(arc), tolerance: tolerance, after: &last) { vertices.append($0) }
+                    }
+                    pen = next
                 } else {
                     for place in corner(vertex, incoming, outgoing, outward: side, half: half, join: join, cut: stroke.cut).dropFirst() {
                         line(to: place)
                     }
                 }
             }
-            return Self(start: start, segments: segments, isClosed: true)
+            return vertices
         }
 
         @inlinable

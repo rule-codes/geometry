@@ -3,10 +3,9 @@
     @usableFromInline
     struct Arrangement {
 
-        var strands: [Strand] = []
-        var smooth: Set<Node> = []
-        var held: [Node: Node] = [:]
-        var moved: [Node: Node] = [:]
+        var nodes: [Node] = []
+        var rings: [(end: Int, layer: Int)] = []
+        var smooth: [Node] = []
 
         @usableFromInline
         init() {}
@@ -14,56 +13,114 @@
 
     extension Arrangement {
 
-        mutating func hold(_ node: Node) -> Node {
-            if !moved.isEmpty, let known = moved[node] { return known }
-            let (column, row) = (node.x >> 1, node.y >> 1)
-            let (beside, over) = (node.x & 1 == 0 ? column - 1 : column + 1, node.y & 1 == 0 ? row - 1 : row + 1)
-            for cell in [Node(x: column, y: row), Node(x: beside, y: row), Node(x: column, y: over), Node(x: beside, y: over)] {
-                guard let near = held[cell], abs(near.x - node.x) <= 1, abs(near.y - node.y) <= 1 else { continue }
-                if near != node { moved[node] = near }
-                return near
-            }
-            held[Node(x: column, y: row)] = node
-            return node
+        @usableFromInline
+        mutating func reserve(_ count: Int) {
+            nodes.reserveCapacity(count)
         }
 
         @usableFromInline
-        mutating func add(_ ring: [Corner], layer: Int) {
-            guard let last = ring.last else { return }
-            var previous = hold(last.node)
-            for corner in ring {
-                let node = hold(corner.node)
-                if corner.smooth { smooth.insert(node) }
-                if node != previous {
-                    var turns = SIMD2<Int>.zero
-                    turns[layer] = previous < node ? 1 : -1
-                    strands.append(Strand(low: min(previous, node), high: max(previous, node), turns: turns))
-                }
-                previous = node
-            }
+        mutating func add(_ corner: Corner) {
+            nodes.append(corner.node)
+            if corner.smooth { smooth.append(corner.node) }
         }
 
         @usableFromInline
-        func loops<Failure: Swift::Error>(
+        mutating func close(layer: Int) {
+            guard nodes.endIndex > rings.last?.end ?? 0 else { return }
+            rings.append((nodes.endIndex, layer))
+        }
+
+        @usableFromInline
+        mutating func loops<Failure: Swift::Error>(
             where filled: (SIMD2<Int>) -> Bool,
             check: () throws(Failure) -> Void
         ) throws(Failure) -> [[Corner]] {
-            let edges = try noded(check)
-            let sides = try boundary(of: edges, where: filled, check: check)
-            var degrees: [Node: Int] = [:]
-            if !smooth.isEmpty {
+            var places = Self.distinct(nodes)
+            if Self.crowded(places) {
+                merge()
+                places = Self.distinct(nodes)
+            }
+            var strands: [Strand] = []
+            strands.reserveCapacity(nodes.count)
+            var idle: [Range<Int>] = []
+            var start = nodes.startIndex
+            for (end, layer) in rings {
+                let count = strands.count
+                var previous = nodes[end - 1]
+                for node in nodes[start..<end] {
+                    if node != previous {
+                        var turns = SIMD2<Int>.zero
+                        turns[layer] = previous < node ? 1 : -1
+                        strands.append(Strand(low: min(previous, node), high: max(previous, node), turns: turns))
+                    }
+                    previous = node
+                }
+                if strands.count == count { idle.append(start..<end) }
+                start = end
+            }
+            if !idle.isEmpty {
+                var ends: [Node] = []
+                ends.reserveCapacity(2 * strands.count)
+                for strand in strands {
+                    ends.append(strand.low)
+                    ends.append(strand.high)
+                }
+                places = Self.distinct(ends)
+            }
+            let (edges, stops) = try Self.noded(strands, through: places, check)
+            let sides = try Self.boundary(of: edges, through: stops, where: filled, check: check)
+            let rounded = Self.distinct(smooth)
+            var degrees = [Int](repeating: 0, count: rounded.count)
+            if !rounded.isEmpty {
                 for edge in edges {
-                    if smooth.contains(edge.low) { degrees[edge.low, default: 0] += 1 }
-                    if smooth.contains(edge.high) { degrees[edge.high, default: 0] += 1 }
+                    if let place = Self.place(of: edge.low, in: rounded) { degrees[place] += 1 }
+                    if let place = Self.place(of: edge.high, in: rounded) { degrees[place] += 1 }
                 }
             }
             return Self.rings(sides).map { ring in
-                ring.map { Corner(node: $0, smooth: degrees[$0] == 2) }
+                ring.map { node in
+                    Corner(node: node, smooth: !rounded.isEmpty && Self.place(of: node, in: rounded).map { degrees[$0] == 2 } == true)
+                }
             }
         }
     }
 
     extension Arrangement {
+
+        static func crowded(_ places: [Node]) -> Bool {
+            for index in places.indices {
+                let node = places[index]
+                if index + 1 < places.endIndex, places[index + 1].x == node.x, places[index + 1].y - node.y <= 1 { return true }
+                let beside = Node(x: node.x + 1, y: node.y - 1)
+                let next = first(in: places) { !($0 < beside) }
+                if next < places.endIndex, places[next].x == beside.x, places[next].y <= node.y + 1 { return true }
+            }
+            return false
+        }
+
+        mutating func merge() {
+            var held: [Node: Node] = [:]
+            var moved: [Node: Node] = [:]
+            func hold(_ node: Node) -> Node {
+                if !moved.isEmpty, let known = moved[node] { return known }
+                let (column, row) = (node.x >> 1, node.y >> 1)
+                let (beside, over) = (node.x & 1 == 0 ? column - 1 : column + 1, node.y & 1 == 0 ? row - 1 : row + 1)
+                for cell in [Node(x: column, y: row), Node(x: beside, y: row), Node(x: column, y: over), Node(x: beside, y: over)] {
+                    guard let near = held[cell], abs(near.x - node.x) <= 1, abs(near.y - node.y) <= 1 else { continue }
+                    if near != node { moved[node] = near }
+                    return near
+                }
+                held[Node(x: column, y: row)] = node
+                return node
+            }
+            var start = nodes.startIndex
+            for (end, _) in rings {
+                _ = hold(nodes[end - 1])
+                for index in start..<end { nodes[index] = hold(nodes[index]) }
+                start = end
+            }
+            for index in smooth.indices { smooth[index] = hold(smooth[index]) }
+        }
 
         static func crossing(_ one: Strand, _ two: Strand) -> Node? {
             let (first, second) = (one.run, two.run)
@@ -98,36 +155,41 @@
             return side(right, top) > 0 && side(left, bottom) <= 0
         }
 
-        func noded<Failure: Swift::Error>(_ check: () throws(Failure) -> Void) throws(Failure) -> [Strand] {
-            let strands = self.strands.sorted { $0.low < $1.low }
-            var nodes: [Node] = []
-            nodes.reserveCapacity(2 * strands.count)
+        static func noded<Failure: Swift::Error>(
+            _ unsorted: [Strand],
+            through places: [Node],
+            _ check: () throws(Failure) -> Void
+        ) throws(Failure) -> (edges: [Strand], nodes: [Node]) {
+            let strands = unsorted.sorted { $0.low < $1.low }
+            var crossings: [Node] = []
             var active: [Strand] = []
+            active.reserveCapacity(strands.count)
             for strand in strands {
                 try check()
-                nodes.append(strand.low)
-                nodes.append(strand.high)
                 active.removeAll { $0.high.x < strand.low.x }
                 let (bottom, top) = (min(strand.low.y, strand.high.y), max(strand.low.y, strand.high.y))
                 for other in active where min(other.low.y, other.high.y) <= top && max(other.low.y, other.high.y) >= bottom {
-                    if let node = Self.crossing(strand, other) { nodes.append(node) }
+                    if let node = Self.crossing(strand, other) { crossings.append(node) }
                 }
                 active.append(strand)
             }
-            nodes = Self.distinct(nodes)
+            let nodes = crossings.isEmpty ? places : Self.distinct(places + crossings)
 
             var pieces: [Strand] = []
             pieces.reserveCapacity(strands.count)
+            var stops: [Node] = []
             for strand in strands {
                 try check()
-                var stops: [Node] = []
+                stops.removeAll(keepingCapacity: true)
                 var index = Self.first(in: nodes) { $0.x >= strand.low.x - 1 }
                 while index < nodes.endIndex, nodes[index].x <= strand.high.x + 1 {
                     if Self.passes(strand, nodes[index]) { stops.append(nodes[index]) }
                     index += 1
                 }
                 let run = strand.run
-                stops.sort { ($1 - $0).dot(run) > 0 }
+                if stops.indices.dropFirst().contains(where: { (stops[$0] - stops[$0 - 1]).dot(run) <= 0 }) {
+                    stops.sort { ($1 - $0).dot(run) > 0 }
+                }
                 for (from, to) in zip(stops, stops.dropFirst()) {
                     pieces.append(Strand(low: min(from, to), high: max(from, to), turns: from < to ? strand.turns : .zero &- strand.turns))
                 }
@@ -144,20 +206,23 @@
                 }
             }
             edges.removeAll { $0.turns == .zero }
-            return edges
+            return (edges, nodes)
         }
 
-        func boundary<Failure: Swift::Error>(
+        static func boundary<Failure: Swift::Error>(
             of noded: [Strand],
+            through nodes: [Node],
             where filled: (SIMD2<Int>) -> Bool,
             check: () throws(Failure) -> Void
         ) throws(Failure) -> [(from: Node, to: Node)] {
             let edges = noded.sorted { $0.low != $1.low ? $0.low < $1.low : $0.run.cross($1.run) > 0 }
             var sides: [(from: Node, to: Node)] = []
+            sides.reserveCapacity(edges.count)
             var above = [SIMD2<Int>](repeating: .zero, count: edges.count)
             var status: [Int] = []
+            status.reserveCapacity(edges.count)
             var next = edges.startIndex
-            for node in Self.distinct(edges.flatMap { [$0.low, $0.high] }) {
+            for node in nodes {
                 try check()
                 let position = Self.first(in: status) { edges[$0].run.cross(node - edges[$0].low) <= 0 }
                 var end = position
@@ -183,8 +248,10 @@
             let sides = unsorted.sorted { $0.from != $1.from ? $0.from < $1.from : $0.to < $1.to }
             var used = [Bool](repeating: false, count: sides.count)
             var rings: [[Node]] = []
+            var walk: [Node] = []
+            walk.reserveCapacity(sides.count)
             for start in sides.indices where !used[start] {
-                var walk: [Node] = []
+                walk.removeAll(keepingCapacity: true)
                 var current = start
                 var forks = false
                 while !used[current] {
@@ -208,10 +275,12 @@
                     rings.append(canonical(walk))
                 }
             }
-            return rings.filter(isWide).sorted { one, two in
+            rings.removeAll { !isWide($0) }
+            rings.sort { one, two in
                 if one[0] != two[0] { return one[0] < two[0] }
                 return (two[1] - two[0]).cross(one[1] - one[0]) < 0
             }
+            return rings
         }
 
         static func turns(from back: Node, to one: Node, before two: Node) -> Bool {
@@ -267,7 +336,21 @@
                 }
             }
             guard let first = corners.indices.min(by: { corners[$0] < corners[$1] }) else { return corners }
-            return Array(corners[first...] + corners[..<first])
+            if first != 0 {
+                reverse(&corners, from: 0, to: first)
+                reverse(&corners, from: first, to: corners.count)
+                reverse(&corners, from: 0, to: corners.count)
+            }
+            return corners
+        }
+
+        static func reverse(_ nodes: inout [Node], from: Int, to: Int) {
+            var (low, high) = (from, to - 1)
+            while low < high {
+                nodes.swapAt(low, high)
+                low += 1
+                high -= 1
+            }
         }
 
         static func isStraight(_ one: Node, _ middle: Node, _ two: Node) -> Bool {
@@ -277,11 +360,22 @@
             return abs(turn) <= 2 * Int128(max(abs(run.x), abs(run.y))) && (middle - one).dot(two - middle) > 0
         }
 
-        static func distinct(_ nodes: [Node]) -> [Node] {
-            var result: [Node] = []
-            result.reserveCapacity(nodes.count)
-            for node in nodes.sorted() where result.last != node { result.append(node) }
-            return result
+        static func distinct(_ unsorted: consuming [Node]) -> [Node] {
+            var nodes = unsorted
+            guard !nodes.isEmpty else { return nodes }
+            nodes.sort()
+            var kept = 1
+            for index in 1..<nodes.endIndex where nodes[index] != nodes[kept - 1] {
+                nodes[kept] = nodes[index]
+                kept += 1
+            }
+            nodes.removeLast(nodes.count - kept)
+            return nodes
+        }
+
+        static func place(of node: Node, in sorted: [Node]) -> Int? {
+            let index = first(in: sorted) { !($0 < node) }
+            return index < sorted.endIndex && sorted[index] == node ? index : nil
         }
 
         static func first<Element>(in elements: [Element], where holds: (Element) -> Bool) -> Int {
