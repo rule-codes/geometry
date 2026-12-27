@@ -140,7 +140,7 @@ let package = Package(
                 .target(name: "Geometry Boundary"),
                 .target(name: "Geometry"),
                 .product(name: "Boundary", package: "boundary", condition: .when(traits: ["Boundary"])),
-                .product(name: "Affine", package: "affine"),
+                .product(name: "Affine", package: "affine", condition: .when(traits: ["Boundary"])),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),
