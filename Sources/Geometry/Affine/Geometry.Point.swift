@@ -1,5 +1,5 @@
 #if Affine
-    public import Ordinal
+    public import Finite
     public import Matrix
     public import Affine
     public import Point
@@ -38,7 +38,7 @@
         }
 
         @inlinable
-        public subscript(index: Ordinal) -> Scalar {
+        public subscript(index: Finite.Ordinal<N>) -> Scalar {
             get { position.underlying[index] }
             set {
                 var values = coordinates

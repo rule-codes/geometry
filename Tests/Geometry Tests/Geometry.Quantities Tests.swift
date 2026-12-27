@@ -2,7 +2,6 @@
     @testable import Geometry
     @testable import Affine
     @testable import Linear
-    import Ordinal
     import Scale
     import Space
     import Testing
@@ -99,8 +98,8 @@
             square.width = .init(3)
             square.height = .init(4)
             #expect(square.dimensions[0] == 3 && square.dimensions[1] == 4)
-            square[Ordinal(1)] = 9
-            #expect(square[Ordinal(1)] == 9)
+            square[1] = 9
+            #expect(square[1] == 9)
             var cube = Geo.Size<3>(square, depth: 5)
             #expect(cube.depth == 5 && cube.width.underlying == 3)
             cube.width = .init(6)
@@ -139,8 +138,8 @@
             two.x = 3
             two.y = 4
             #expect(two == Geo.Point(x: 3, y: 4))
-            two[Ordinal(0)] = 9
-            #expect(two[Ordinal(0)] == 9)
+            two[0] = 9
+            #expect(two[0] == 9)
             two.coordinates = [5, 6]
             #expect(two == Geo.Point(x: 5, y: 6))
             #expect(two.translated(x: 1, y: 1) == Geo.Point(x: 6, y: 7))

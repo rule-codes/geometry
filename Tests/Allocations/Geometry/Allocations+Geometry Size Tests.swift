@@ -1,8 +1,8 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import Finite
     import Foundation
     import Geometry
-    import Ordinal
     import Testing
 
     extension Allocations {
@@ -31,7 +31,7 @@
             let width = GeometryB.Width(3.0)
             let height = GeometryB.Height(4.0)
             let scalar: Swift.Double = 2.0
-            let index: Ordinal = 1
+            let index: Finite.Ordinal<2> = 1
             let encoder = JSONEncoder()
             let decoder = JSONDecoder()
             let data = try encoder.encode(size)

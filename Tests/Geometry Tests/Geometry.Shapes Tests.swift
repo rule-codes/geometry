@@ -3,7 +3,6 @@
     @testable import Affine
     @testable import Linear
     import Matrix
-    import Ordinal
     import Scale
     import Space
     import Testing

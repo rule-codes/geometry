@@ -1,5 +1,5 @@
-public import Linear
-public import Ordinal
+public import Finite
+import Linear
 import Space
 public import Vector
 
@@ -58,7 +58,7 @@ extension Geometry.Size {
     }
 
     @inlinable
-    public subscript(index: Ordinal) -> Scalar {
+    public subscript(index: Finite.Ordinal<N>) -> Scalar {
         get { dimensions[index] }
         set { dimensions[index] = newValue }
     }

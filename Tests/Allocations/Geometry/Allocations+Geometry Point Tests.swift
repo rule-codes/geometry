@@ -1,10 +1,10 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Displacement
+    import Finite
     import Foundation
     import Geometry
     import Matrix
-    import Ordinal
     import Scale
     import Tagged
     import Testing
@@ -40,7 +40,7 @@
             typealias GeometryB = Geometry<Swift.Double, Swift.Int>
             let point = GeometryB.Point<2>([1.0, 2.0])
             let other = GeometryB.Point<2>([4.0, 6.0])
-            let index: Ordinal = 1
+            let index: Finite.Ordinal<2> = 1
             let share = Scale<1, Swift.Double>(0.5)
             let encoder = JSONEncoder()
             let decoder = JSONDecoder()
