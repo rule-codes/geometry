@@ -236,10 +236,10 @@
             for i in remaining.indices {
                 let next = (i + 1) % remaining.count
                 let side = Point.Plane.LineSegment(start: remaining[i], end: remaining[next])
-                for j in remaining.indices where j > i && j != next {
-                    let after = (j + 1) % remaining.count
-                    if after == i { continue }
-                    let other = Point.Plane.LineSegment(start: remaining[j], end: remaining[after])
+                for j in remaining.indices where j > i + 1 {
+                    let end = j + 1 < remaining.count ? remaining[j + 1] : first.planar
+                    if i == 0 && j == remaining.indices.last { continue }
+                    let other = Point.Plane.LineSegment(start: remaining[j], end: end)
                     if Point.Plane.intersects(side, other) { return nil }
                 }
             }

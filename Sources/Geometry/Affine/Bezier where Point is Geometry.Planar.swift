@@ -44,11 +44,14 @@
 
         @inlinable
         public func derivative(at t: Scale<1, Point.Component>) -> Linear<Point.Component, Point.Frame>.Vector<2>? {
-            var differences = zip(controlPoints, controlPoints.dropFirst()).map { start, end in
-                Point.Plane.Point<2>(
-                    x: .init(_unchecked: end.x.underlying - start.x.underlying),
-                    y: .init(_unchecked: end.y.underlying - start.y.underlying)
-                )
+            var differences: [Point.Plane.Point<2>] = []
+            differences.reserveCapacity(degree)
+            var start = start
+            for end in controlPoints.dropFirst() {
+                let dx = end.x.underlying - start.x.underlying
+                let dy = end.y.underlying - start.y.underlying
+                differences.append(Point.Plane.Point<2>(x: .init(_unchecked: dx), y: .init(_unchecked: dy)))
+                start = end
             }
             while differences.count > 1 {
                 for index in differences.indices where index + 1 < differences.count {
@@ -263,6 +266,8 @@
             var work = points
             var left: [(x: Point.Component, y: Point.Component)] = []
             var right: [(x: Point.Component, y: Point.Component)] = []
+            left.reserveCapacity(points.count)
+            right.reserveCapacity(points.count)
             while let first = work.first, let last = work.last {
                 left.append(first)
                 right.append(last)

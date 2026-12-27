@@ -172,10 +172,8 @@
         where Point.Component: AdditiveArithmetic {
             var result: [Point] = []
             result.reserveCapacity(N)
-            let segments = ngon.edges.segments
-            for i in segments.indices {
-                let edge = segments[i]
-                if let point = intersection(with: Segment::Segment(start: Point(planar: edge.start), end: Point(planar: edge.end))) {
+            ngon.sides { start, end in
+                if let point = intersection(with: Segment::Segment(start: Point(planar: start), end: Point(planar: end))) {
                     result.append(point)
                 }
             }
