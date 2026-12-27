@@ -1,9 +1,8 @@
 #if Affine
-    public import Ordinal
     import Affine
     import Displacement
     import Point
-    import Vector
+    public import Vector
     import Tagged
     import Scale
     import Angle
@@ -32,12 +31,7 @@
 
         @inlinable
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            for i in lhs.segments.indices {
-                if lhs.segments[i] != rhs.segments[i] {
-                    return false
-                }
-            }
-            return true
+            Vector::Vector(lhs.segments) == Vector::Vector(rhs.segments)
         }
     }
 
@@ -45,9 +39,7 @@
 
         @inlinable
         public func hash(into hasher: inout Hasher) {
-            for i in 0..<N {
-                hasher.combine(segments[i])
-            }
+            Vector::Vector(segments).hash(into: &hasher)
         }
     }
 
@@ -96,15 +88,6 @@
         public var da: Geometry.LineSegment {
             get { segments[3] }
             set { segments[3] = newValue }
-        }
-    }
-
-    extension Geometry.Edges {
-
-        @inlinable
-        public subscript(index: Ordinal) -> Geometry.LineSegment {
-            get { segments[index] }
-            set { segments[index] = newValue }
         }
     }
 

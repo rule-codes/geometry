@@ -71,11 +71,7 @@ extension Geometry.Size {
         _ other: borrowing Geometry<U, Space>.Size<N>,
         _ transform: (U) throws(E) -> Scalar
     ) throws(E) {
-        let source = other.dimensions
-        let dimensions: InlineArray<N, Scalar> = try InlineArray { index throws(E) in
-            try transform(source[index])
-        }
-        self.init(dimensions)
+        self.init(try other._storage.map(transform).components)
     }
 
     @inlinable
@@ -124,12 +120,12 @@ extension Geometry.Size where N == 1, Scalar: AdditiveArithmetic {
 
     @inlinable
     public var horizontal: Geometry.Width {
-        Geometry.Width(dimensions[0] + dimensions[0])
+        Geometry.Width((_storage + _storage).components[0])
     }
 
     @inlinable
     public var vertical: Geometry.Height {
-        Geometry.Height(dimensions[0] + dimensions[0])
+        Geometry.Height((_storage + _storage).components[0])
     }
 }
 
@@ -189,9 +185,8 @@ extension Geometry.Size {
     @inlinable
     public static func zip(_ a: Self, _ b: Self, _ combine: (Scalar, Scalar) -> Scalar) -> Self {
         var result = a.dimensions
-        for i in 0..<N {
-            result[i] = combine(a.dimensions[i], b.dimensions[i])
-        }
+        let other = b.dimensions
+        for i in result.indices { result[i] = combine(result[i], other[i]) }
         return Self(result)
     }
 }
@@ -218,21 +213,13 @@ extension Geometry.Size where Scalar: AdditiveArithmetic {
     @inlinable
     @_disfavoredOverload
     public static func + (lhs: borrowing Self, rhs: borrowing Self) -> Self {
-        var result = InlineArray<N, Scalar>(repeating: .zero)
-        for i in 0..<N {
-            result[i] = lhs.dimensions[i] + rhs.dimensions[i]
-        }
-        return Self(result)
+        Self((lhs._storage + rhs._storage).components)
     }
 
     @inlinable
     @_disfavoredOverload
     public static func - (lhs: borrowing Self, rhs: borrowing Self) -> Self {
-        var result = InlineArray<N, Scalar>(repeating: .zero)
-        for i in 0..<N {
-            result[i] = lhs.dimensions[i] - rhs.dimensions[i]
-        }
-        return Self(result)
+        Self((lhs._storage - rhs._storage).components)
     }
 }
 
@@ -241,10 +228,6 @@ extension Geometry.Size where Scalar: SignedNumeric {
     @inlinable
     @_disfavoredOverload
     public static prefix func - (value: borrowing Self) -> Self {
-        var result = InlineArray<N, Scalar>(repeating: .zero)
-        for i in 0..<N {
-            result[i] = -value.dimensions[i]
-        }
-        return Self(result)
+        Self(value._storage.map { -$0 }.components)
     }
 }

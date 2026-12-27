@@ -1,5 +1,6 @@
 import Foundation
 import Geometry
+import Scale
 import Testing
 
 enum `Geometry.Size Tests` {}
@@ -70,4 +71,20 @@ extension `Geometry.Size Tests` {
     }
     let empty = try JSONDecoder().decode(Geometry<Int, Void>.Size<0>.self, from: Data("[]".utf8))
     #expect(empty.dimensions.count == 0)
+}
+
+extension `Geometry.Size Tests` {
+    @Suite struct `Legacy signed size limits` {
+        @Test(.timeLimit(.minutes(1))) func `the negative of a size goes to the largest scalar and no further`() async {
+            #expect((-Geometry<Int, Void>.Size<2>([.max, -.max])).dimensions[0] == -.max)
+            await #expect(processExitsWith: .failure) { _ = -Geometry<Int, Void>.Size<2>([.min, 0]) }
+        }
+
+        @Test func `a size scales by one factor or by one for each dimension`() {
+            let size = Geometry<Double, Void>.Size<3>([1, -2, 8])
+            #expect((size * Scale(2)).dimensions[2] == 16 && (size / Scale(2)).dimensions[1] == -1)
+            #expect(size * Scale([2, 3, 0.5]) == Geometry<Double, Void>.Size<3>([2, -6, 4]))
+            #expect(size / Scale([2, 4, 0.5]) == Geometry<Double, Void>.Size<3>([0.5, -0.5, 16]))
+        }
+    }
 }

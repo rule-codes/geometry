@@ -75,7 +75,7 @@
 
         @inlinable
         public var side: Geometry.Magnitude {
-            Geometry.Magnitude(Linear<Scalar, Space>.Magnitude(halfSide.underlying * 2))
+            Geometry.Magnitude(Linear<Scalar, Space>.Magnitude(halfSide.underlying * Scalar(2)))
         }
     }
 
@@ -83,19 +83,19 @@
 
         @inlinable
         public var diagonal: Geometry.Magnitude {
-            let s = halfSide.underlying * 2
+            let s = halfSide.underlying * Scalar(2)
             return Geometry.Magnitude(Linear<Scalar, Space>.Magnitude(s * Scalar(2).squareRoot()))
         }
 
         @inlinable
         public var area: Geometry.Area {
-            let s = halfSide.underlying * 2
+            let s = halfSide.underlying * Scalar(2)
             return Geometry.Area(s * s)
         }
 
         @inlinable
         public var perimeter: Geometry.Perimeter {
-            Geometry.Perimeter(halfSide.underlying * 8)
+            Geometry.Perimeter(halfSide.underlying * Scalar(8))
         }
 
         @inlinable
@@ -133,12 +133,12 @@
 
         @inlinable
         public var width: Geometry.Width {
-            Geometry.Width(halfSide.underlying * 2)
+            Geometry.Width(halfSide.underlying * Scalar(2))
         }
 
         @inlinable
         public var height: Geometry.Height {
-            Geometry.Height(halfSide.underlying * 2)
+            Geometry.Height(halfSide.underlying * Scalar(2))
         }
     }
 
@@ -146,20 +146,20 @@
 
         @inlinable
         public var diagonal: Geometry.Magnitude {
-            let s = halfSide.underlying * 2
+            let s = halfSide.underlying * Scalar(2)
             return Geometry.Magnitude(Linear<Scalar, Space>.Magnitude(s * Scalar(3).squareRoot()))
         }
 
         @inlinable
         public var volume: Scalar {
-            let s = halfSide.underlying * 2
+            let s = halfSide.underlying * Scalar(2)
             return s * s * s
         }
 
         @inlinable
         public var surfaceArea: Scalar {
-            let s = halfSide.underlying * 2
-            return 6 * s * s
+            let s = halfSide.underlying * Scalar(2)
+            return Scalar(6) * s * s
         }
     }
 

@@ -166,7 +166,17 @@
         }
     }
 
-    extension Geometry.Orthotope where N == 2, Scalar: BinaryInteger {
+    extension Geometry where Scalar: FixedWidthInteger {
+
+        @inlinable
+        static func halves(from low: Scalar, to high: Scalar) -> (middle: Scalar, half: Scalar)? {
+            guard Scalar.isSigned || low <= high, (low ^ high) & 1 == 0 else { return nil }
+            let half = (high >> 1) &- (low >> 1)
+            return (low &+ half, half)
+        }
+    }
+
+    extension Geometry.Orthotope where N == 2, Scalar: FixedWidthInteger {
 
         @inlinable
         public init?(
@@ -175,20 +185,13 @@
             urx: Geometry.X,
             ury: Geometry.Y
         ) {
-            let width = urx.underlying - llx.underlying
-            let height = ury.underlying - lly.underlying
-            guard width % 2 == 0, height % 2 == 0 else { return nil }
-            let halfWidth = width / 2
-            let halfHeight = height / 2
+            guard
+                let x = Geometry.halves(from: llx.underlying, to: urx.underlying),
+                let y = Geometry.halves(from: lly.underlying, to: ury.underlying)
+            else { return nil }
             self.init(
-                center: Geometry.Point(
-                    x: Geometry.X(llx.underlying + halfWidth),
-                    y: Geometry.Y(lly.underlying + halfHeight)
-                ),
-                halfExtents: Geometry.Size(
-                    width: Geometry.Width(halfWidth),
-                    height: Geometry.Height(halfHeight)
-                )
+                center: Geometry.Point(x: Geometry.X(x.middle), y: Geometry.Y(y.middle)),
+                halfExtents: Geometry.Size(width: Geometry.Width(x.half), height: Geometry.Height(y.half))
             )
         }
 
@@ -199,11 +202,14 @@
             width: Geometry.Width,
             height: Geometry.Height
         ) {
+            let right = x.underlying.addingReportingOverflow(width.underlying)
+            let top = y.underlying.addingReportingOverflow(height.underlying)
+            guard !right.overflow, !top.overflow else { return nil }
             self.init(
                 llx: x,
                 lly: y,
-                urx: x + width,
-                ury: y + height
+                urx: Geometry.X(right.partialValue),
+                ury: Geometry.Y(top.partialValue)
             )
         }
     }
@@ -383,31 +389,31 @@
 
         @inlinable
         public var depth: Scalar {
-            get { halfExtents.depth * 2 }
+            get { halfExtents.depth * Scalar(2) }
             set { halfExtents.dimensions[2] = newValue / 2 }
         }
 
         @inlinable
         public var volume: Scalar {
-            let w = halfExtents.width.underlying * 2
-            let h = halfExtents.height.underlying * 2
-            let d = halfExtents.depth * 2
+            let w = halfExtents.width.underlying * Scalar(2)
+            let h = halfExtents.height.underlying * Scalar(2)
+            let d = halfExtents.depth * Scalar(2)
             return w * h * d
         }
 
         @inlinable
         public var surfaceArea: Scalar {
-            let w = halfExtents.width.underlying * 2
-            let h = halfExtents.height.underlying * 2
-            let d = halfExtents.depth * 2
-            return 2 * (w * h + w * d + h * d)
+            let w = halfExtents.width.underlying * Scalar(2)
+            let h = halfExtents.height.underlying * Scalar(2)
+            let d = halfExtents.depth * Scalar(2)
+            return Scalar(2) * (w * h + w * d + h * d)
         }
 
         @inlinable
         public var diagonal: Geometry.Magnitude {
-            let w = halfExtents.width.underlying * 2
-            let h = halfExtents.height.underlying * 2
-            let d = halfExtents.depth * 2
+            let w = halfExtents.width.underlying * Scalar(2)
+            let h = halfExtents.height.underlying * Scalar(2)
+            let d = halfExtents.depth * Scalar(2)
             return Geometry.Magnitude(
                 Linear<Scalar, Space>.Magnitude((w * w + h * h + d * d).squareRoot())
             )
@@ -418,7 +424,8 @@
 
         @inlinable
         public func point(at fractions: Scale<N, Scalar>) -> Geometry.Point<N> {
-            .init(InlineArray { center.coordinates[$0] - halfExtents.dimensions[$0] + 2 * halfExtents.dimensions[$0] * fractions[Ordinal(UInt($0))] })
+            let reach: Geometry.Size<N> = .zip(halfExtents, Geometry.Size(fractions.factors)) { Scalar(2) * $0 * $1 }
+            return .init((Vector::Vector(center.coordinates) - halfExtents._storage + reach._storage).components)
         }
     }
 
@@ -444,7 +451,7 @@
 
         @inlinable
         public static func perimeter(of rectangle: Orthotope<2>) -> Perimeter {
-            Perimeter((rectangle.width.underlying + rectangle.height.underlying) * 2)
+            Perimeter((rectangle.width.underlying + rectangle.height.underlying) * Scalar(2))
         }
 
         @inlinable

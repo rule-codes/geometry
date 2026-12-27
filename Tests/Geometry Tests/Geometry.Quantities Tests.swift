@@ -174,8 +174,8 @@
             four.cd = other
             four.da = other
             #expect(four.ab == other && four.bc == other && four.cd == other && four.da == other)
-            four[Ordinal(2)] = segment
-            #expect(four[Ordinal(2)] == segment && four.cd == segment)
+            four.segments[2] = segment
+            #expect(four.segments[2] == segment && four.cd == segment)
         }
     }
 #endif

@@ -1,17 +1,14 @@
 public import Linear
 public import Quantizer
 public import Scale
+public import Vector
 
 @inlinable
 public func * <Scalar: FloatingPoint, Space, let N: Int>(
     lhs: Geometry<Scalar, Space>.Size<N>,
     rhs: Scale<1, Scalar>
 ) -> Geometry<Scalar, Space>.Size<N> {
-    var result = lhs.dimensions
-    for i in 0..<N {
-        result[i] = lhs.dimensions[i] * rhs.value
-    }
-    return Geometry<Scalar, Space>.Size<N>(result)
+    Geometry<Scalar, Space>.Size<N>(lhs._storage.scaled(by: rhs.value).components)
 }
 
 @inlinable
@@ -28,9 +25,7 @@ public func / <Scalar: FloatingPoint, Space, let N: Int>(
     rhs: Scale<1, Scalar>
 ) -> Geometry<Scalar, Space>.Size<N> {
     var result = lhs.dimensions
-    for i in 0..<N {
-        result[i] = lhs.dimensions[i] / rhs.value
-    }
+    for i in result.indices { result[i] /= rhs.value }
     return Geometry<Scalar, Space>.Size<N>(result)
 }
 
@@ -40,11 +35,7 @@ public func * <Scalar: FloatingPoint, Space, let N: Int>(
     lhs: Geometry<Scalar, Space>.Size<N>,
     rhs: Scale<N, Scalar>
 ) -> Geometry<Scalar, Space>.Size<N> {
-    var result = lhs.dimensions
-    for i in 0..<N {
-        result[i] = lhs.dimensions[i] * rhs.factors[i]
-    }
-    return Geometry<Scalar, Space>.Size<N>(result)
+    .zip(lhs, Geometry<Scalar, Space>.Size<N>(rhs.factors)) { $0 * $1 }
 }
 
 @_disfavoredOverload
@@ -62,11 +53,7 @@ public func / <Scalar: FloatingPoint, Space, let N: Int>(
     lhs: Geometry<Scalar, Space>.Size<N>,
     rhs: Scale<N, Scalar>
 ) -> Geometry<Scalar, Space>.Size<N> {
-    var result = lhs.dimensions
-    for i in 0..<N {
-        result[i] = lhs.dimensions[i] / rhs.factors[i]
-    }
-    return Geometry<Scalar, Space>.Size<N>(result)
+    .zip(lhs, Geometry<Scalar, Space>.Size<N>(rhs.factors)) { $0 / $1 }
 }
 
 @_disfavoredOverload

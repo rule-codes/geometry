@@ -1,6 +1,5 @@
 #if Affine
     public import Magnitude
-    public import Ordinal
     public import Affine
     public import Displacement
     import Point
@@ -33,12 +32,7 @@
 
         @inlinable
         public static func == (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
-            for i in 0..<N {
-                if lhs.vertices[i] != rhs.vertices[i] {
-                    return false
-                }
-            }
-            return true
+            Vector::Vector(lhs.vertices) == Vector::Vector(rhs.vertices)
         }
     }
 
@@ -46,9 +40,7 @@
 
         @inlinable
         public func hash(into hasher: inout Hasher) {
-            for i in 0..<N {
-                hasher.combine(vertices[i])
-            }
+            Vector::Vector(vertices).hash(into: &hasher)
         }
     }
 
@@ -56,20 +48,11 @@
         extension Geometry.Ngon: Codable where Scalar: Codable {
 
             public init(from decoder: any Decoder) throws {
-                var container = try decoder.unkeyedContainer()
-                let first = try container.decode(Geometry.Point<2>.self)
-                var verts = InlineArray<N, Geometry.Point<2>>(repeating: first)
-                for i in 1..<N {
-                    verts[i] = try container.decode(Geometry.Point<2>.self)
-                }
-                self.vertices = verts
+                self.init(try Vector::Vector<N, Geometry.Point<2>>(from: decoder).components)
             }
 
             public func encode(to encoder: any Encoder) throws {
-                var container = encoder.unkeyedContainer()
-                for i in 0..<N {
-                    try container.encode(vertices[i])
-                }
+                try Vector::Vector(vertices).encode(to: encoder)
             }
         }
     #endif
@@ -86,22 +69,11 @@
     extension Geometry.Ngon {
 
         @inlinable
-        public subscript(index: Ordinal) -> Geometry.Point<2> {
-            get { vertices[index] }
-            set { vertices[index] = newValue }
-        }
-    }
-
-    extension Geometry.Ngon {
-
-        @inlinable
         public init?(vertices array: [Geometry.Point<2>]) {
             guard array.count == N, let first = array.first else { return nil }
-            var verts = InlineArray<N, Geometry.Point<2>>(repeating: first)
-            for i in 1..<N {
-                verts[i] = array[i]
-            }
-            self.init(verts)
+            var vertices = InlineArray<N, Geometry.Point<2>>(repeating: first)
+            for (i, vertex) in zip(vertices.indices, array) { vertices[i] = vertex }
+            self.init(vertices)
         }
     }
 
@@ -111,10 +83,24 @@
         public var vertexArray: [Geometry.Point<2>] {
             var result: [Geometry.Point<2>] = []
             result.reserveCapacity(N)
-            for i in 0..<N {
-                result.append(vertices[i])
-            }
+            for i in vertices.indices { result.append(vertices[i]) }
             return result
+        }
+    }
+
+    extension Geometry.Ngon {
+
+        @inlinable
+        func sides(_ body: (_ start: Geometry.Point<2>, _ end: Geometry.Point<2>) -> Void) {
+            guard !vertices.isEmpty else { return }
+            let first = vertices[0]
+            var start = first
+            for i in vertices.indices where i > 0 {
+                let end = vertices[i]
+                body(start, end)
+                start = end
+            }
+            body(start, first)
         }
     }
 
@@ -122,13 +108,14 @@
 
         @inlinable
         public var edges: Geometry.Edges<N> {
-            let first = Geometry.LineSegment(start: vertices[0], end: vertices[1 % N])
-            var result = InlineArray<N, Geometry.LineSegment>(repeating: first)
-            for i in 0..<N {
-                let next = (i + 1) % N
-                result[i] = Geometry.LineSegment(start: vertices[i], end: vertices[next])
+            var segments = Vector::Vector(vertices).map { Geometry.LineSegment(start: $0, end: $0) }.components
+            guard !vertices.isEmpty else { return Geometry.Edges(segments) }
+            var end = vertices[0]
+            for i in segments.indices.reversed() {
+                segments[i].end = end
+                end = segments[i].start
             }
-            return Geometry.Edges(result)
+            return Geometry.Edges(segments)
         }
     }
 
@@ -140,13 +127,11 @@
             let zeroX = Geometry.X.zero
             let zeroY = Geometry.Y.zero
             var sum: Linear<Scalar, Space>.Area = .zero
-            for i in 0..<N {
-                let j = (i + 1) % N
-
-                let xi = vertices[i].x - zeroX
-                let yi = vertices[i].y - zeroY
-                let xj = vertices[j].x - zeroX
-                let yj = vertices[j].y - zeroY
+            sides { start, end in
+                let xi = start.x - zeroX
+                let yi = start.y - zeroY
+                let xj = end.x - zeroX
+                let yj = end.y - zeroY
 
                 sum = sum + xi * yj - xj * yi
             }
@@ -176,14 +161,20 @@
 
     extension Geometry.Ngon where Scalar: FloatingPoint {
 
+        @_disfavoredOverload
         @inlinable
-        public var boundingBox: Geometry.Rectangle {
-            var minX = vertices[0].x
-            var maxX = vertices[0].x
-            var minY = vertices[0].y
-            var maxY = vertices[0].y
+        public var boundingBox: Geometry.Rectangle? {
+            vertices.isEmpty ? nil : bounds(from: vertices[0])
+        }
 
-            for i in 1..<N {
+        @inlinable
+        func bounds(from first: Geometry.Point<2>) -> Geometry.Rectangle {
+            var minX = first.x
+            var maxX = first.x
+            var minY = first.y
+            var maxY = first.y
+
+            for i in vertices.indices where i > 0 {
                 minX = min(minX, vertices[i].x)
                 maxX = max(maxX, vertices[i].x)
                 minY = min(minY, vertices[i].y)
@@ -204,29 +195,26 @@
         @inlinable
         public var isConvex: Bool {
 
-            var sign: Linear<Scalar, Space>.Area?
             let zero: Linear<Scalar, Space>.Area = .zero
+            var (turnsLeft, turnsRight) = (false, false)
 
-            for i in vertices.indices {
-                let j = (i + 1) % N
-                let k = (i + 2) % N
-
-                let v1x = vertices[j].x - vertices[i].x
-                let v1y = vertices[j].y - vertices[i].y
-                let v2x = vertices[k].x - vertices[j].x
-                let v2y = vertices[k].y - vertices[j].y
-
-                let cross = v1x * v2y - v1y * v2x
-
-                if let existingSign = sign {
-                    if cross > zero && existingSign < zero { return false }
-                    if cross < zero && existingSign > zero { return false }
-                } else if cross != zero {
-                    sign = cross
-                }
+            func turn(from one: Geometry.Vector<2>, to two: Geometry.Vector<2>) {
+                let cross = one.dx * two.dy - one.dy * two.dx
+                if cross > zero { turnsLeft = true }
+                if cross < zero { turnsRight = true }
             }
 
-            return true
+            var first: Geometry.Vector<2>?
+            var last: Geometry.Vector<2> = .zero
+            sides { start, end in
+                let side = Geometry.Vector<2>(dx: end.x - start.x, dy: end.y - start.y)
+                if first == nil { first = side }
+                turn(from: last, to: side)
+                last = side
+            }
+            if let first { turn(from: last, to: first) }
+
+            return !(turnsLeft && turnsRight)
         }
     }
 
@@ -244,14 +232,9 @@
 
         @inlinable
         public var reversed: Self {
-            var newVerts = vertices
-            for i in 0..<(N / 2) {
-                let j = N - 1 - i
-                let temp = newVerts[i]
-                newVerts[i] = newVerts[j]
-                newVerts[j] = temp
-            }
-            return Self(newVerts)
+            var result = vertices
+            for (i, j) in zip(vertices.indices, vertices.indices.reversed()) { result[i] = vertices[j] }
+            return Self(result)
         }
     }
 
@@ -261,12 +244,8 @@
         public func contains(_ point: Geometry.Point<2>) -> Bool {
 
             var inside = false
-            var j = N - 1
 
-            for i in 0..<N {
-                let vi = vertices[i]
-                let vj = vertices[j]
-
+            sides { vj, vi in
                 if (vi.y > point.y) != (vj.y > point.y) {
 
                     let dx = (vj.x - vi.x).underlying
@@ -274,10 +253,9 @@
                     let py = (point.y - vi.y).underlying
                     let xIntersect = vi.x.underlying + dx / dy * py
                     if point.x.underlying < xIntersect {
-                        inside.toggle()
+                        inside = !inside
                     }
                 }
-                j = i
             }
 
             return inside
@@ -293,7 +271,7 @@
         ) throws(Failure) -> Self {
             let offset = Displacement::Displacement<2, Scalar>(components: Vector::Vector(vector.components))
             var result = vertices
-            for i in 0..<N { result[i] = try relationship.translated(vertices[i], by: offset) }
+            for i in result.indices { result[i] = try relationship.translated(result[i], by: offset) }
             return Self(result)
         }
 
@@ -306,8 +284,8 @@
         @inlinable
         public func scaled(by factor: Scale<1, Scalar>, about point: Geometry.Point<2>) -> Self {
             var newVerts = vertices
-            for i in 0..<N {
-                let v = vertices[i]
+            for i in newVerts.indices {
+                let v = newVerts[i]
 
                 let dx = factor * (v.x - point.x)
                 let dy = factor * (v.y - point.y)
@@ -328,7 +306,7 @@
             let piOverN = Angle.Radian.Value<Scalar>(_unchecked: piOverNValue)
             let circumradius = sideLength / (Scalar(2) * piOverN.sin.value)
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: center)
-            for i in 0..<N {
+            for i in verts.indices {
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
@@ -346,7 +324,7 @@
             at center: Geometry.Point<2> = .zero
         ) -> Self {
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: center)
-            for i in 0..<N {
+            for i in verts.indices {
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
@@ -381,7 +359,7 @@
             let piOverN = Angle.Radian.Value<Scalar>(_unchecked: piOverNValue)
             let circumradius = sideLength / (Scalar(2) * piOverN.sin.value)
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: center)
-            for i in 0..<N {
+            for i in verts.indices {
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
@@ -399,7 +377,7 @@
             at center: Geometry.Point<2> = .zero
         ) -> Self {
             var verts = InlineArray<N, Geometry.Point<2>>(repeating: center)
-            for i in 0..<N {
+            for i in verts.indices {
                 let twoPi: Scalar = Scalar(2) * Scalar.pi
                 let fraction: Scalar = Scalar(i) / Scalar(N)
                 let angleValue: Scalar = twoPi * fraction
@@ -427,7 +405,7 @@
 
         @inlinable
         public static func area<let N: Int>(of ngon: Ngon<N>) -> Area {
-            Area(abs(ngon.signedArea.underlying))
+            Area(ngon.signedArea.underlying.magnitude)
         }
 
         @inlinable
@@ -439,10 +417,7 @@
         @inlinable
         public static func perimeter<let N: Int>(of ngon: Ngon<N>) -> Perimeter {
             var sum: Distance = .zero
-            for i in 0..<N {
-                let j = (i + 1) % N
-                sum += ngon.vertices[i].distance(to: ngon.vertices[j])
-            }
+            ngon.sides { start, end in sum += start.distance(to: end) }
             return sum
         }
 
@@ -451,17 +426,16 @@
         where Scalar: SignedNumeric {
 
             let a = shoelace(of: ngon).underlying
-            guard abs(a) > .ulpOfOne else { return nil }
+            guard a.magnitude > .ulpOfOne else { return nil }
 
             var cx: Scalar = .zero
             var cy: Scalar = .zero
 
-            for i in 0..<N {
-                let j = (i + 1) % N
-                let xi = ngon.vertices[i].x.underlying
-                let yi = ngon.vertices[i].y.underlying
-                let xj = ngon.vertices[j].x.underlying
-                let yj = ngon.vertices[j].y.underlying
+            ngon.sides { start, end in
+                let xi = start.x.underlying
+                let yi = start.y.underlying
+                let xj = end.x.underlying
+                let yj = end.y.underlying
                 let cross = xi * yj - xj * yi
                 cx += (xi + xj) * cross
                 cy += (yi + yj) * cross
@@ -491,24 +465,18 @@
             _ other: borrowing Geometry<U, Space>.Ngon<N>,
             _ transform: (U) throws(E) -> Scalar
         ) throws(E) {
-            let first = try Geometry.Point<2>(other.vertices[0], transform)
-            var result = InlineArray<N, Geometry.Point<2>>(repeating: first)
-            for i in 1..<N {
-                result[i] = try Geometry.Point<2>(other.vertices[i], transform)
-            }
-            self.init(result)
+            self.init(
+                try Vector::Vector(other.vertices)
+                    .map { vertex throws(E) in try Geometry.Point<2>(vertex, transform) }
+                    .components
+            )
         }
 
         @inlinable
         public func map<Result, E: Swift::Error>(
             _ transform: (Scalar) throws(E) -> Result
         ) throws(E) -> Geometry<Result, Space>.Ngon<N> {
-            let first = try vertices[0].map(transform)
-            var result = InlineArray<N, Geometry<Result, Space>.Point<2>>(repeating: first)
-            for i in 1..<N {
-                result[i] = try vertices[i].map(transform)
-            }
-            return Geometry<Result, Space>.Ngon<N>(result)
+            try Geometry<Result, Space>.Ngon<N>(self, transform)
         }
     }
 
@@ -737,7 +705,7 @@
             let dot12: Scalar = v1.dot(v2)
 
             let denom: Scalar = dot00 * dot11 - dot01 * dot01
-            guard abs(denom) > Scalar.ulpOfOne else { return nil }
+            guard denom.magnitude > Scalar.ulpOfOne else { return nil }
 
             let one: Scalar = Scalar(1)
             let invDenom: Scalar = one / denom
@@ -833,6 +801,9 @@
     }
 
     extension Geometry.Ngon where N == 3, Scalar: FloatingPoint {
+
+        @inlinable
+        public var boundingBox: Geometry.Rectangle { bounds(from: vertices[0]) }
 
         @inlinable
         public var centroid: Geometry.Point<2> {

@@ -25,8 +25,7 @@
             }
             @inlinable
             public init<U, E: Swift::Error>(_ other: Geometry<U, Space>.Point<N>, _ transform: (U) throws(E) -> Scalar) throws(E) {
-                let values: InlineArray<N, Scalar> = try InlineArray { (i: Int) throws(E) in try transform(other.coordinates[i]) }
-                self.init(values)
+                self.init(try Vector::Vector(other.coordinates).map(transform).components)
             }
         }
     }
@@ -83,10 +82,10 @@
         public static var cartesian: Affine<Self, Displacement::Displacement<N, Scalar>, Never> {
             .init(
                 translating: { point, delta in
-                    Self(InlineArray { (index: Int) in point.coordinates[index] + delta.components.components[index] })
+                    Self((Vector::Vector(point.coordinates) + delta.components).components)
                 },
                 displacement: { start, end in
-                    Displacement::Displacement(InlineArray { (index: Int) in end.coordinates[index] - start.coordinates[index] })
+                    Displacement::Displacement(components: Vector::Vector(end.coordinates) - Vector::Vector(start.coordinates))
                 }
             )
         }
@@ -94,22 +93,21 @@
     extension Geometry.Point where N == 2, Scalar: AdditiveArithmetic {
         @inlinable
         public func translated(x: Scalar, y: Scalar) -> Self {
-            .init([self[0] + x, self[1] + y])
+            .init((Vector::Vector(coordinates) + Vector::Vector([x, y])).components)
         }
     }
     extension Geometry.Point where Scalar: FloatingPoint {
         @inlinable
         public func distance(to other: Self) -> Geometry.Length {
             var squared: Scalar = .zero
-            for i in 0..<N {
-                let d = other.coordinates[i] - coordinates[i]
-                squared += d * d
-            }
+            let offset = (Vector::Vector(other.coordinates) - Vector::Vector(coordinates)).components
+            for i in offset.indices { squared += offset[i] * offset[i] }
             return Geometry.Length(squared.squareRoot())
         }
         @inlinable
         public func lerp(to other: Self, t: Scale<1, Scalar>) -> Self {
-            .init(InlineArray { coordinates[$0] + (other.coordinates[$0] - coordinates[$0]) * t.value })
+            let start = Vector::Vector(coordinates)
+            return .init((start + (Vector::Vector(other.coordinates) - start).scaled(by: t.value)).components)
         }
     }
     extension Geometry.Point where N == 1 {

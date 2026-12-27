@@ -41,9 +41,9 @@
                     end: arc.end.underlying
                 )
             else { return }
-            if reserving { reserveCapacity(count + pieces.count) }
+            if reserving { reserveCapacity(pieces.count) }
             var currentAngle = arc.start
-            for _ in 0..<pieces.count {
+            for _ in stride(from: 0, to: pieces.count, by: 1) {
                 let nextAngle: Angle.Radian.Value<Scalar> = currentAngle + Angle.Radian.Value(_unchecked: pieces.angle)
                 append(Self.arcSegmentToBezier(arc: arc, from: currentAngle, to: nextAngle))
                 currentAngle = nextAngle
@@ -97,9 +97,9 @@
                     end: arc.end.underlying
                 )
             else { return }
-            if reserving { reserveCapacity(count + pieces.count) }
+            if reserving { reserveCapacity(pieces.count) }
             var currentAngle = arc.start
-            for _ in 0..<pieces.count {
+            for _ in stride(from: 0, to: pieces.count, by: 1) {
                 let nextAngle: Angle.Radian.Value<Scalar> = currentAngle + Angle.Radian.Value(_unchecked: pieces.angle)
                 append(Self.ellipticalArcSegmentToBezier(arc: arc, from: currentAngle, to: nextAngle))
                 currentAngle = nextAngle

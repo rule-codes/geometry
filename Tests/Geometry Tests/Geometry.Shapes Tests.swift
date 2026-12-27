@@ -22,11 +22,11 @@
 
     @Suite struct `Geometry.Shapes Tests` {
 
-        @Test func `polygons compare, hash, code and subscript by their vertices`() throws {
+        @Test func `polygons compare, hash and code by their vertices`() throws {
             var copy = square
             #expect(copy == square && Set([copy, square]).count == 1)
-            copy[Ordinal(0)] = at(-1, 0)
-            #expect(copy != square && copy[Ordinal(0)] == at(-1, 0))
+            copy.vertices[0] = at(-1, 0)
+            #expect(copy != square && copy.vertices[0] == at(-1, 0))
             let encoder = Text.Encoder()
             try square.encode(to: encoder)
             #expect(try Geo.Ngon<4>(from: Text.Decoder(values: encoder.values)) == square)
@@ -210,6 +210,94 @@
             mutating func nestedContainer<Key: CodingKey>(keyedBy type: Key.Type) throws -> KeyedDecodingContainer<Key> { fatalError("unused") }
             mutating func nestedUnkeyedContainer() throws -> any UnkeyedDecodingContainer { fatalError("unused") }
             mutating func superDecoder() throws -> any Swift.Decoder { fatalError("unused") }
+        }
+    }
+
+    extension `Geometry.Shapes Tests` {
+
+        @Test func `a polygon of no vertices has no sides, no area and no bounds`() throws {
+            let none = Geo.Ngon<0>([])
+            #expect(none.edges == Geo.Edges<0>([]))
+            #expect(none.boundingBox == nil)
+            #expect(none.area.underlying == 0 && none.perimeter.underlying == 0)
+            #expect(none.isConvex && !none.contains(at(0, 0)))
+            #expect(none.reversed == none && none.vertexArray.isEmpty)
+            #expect(Geometry<Float, Void>.Ngon<0>(none) { Float($0) } == Geometry<Float, Void>.Ngon<0>([]))
+            #expect(try Geo.Ngon<0>(from: Text.Decoder(values: [])) == none)
+        }
+
+        @Test func `a polygon of one vertex has one side, from the vertex to itself`() {
+            let one = Geo.Ngon<1>([at(2, 3)])
+            #expect(one.edges.segments[0] == Geo.LineSegment(start: at(2, 3), end: at(2, 3)))
+            #expect(one.perimeter.underlying == 0 && one.isConvex)
+            #expect(one.boundingBox == Geo.Rectangle(llx: 2, lly: 3, urx: 2, ury: 3))
+        }
+
+        @Test func `the sides of a polygon run from each vertex to the next and close`() throws {
+            let corners = [at(0, 0), at(4, 1), at(5, 5), at(2, 7), at(-1, 3)]
+            let five = try #require(Geo.Ngon<5>(vertices: corners))
+            let edges = five.edges
+            for i in edges.segments.indices {
+                #expect(edges.segments[i] == Geo.LineSegment(start: corners[i], end: corners[(i + 1) % 5]))
+            }
+            #expect(five.reversed.vertexArray == Array(corners.reversed()))
+            #expect(five.shoelace.underlying == 53 && five.reversed.shoelace.underlying == -53)
+            #expect(five.boundingBox == Geo.Rectangle(llx: -1, lly: 0, urx: 5, ury: 7))
+            #expect(five.contains(at(2, 3)) && !five.contains(at(5, 1)))
+            #expect(five.isConvex && five.reversed.isConvex)
+        }
+
+        @Test func `a polygon is dented where one turn goes the other way, the first and last included`() {
+            let corners = [at(0, 0), at(4, 0), at(1, 1), at(0, 4)]
+            for start in corners.indices {
+                let turned = Geo.Ngon<4>(vertices: Array(corners[start...] + corners[..<start]))
+                #expect(turned?.isConvex == false)
+                #expect(turned?.reversed.isConvex == false)
+            }
+        }
+
+        @Test func `a polygon is read from exactly as many vertices as it has`() throws {
+            let encoder = Text.Encoder()
+            try square.encode(to: encoder)
+            #expect(throws: (any Swift.Error).self) { try Geo.Ngon<5>(from: Text.Decoder(values: encoder.values)) }
+            #expect(throws: (any Swift.Error).self) { try Geo.Ngon<3>(from: Text.Decoder(values: encoder.values)) }
+        }
+    }
+
+    extension `Geometry.Shapes Tests` {
+
+        @Test func `a triangle with its corners on one line has no circle, no inside and no shares`() {
+            let flat = Geo.Ngon<3>(a: at(0, 0), b: at(1, 1), c: at(3, 3))
+            #expect(flat.circumcircle == nil && flat.orthocenter == nil)
+            #expect(flat.barycentric(at(1, 1)) == nil)
+            #expect(!flat.contains(at(1, 1), boundary: .included))
+        }
+
+        @Test func `two vertices make no polygon`() {
+            #expect(Geo.Ngon<2>([at(0, 0), at(1, 0)]).polygon == nil)
+        }
+
+        @Test func `rectangles that lie apart have no part in common`() {
+            let one = Geo.Rectangle(llx: 0, lly: 0, urx: 1, ury: 1)
+            #expect(one.intersection(Geo.Rectangle(llx: 2, lly: 0, urx: 3, ury: 1)) == nil)
+            #expect(one.intersection(Geo.Rectangle(llx: 0, lly: 2, urx: 1, ury: 3)) == nil)
+        }
+    }
+
+    extension `Geometry.Shapes Tests` {
+
+        @Test func `a polygon whose area is at most the smallest step from one has no centre`() {
+            let thin = Double.ulpOfOne / 2
+            #expect(Geo.Ngon<4>(a: at(0, 0), b: at(1, 0), c: at(1, thin), d: at(0, thin)).centroid == nil)
+            #expect(Geo.Ngon<4>(a: at(0, 0), b: at(1, 0), c: at(1, 2 * thin), d: at(0, 2 * thin)).centroid != nil)
+            let leg = Double.ulpOfOne.squareRoot()
+            #expect(Geo.Ngon<3>(a: at(0, 0), b: at(1, 0), c: at(0, leg)).barycentric(at(0, 0)) == nil)
+            #expect(Geo.Ngon<3>(a: at(0, 0), b: at(1, 0), c: at(0, 2 * leg)).barycentric(at(0, 0)) != nil)
+        }
+
+        @Test func `an isosceles triangle lies flat where its base is as long as both legs`() {
+            #expect(Geo.Ngon<3>.isosceles(base: 4, leg: 2) == Geo.Ngon<3>(a: at(0, 0), b: at(4, 0), c: at(2, 0)))
+            #expect(Geo.Ngon<3>.isosceles(base: 4.5, leg: 2) == nil)
         }
     }
 #endif
