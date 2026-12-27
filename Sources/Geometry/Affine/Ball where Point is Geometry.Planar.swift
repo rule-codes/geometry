@@ -273,7 +273,6 @@
                 let scale = 1 / unit
                 circle = (around.x * scale, around.y * scale, around.radius * scale)
             }
-            guard circle.radius.isFinite else { return nil }
 
             let center = Point(x: Point.Plane.X(_unchecked: ax + circle.x), y: Point.Plane.Y(_unchecked: ay + circle.y))
             do {
