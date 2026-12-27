@@ -18,18 +18,12 @@
                         high = (Swift.max(high.x, point.x), Swift.max(high.y, point.y))
                     }
                 }
-                guard low.x < high.x, low.y < high.y else { return nil }
                 let reach = Swift.max(high.x / 2 - low.x / 2, high.y / 2 - low.y / 2)
                 guard reach > 0 else { return nil }
-                let bits = Swift.min(Scalar.significandBitCount - 3, 40)
-                let step = Swift.max(
-                    Scalar(sign: .plus, exponent: reach.exponent + 1 - Scalar.Exponent(bits), significand: 1),
-                    .leastNonzeroMagnitude
-                )
+                let step = Swift.max(reach.binade * Swift.max(Scalar.ulpOfOne * Scalar(16), 0x1p-39), .leastNonzeroMagnitude)
                 func middle(_ low: Scalar, _ high: Scalar) -> Scalar {
                     let exact = low / 2 + high / 2
-                    let steps = (exact / step).rounded()
-                    return steps.isFinite ? steps * step : exact
+                    return exact - exact.remainder(dividingBy: step)
                 }
                 self.x = middle(low.x, high.x)
                 self.y = middle(low.y, high.y)
@@ -42,11 +36,11 @@
 
         @inlinable
         func corner(_ point: (x: Scalar, y: Scalar, smooth: Bool)) -> Arrangement.Corner {
-            Arrangement.Corner(
-                node: Arrangement.Node(x: Int64(((point.x - x) / step).rounded()), y: Int64(((point.y - y) / step).rounded())),
-                smooth: point.smooth
-            )
+            Arrangement.Corner(node: Arrangement.Node(x: steps(point.x - x), y: steps(point.y - y)), smooth: point.smooth)
         }
+
+        @inlinable
+        func steps(_ distance: Scalar) -> Int64 { Int64((distance / step).rounded()) }
 
         @inlinable
         func point(_ corner: Arrangement.Corner) -> (x: Scalar, y: Scalar, smooth: Bool) {

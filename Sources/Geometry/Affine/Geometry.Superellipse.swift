@@ -56,13 +56,13 @@
             let round = Swift.min(Swift.max(shape.radius.isNaN ? 0 : shape.radius, 0), Swift.min(right - left, upper - lower) / 2)
             let n = Swift.max(shape.exponent.isNaN ? 2 : shape.exponent, 1)
             let tolerance = tolerance.underlying > 0 ? tolerance.underlying : Scalar(1) / 100
-            let wanted = Scalar.pi / 2 * (n * round / (8 * tolerance)).squareRoot()
-            let count = wanted.isFinite ? Swift.min(Swift.max(Int(wanted.rounded(.up)), 2), 1024) : 2
+            let wanted = Scalar.pi / 2 * (n * round / (Scalar(8) * tolerance)).squareRoot()
+            let count = wanted.isFinite ? Swift.max(Int(Swift.min(wanted.rounded(.up), 1024)), 2) : 2
             func at(_ x: Scalar, _ y: Scalar) -> Geometry.Point<2> {
                 Geometry.Point(x: Geometry.X.quantized(x), y: Geometry.Y.quantized(y))
             }
             var points: [Geometry.Point<2>] = []
-            points.reserveCapacity(round > 0 ? 4 * (count + 1) : 4)
+            points.reserveCapacity(round > 0 ? 4 &* (count &+ 1) &+ 1 : 5)
             func corner(_ x: Scalar, _ y: Scalar, from quarter: Int) {
                 guard round > 0 else {
                     points.append(at(x, y))
@@ -72,7 +72,7 @@
                     let angle = (Scalar(quarter) + Scalar(step) / Scalar(count)) * Scalar.pi / 2
                     let c = Scalar._cos(angle)
                     let s = Scalar._sin(angle)
-                    let (ac, as_) = (abs(c), abs(s))
+                    let (ac, as_) = (c.magnitude, s.magnitude)
                     let largest = Swift.max(ac, as_)
                     func power(_ value: Scalar) -> Scalar { value > 0 ? Scalar._exp(n * Scalar._log(value / largest)) : 0 }
                     let norm = largest * Scalar._exp(Scalar._log(power(ac) + power(as_)) / n)
@@ -83,14 +83,14 @@
             corner(right - round, upper - round, from: 0)
             corner(left + round, upper - round, from: 1)
             corner(left + round, lower + round, from: 2)
+            let start = points[0]
+            points.append(start)
             var segments: [Segment] = []
             segments.reserveCapacity(points.count)
-            for index in points.indices {
-                let next = points[(index + 1) % points.count]
-                guard points[index] != next else { continue }
-                segments.append(.line(Geometry.LineSegment(start: points[index], end: next)))
+            for (point, next) in zip(points, points.dropFirst()) where point != next {
+                segments.append(.line(Geometry.LineSegment(start: point, end: next)))
             }
-            self.init(subpaths: [Subpath(start: points[0], segments: segments, isClosed: true)])
+            self.init(subpaths: [Subpath(start: start, segments: segments, isClosed: true)])
         }
     }
 #endif

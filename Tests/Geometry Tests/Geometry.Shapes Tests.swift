@@ -137,6 +137,72 @@
             #expect(sample.distance == 1)
         }
 
+        @Test func `a polygon sample without a stated side counts the turns about the point`() {
+            func sample(_ x: Double, _ y: Double, isReversed: Bool) -> Double {
+                let corners = [(0.0, 0.0), (6, 0), (6, 4), (0, 4)]
+                let ring = isReversed ? corners.reversed() : corners
+                return Geo.Region.Sample.polygon(x, y) { visit in
+                    for (from, to) in zip(ring, ring.dropFirst() + ring.prefix(1)) { visit(from.0, from.1, to.0, to.1) }
+                }
+                .distance
+            }
+            for isReversed in [false, true] {
+                #expect(sample(2, 1, isReversed: isReversed) == -1)
+                #expect(sample(5, 2, isReversed: isReversed) == -1)
+                #expect(sample(-1, 2, isReversed: isReversed) == 1)
+                #expect(sample(8, 2, isReversed: isReversed) == 2)
+                #expect(sample(3, 7, isReversed: isReversed) == 3)
+            }
+        }
+
+        @Test func `regions as far apart as the radius of their union keep the nearer one's sample exactly`() {
+            var near = Geo.Region.ball(Geo.Circle(center: at(0, 0), radius: 1)).sample(at: at(1, 0))
+            var far = Geo.Region.ball(Geo.Circle(center: at(0, 0), radius: 1)).sample(at: at(0, 2))
+            (near.distance, far.distance) = (1e-17, 1)
+            #expect(near.joined(with: far, radius: 1) == near)
+            #expect(far.joined(with: near, radius: 1) == near)
+        }
+
+        @Test func `a union of nothing is nowhere, and a radius that is no number rounds nothing`() throws {
+            #expect(Geo.Region.union([], radius: 1).distance(to: at(0, 0)) == .infinity)
+            let box = Geo.Rectangle(llx: 0, lly: 0, urx: 4, ury: 3)
+            let plain = Geo.Region.rectangle(box, radius: 0)
+            #expect(Geo.Region.rectangle(box, radius: .nan).distance(to: at(7, 7)) == plain.distance(to: at(7, 7)))
+            #expect(plain.boundingBox == box)
+            #expect(Geo.Region.union([plain, .union([], radius: 1)], radius: .nan).boundingBox == box)
+        }
+
+        @Test func `a superellipse without a proper exponent, radius or tolerance is still an outline`() throws {
+            let box = Geo.Rectangle(llx: 0, lly: 0, urx: 4, ury: 2)
+            func path(_ radius: Double, _ exponent: Double, _ tolerance: Double) -> Geo.Path {
+                Geo.Path(Geo.Superellipse(box, radius: radius, exponent: exponent), tolerance: .quantized(tolerance))
+            }
+            #expect(path(.nan, 4, 0.1) == path(0, 4, 0.1))
+            #expect(path(1, .nan, 0.1) == path(1, 2, 0.1))
+            #expect(path(1, 4, 0) == path(1, 4, 0.01))
+            #expect(path(1, .infinity, 0.1).subpaths.count == 1)
+            let round = Geo.Superellipse(box, radius: 1, exponent: .nan)
+            #expect(round.sample(5, 3) == Geo.Superellipse(box, radius: 1, exponent: 2).sample(5, 3))
+        }
+
+        @Test func `a superellipse of any size has at most 1024 sides to a corner`() {
+            let box = Geo.Rectangle(llx: 0, lly: 0, urx: 1e100, ury: 1e100)
+            let path = Geo.Path(Geo.Superellipse(box, radius: 1e99, exponent: 4), tolerance: .quantized(1e-3))
+            #expect(path.subpaths[0].segments.count == 4 * 1025)
+        }
+
+        @Test func `a superellipse path visits no corner twice`() {
+            let square = Geo.Rectangle(llx: -1, lly: -1, urx: 1, ury: 1)
+            let round = Geo.Path(Geo.Superellipse(square, radius: 1, exponent: 2), tolerance: .quantized(0.1))
+            for case .line(let line) in round.subpaths[0].segments { #expect(line.start != line.end) }
+            #expect(round.subpaths[0].segments.last?.end == round.subpaths[0].start)
+        }
+
+        @Test func `a superellipse's distance holds where one side of a corner is the smallest number`() {
+            let shape = Geo.Superellipse(.init(llx: -4, lly: -1, urx: 4, ury: 1), radius: 1, exponent: 4)
+            #expect(shape.sample(13, .leastNonzeroMagnitude).distance == 9)
+        }
+
         @Test func `a superellipse path has the same bits on every platform`() {
             var digest: UInt64 = 0xCBF2_9CE4_8422_2325
             for exponent in [2.5, 3, 4, 5, 7] {
@@ -158,7 +224,11 @@
             #expect(near(Shape.height(0.5, thickness: 2, rim: 1, exponent: 4), 2 * (1 - 0.0625).squareRoot().squareRoot()))
             #expect(Shape.slope(2, thickness: 2, rim: 1, exponent: 2) == 0)
             #expect(Shape.slope(0, thickness: 2, rim: 1, exponent: 2) == .infinity)
+            let steep = 0.5 * 2.5e9.squareRoot() * 2.5e9.squareRoot().squareRoot()
+            #expect(abs(Shape.slope(1e-10, thickness: 0.5, rim: 1, exponent: 4) / steep - 1) < 1e-6)
             #expect(near(Shape.slope(0.5, thickness: 2, rim: 1, exponent: 2), 2 / 3.0.squareRoot()))
+            #expect(Shape.height(.infinity, thickness: 2, rim: .infinity, exponent: 2) == 2)
+            #expect(Shape.slope(1, thickness: .infinity, rim: 1, exponent: 4) == 0)
             let flat = Shape.normal(slope: 0, 1, 0)
             #expect(flat[0] == 0 && flat[2] == 1)
             let upright = Shape.normal(slope: .infinity, 1, 0)

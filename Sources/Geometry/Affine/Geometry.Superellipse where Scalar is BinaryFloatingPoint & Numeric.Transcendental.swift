@@ -11,9 +11,9 @@
             guard inward > 0, thickness > 0 else { return 0 }
             guard rim > 0, inward < rim else { return thickness }
             let p = Geometry.Region.Sample.exponent(exponent)
-            let v = 1 - inward / rim
-            if p == 2 { return thickness * (1 - v * v).squareRoot() }
-            return thickness * Scalar._pow(Swift.max(1 - Scalar._pow(v, p), 0), 1 / p)
+            let v = Scalar(1) - inward / rim
+            if p == 2 { return thickness * (Scalar(1) - v * v).squareRoot() }
+            return thickness * Scalar._pow(Swift.max(Scalar(1) - Scalar._pow(v, p), 0), 1 / p)
         }
 
         @inlinable
@@ -22,12 +22,12 @@
             guard thickness > 0, rim > 0, inward < rim else { return 0 }
             guard inward > 0 else { return .infinity }
             let p = Geometry.Region.Sample.exponent(exponent)
-            let v = 1 - inward / rim
+            let v = Scalar(1) - inward / rim
             let power = Scalar._pow(v, p)
             let tiny: Scalar = 1e-12
             let share = inward / rim
-            let rest = Swift.max(share < Scalar.ulpOfOne.squareRoot() ? p * share : 1 - power, tiny)
-            return thickness / rim * power / Swift.max(v, tiny) * Scalar._pow(rest, 1 / p - 1)
+            let rest = Swift.max(share < Scalar.ulpOfOne.squareRoot() ? p * share : Scalar(1) - power, tiny)
+            return thickness / rim * power / Swift.max(v, tiny) * Scalar._pow(rest, 1 / p - Scalar(1))
         }
 
         @inlinable
@@ -40,7 +40,7 @@
             }
             let x = s * gx
             let y = -s * gy
-            let length = (x * x + y * y + 1).squareRoot()
+            let length = (x * x + y * y + Scalar(1)).squareRoot()
             return Vector([x / length, y / length, 1 / length])
         }
     }

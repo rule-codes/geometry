@@ -32,6 +32,13 @@
         }
 
         @Test
+        func `An annulus without an outer edge has an inner circle only`() throws {
+            let plane = try #require(Geo.Annulus(center: at(0, 0), inner: 2, outer: .quantized(.infinity)))
+            #expect(plane.circle(.outer) == nil)
+            #expect(plane.circle(.inner) == (Geo.Circle(center: at(0, 0), radius: 2)))
+        }
+
+        @Test
         func `An annulus holds the points between its circles, both boundaries included`() throws {
             let ring = try #require(Geo.Annulus(center: at(0, 0), inner: 2, outer: 5))
             #expect(ring.contains(at(3, 0)))

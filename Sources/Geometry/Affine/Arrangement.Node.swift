@@ -23,15 +23,17 @@
         }
 
         static func - (left: Self, right: Self) -> Self {
-            Self(x: left.x - right.x, y: left.y - right.y)
+            Self(x: left.x &- right.x, y: left.y &- right.y)
         }
 
         func cross(_ other: Self) -> Int128 {
-            Int128(x) * Int128(other.y) - Int128(y) * Int128(other.x)
+            Int128(x) &* Int128(other.y) &- Int128(y) &* Int128(other.x)
         }
 
+        var reach: Int128 { Int128(max(x.magnitude, y.magnitude)) }
+
         func dot(_ other: Self) -> Int128 {
-            Int128(x) * Int128(other.x) + Int128(y) * Int128(other.y)
+            Int128(x) &* Int128(other.x) &+ Int128(y) &* Int128(other.y)
         }
     }
 #endif

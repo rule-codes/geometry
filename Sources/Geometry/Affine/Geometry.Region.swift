@@ -37,7 +37,7 @@
         public static func capsule(_ rectangle: Geometry.Rectangle) -> Self {
             let width = rectangle.urx.underlying - rectangle.llx.underlying
             let height = rectangle.ury.underlying - rectangle.lly.underlying
-            return .rectangle(rectangle, radius: Swift.min(abs(width), abs(height)) / 2)
+            return .rectangle(rectangle, radius: Swift.min(width.magnitude, height.magnitude) / 2)
         }
 
         @inlinable
@@ -72,9 +72,10 @@
                         let first = (x: subpath.start[0], y: subpath.start[1])
                         var previous = first
                         for index in subpath.segments.indices {
-                            guard let end = subpath.segments[index].end else { continue }
-                            visit(previous.x, previous.y, end[0], end[1])
-                            previous = (end[0], end[1])
+                            if let end = subpath.segments[index].end {
+                                visit(previous.x, previous.y, end[0], end[1])
+                                previous = (end[0], end[1])
+                            }
                         }
                         visit(previous.x, previous.y, first.x, first.y)
                     }
@@ -99,7 +100,7 @@
         var bounds: (Scalar, Scalar, Scalar, Scalar)? {
             switch self {
             case .ball(let circle):
-                let radius = abs(circle.radius.value)
+                let radius = circle.radius.value.magnitude
                 return (circle.center[0] - radius, circle.center[1] - radius, circle.center[0] + radius, circle.center[1] + radius)
 
             case .superellipse(let shape):
@@ -128,9 +129,10 @@
             case .union(let regions, let radius):
                 var box: (Scalar, Scalar, Scalar, Scalar)?
                 for region in regions {
-                    guard let inner = region.bounds else { continue }
-                    let old = box ?? inner
-                    box = (Swift.min(old.0, inner.0), Swift.min(old.1, inner.1), Swift.max(old.2, inner.2), Swift.max(old.3, inner.3))
+                    if let inner = region.bounds {
+                        let old = box ?? inner
+                        box = (Swift.min(old.0, inner.0), Swift.min(old.1, inner.1), Swift.max(old.2, inner.2), Swift.max(old.3, inner.3))
+                    }
                 }
                 let grow = Swift.max(radius.isNaN ? 0 : radius, 0) / 4
                 return box.map { ($0.0 - grow, $0.1 - grow, $0.2 + grow, $0.3 + grow) }

@@ -75,9 +75,9 @@
 
         @inlinable
         public func vertices(about center: Geometry.Point<2>, count: Cardinal) -> [Geometry.Point<2>] {
-            let total = Int(bitPattern: count)
+            let total = Int(clamping: count)
             return (0..<total).map { index in
-                let angle = Angle.Radian.Value<Scalar>(2 * Scalar.pi * Scalar(index) / Scalar(total))
+                let angle = Angle.Radian.Value<Scalar>(Scalar(2) * Scalar.pi * Scalar(index) / Scalar(total))
                 let distance: Scalar = reach(angle).underlying
                 return Geometry.Point<2>([
                     center[0] + distance * angle.cos.value,

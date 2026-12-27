@@ -29,8 +29,8 @@
             let round = corner(radius, halves: halfX, halfY)
             let sx: Scalar = dx < 0 ? -1 : 1
             let sy: Scalar = dy < 0 ? -1 : 1
-            let qx = abs(dx) - (halfX - round)
-            let qy = abs(dy) - (halfY - round)
+            let qx = dx.magnitude - (halfX - round)
+            let qy = dy.magnitude - (halfY - round)
             guard let exponent else {
                 if qx > 0 || qy > 0 {
                     let ox = Swift.max(qx, 0)
@@ -50,7 +50,7 @@
             let px = Scalar._pow(ux, n)
             let py = Scalar._pow(uy, n)
             let norm = scale * Scalar._pow(px + py, 1 / n)
-            let ratio = Scalar._pow(norm / scale, n - 1)
+            let ratio = Scalar._pow(norm / scale, n - Scalar(1))
             let fx = px / ux / ratio
             let fy = py / uy / ratio
             let length = (fx * fx + fy * fy).squareRoot()
