@@ -1,6 +1,6 @@
 #if Affine
     import Direction
-    import Geometry
+    @testable import Geometry
     import Numeric
     import Scale
     import Testing
@@ -411,6 +411,100 @@
             #expect(throws: Geo.Path.Error.limit) {
                 try square.inset(by: .quantized(1), join: .miter(limit: 0.5), rule: .nonzero, tolerance: fine)
             }
+        }
+
+        @Test
+        func `An inset refuses a tolerance that is not positive and finite, and corners past the largest number`() {
+            let square = path(box(0, 0, 4, 4))
+            for tolerance in [0, -1, Double.nan, Double.infinity] {
+                #expect(throws: Geo.Path.Error.tolerance) {
+                    try square.inset(by: 1, join: .bevel, rule: .nonzero, tolerance: .quantized(tolerance))
+                }
+            }
+            let needle = path([(0, 0), (10, 0), (0, 1)])
+            let notched = path([(0, 0), (5, 0.25), (10, 0), (0, 1)])
+            for shape in [needle, notched] {
+                #expect(throws: Geo.Path.Error.coordinate) {
+                    try shape.inset(by: -8e307, join: .miter(limit: 100), rule: .nonzero, tolerance: 1)
+                }
+            }
+        }
+
+        @Test
+        func `Nothing with nothing still stops when its caller cancels`() {
+            let none = Geo.Path(subpaths: [])
+            #expect(throws: Geo.Path.Error.cancelled) {
+                try none.union(none, rule: .nonzero, tolerance: fine, isCancelled: { true })
+            }
+        }
+
+        @Test(arguments: [false, true])
+        func `A convex ring moves in one pass to its moved corners, counterclockwise from the lowest`(clockwise: Bool) throws {
+            typealias Ring = [(x: Double, y: Double, smooth: Bool)]
+            let square: Ring = [(4, 0, false), (4, 4, false), (0, 4, false), (0, 0, false)]
+            let ring = clockwise ? Array(square.reversed()) : square
+            let miter = Geo.Path.Stroke(width: 2, join: .miter(limit: 4), cap: .butt)
+            let bevel = Geo.Path.Stroke(width: 2, join: .bevel, cap: .butt)
+            func moved(_ ring: Ring, by shift: Double, _ stroke: Geo.Path.Stroke) -> [[Double]]? {
+                Geo.Path.Subpath.convex(ring, left: shift, stroke)?.map { [$0.x, $0.y] }
+            }
+            #expect(moved(ring, by: 1, miter) == [[1, 1], [3, 1], [3, 3], [1, 3]])
+            #expect(moved(ring + ring.prefix(1), by: 1, miter) == [[1, 1], [3, 1], [3, 3], [1, 3]])
+            #expect(moved(ring, by: -1, miter) == [[-1, -1], [5, -1], [5, 5], [-1, 5]])
+            #expect(moved(ring, by: -1, bevel) == [[-1, 0], [0, -1], [4, -1], [5, 0], [5, 4], [4, 5], [0, 5], [-1, 4]])
+            #expect(moved(ring, by: 0, miter) == nil)
+            #expect(moved(ring, by: 2, miter) == nil)
+            #expect(moved(ring, by: 3, miter) == nil)
+            #expect(moved(Array(ring.prefix(2)), by: 1, miter) == nil)
+            #expect(moved([], by: 1, miter) == nil)
+            let kite: Ring = [(0, 0, false), (4, 0, false), (1, 1, false), (0, 4, false)]
+            #expect(moved(clockwise ? kite.reversed() : kite, by: 0.1, miter) == nil)
+            let flat: Ring = [(0, 0, false), (2, 0, false), (4, 0, false), (0, 4, false)]
+            #expect(moved(clockwise ? flat.reversed() : flat, by: 0.1, miter) == nil)
+            let flatLast: Ring = [(0, 0, false), (4, 0, false), (0, 4, false), (0, 2, false)]
+            #expect(moved(clockwise ? flatLast.reversed() : flatLast, by: 0.1, miter) == nil)
+        }
+
+        @Test
+        func `A ring that winds twice is not taken for convex`() {
+            let star = (0..<5).map { index -> (x: Double, y: Double, smooth: Bool) in
+                let angle = Double(index) * 0.8 * Double.pi
+                return (Double.cos(angle), Double.sin(angle), false)
+            }
+            let stroke = Geo.Path.Stroke(width: 2, join: .bevel, cap: .butt)
+            #expect(Geo.Path.Subpath.convex(star, left: 0.01, stroke) == nil)
+            #expect(Geo.Path.Subpath.convex(star.reversed(), left: 0.01, stroke) == nil)
+        }
+
+        @Test
+        func `A moved loop runs over the corner where it turns inward, and straight on where a side does`() {
+            typealias Ring = [(x: Double, y: Double, smooth: Bool)]
+            let stroke = Geo.Path.Stroke(width: 2, join: .bevel, cap: .butt)
+            func moved(_ loop: Ring, by shift: Double) -> [[Double]] {
+                Geo.Path.Subpath.moved(loop, left: shift, stroke, tolerance: 0.01).map { [$0.x, $0.y] }
+            }
+            let square: Ring = [(0, 0, false), (2, 0, false), (4, 0, false), (4, 4, false), (0, 4, false)]
+            #expect(
+                moved(square, by: 1)
+                    == [[1, 0], [0, 0], [0, 1], [2, 1], [4, 1], [4, 0], [3, 0], [3, 4], [4, 4], [4, 3], [0, 3], [0, 4], [1, 4]]
+            )
+            #expect(moved(square, by: -1) == [[-1, 0], [0, -1], [2, -1], [4, -1], [5, 0], [5, 4], [4, 5], [0, 5], [-1, 4]])
+            #expect(moved([], by: 1).isEmpty)
+        }
+
+        @Test
+        func `A corner beside a rounded one is rounded when it turns at most twice as far`() {
+            typealias Ring = [(x: Double, y: Double, smooth: Bool)]
+            func eased(_ loop: Ring) -> [Bool] { Geo.Path.eased(loop).map(\.smooth) }
+            let square: Ring = [(0, 0, false), (4, 0, true), (4, 4, false), (0, 4, false)]
+            #expect(eased(square) == [true, true, true, false])
+            let blunt: Ring = [(0, 0, false), (4, 0, false), (6, 1, true), (7, 4, false), (0, 4, false)]
+            #expect(eased(blunt) == [false, true, true, false, false])
+            let sharp: Ring = [(0, 0, false), (4, 0, true), (8, 1, false), (0, 4, false)]
+            #expect(eased(sharp) == [false, true, false, false])
+            #expect(eased([(0, 0, false), (4, 0, true)]) == [true, true])
+            #expect(eased([(1, 1, true)]) == [true])
+            #expect(eased([]).isEmpty)
         }
     }
 #endif

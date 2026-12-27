@@ -23,16 +23,14 @@
 
         @inlinable
         func prefix(length: Scalar, of whole: Scalar, bezierSegments: Cardinal) -> Self {
-            let share: Scalar = whole > 0 ? length / whole : 0
+            let share: Scalar = length / whole
             switch self {
             case .line(let line):
                 return .line(Geometry.LineSegment(start: line.start, end: Geometry.point(on: line, at: Scale(share))))
 
             case .arc(let arc):
                 var cut = arc
-                do {
-                    cut.interval = try Angle.Sweep(start: arc.start, amount: Scale(share) * arc.sweep)
-                } catch {}
+                if let interval = Geometry.Path.interval(from: arc.start, through: Scale(share) * arc.sweep) { cut.interval = interval }
                 return .arc(cut)
 
             case .bezier(let bezier):
@@ -44,9 +42,7 @@
             case .ellipticalArc(let arc):
                 func cut(_ parameter: Scalar) -> Geometry.Ellipse.Arc {
                     var cut = arc
-                    do {
-                        cut.interval = try Angle.Sweep(start: arc.start, amount: Scale(parameter) * arc.sweep)
-                    } catch {}
+                    if let interval = Geometry.Path.interval(from: arc.start, through: Scale(parameter) * arc.sweep) { cut.interval = interval }
                     return cut
                 }
                 let parameter: Scalar = Self.parameter(reaching: length) { parameter in
@@ -60,7 +56,7 @@
         static func parameter(reaching target: Scalar, _ length: (Scalar) -> Scalar) -> Scalar {
             var low: Scalar = 0
             var high: Scalar = 1
-            let precision: Scalar = Scalar.ulpOfOne * 64
+            let precision: Scalar = Scalar.ulpOfOne * Scalar(64)
             while high - low > precision {
                 let middle: Scalar = (low + high) / 2
                 if length(middle) < target { low = middle } else { high = middle }

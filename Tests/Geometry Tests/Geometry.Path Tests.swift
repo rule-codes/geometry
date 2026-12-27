@@ -183,6 +183,19 @@
             }
 
             @Test
+            func `A line takes two vertices, an outline and a loop three`() throws {
+                let corners = [at(0, 0), at(3, 0), at(0, 3)]
+                #expect(Geo.Path.polyline(vertices: Array(corners.prefix(1))) == nil)
+                #expect(try #require(Geo.Path.polyline(vertices: Array(corners.prefix(2)))).subpaths[0].segments == [line(0, 0, 3, 0)])
+                #expect(Geo.Path.polygon(vertices: Array(corners.prefix(2))) == nil)
+                #expect(try #require(Geo.Path.polygon(vertices: corners)).segmentCount == 2)
+                #expect(Geo.Path.loop(through: Array(corners.prefix(2))) == nil)
+                let loop = try #require(Geo.Path.loop(through: corners))
+                #expect(loop.segmentCount == 3 && loop.subpaths[0].segments.map(\.start) == corners)
+                #expect(loop.subpaths[0].segments.map(\.end) == [corners[1], corners[2], corners[0]])
+            }
+
+            @Test
             func `A loop turns smoothly through each vertex`() throws {
                 let vertices = (0..<7).map { index -> Geo.Point<2> in
                     let angle = 2 * Double.pi * Double(index) / 7
@@ -317,6 +330,31 @@
             }
 
             @Test
+            func `An arc that a map takes past the largest number becomes the line between its moved ends`() throws {
+                let arc = try #require(Geo.Arc(center: at(0, 0), radius: 1, start: .zero, end: Angle.Radian.Value(_unchecked: 1)))
+                let map = Map(rows: [[1e200, 0, 0], [0, 1e200, 0]])
+                let moved = Geo.Path.Segment.arc(arc).transformed(by: map)
+                guard case .line(let line) = moved else {
+                    Issue.record("\(moved) is no line")
+                    return
+                }
+                #expect(line.start == arc.point(at: 0).transformed(by: map) && line.end == arc.point(at: 1).transformed(by: map))
+            }
+
+            @Test
+            func `An elliptical arc converts to curves from its start to its end`() throws {
+                let arc = try #require(
+                    Geo.Ellipse.Arc(center: at(1, 2), semiaxes: .init(major: 3, minor: 1), orientation: .zero, start: .zero, end: Angle.Radian.Value(_unchecked: 2))
+                )
+                let segment = Geo.Path.Segment.ellipticalArc(arc)
+                let beziers = segment.beziers
+                #expect(beziers.count == 2)
+                #expect(near(try #require(segment.start), at(4, 2)))
+                #expect(near(try #require(beziers.first).start, try #require(segment.start)))
+                #expect(near(try #require(beziers.last).end, try #require(segment.end)))
+            }
+
+            @Test
             func `The identity returns lines and curves unchanged, and maps compose`() {
                 let curve = Geo.Bezier.cubic(from: at(1, 0), control1: at(2, 2), control2: at(3, -1), to: at(4, 0))
                 let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(0, 0, 1, 0), .bezier(curve)], isClosed: true)])
@@ -443,6 +481,21 @@
                 let lone = try Geo.Bezier(controlPoints: [at(7, 7)])
                 let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [.arc(still), .bezier(lone), line(0, 0, 1, 0)], isClosed: false)])
                 #expect(try path.flattened(tolerance: 0.1).subpaths[0].segments == [line(0, 0, 1, 0)])
+            }
+
+            @Test
+            func `A curve that starts away from the point before it is reached by a line`() throws {
+                func turn(_ angle: Double) -> Angle.Radian.Value<Double> { .init(_unchecked: angle) }
+                let quarter = try #require(Geo.Arc(center: at(5, 0), radius: 1, start: .zero, end: turn(1.5)))
+                let still = try #require(
+                    Geo.Ellipse.Arc(center: at(0, 0), semiaxes: .init(major: 3, minor: 1), orientation: .zero, start: turn(1), end: turn(1))
+                )
+                let curve = Geo.Bezier.cubic(from: at(6, 0), control1: at(6, 1), control2: at(7, 2), to: at(8, 2))
+                for segment in [Geo.Path.Segment.arc(quarter), .bezier(curve)] {
+                    let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [.ellipticalArc(still), segment], isClosed: false)])
+                    let lines = try path.flattened(tolerance: 0.01).subpaths[0].segments
+                    #expect(lines.count > 2 && lines.first == line(0, 0, 6, 0))
+                }
             }
 
             @Test(arguments: [0, -1, Double.nan, Double.infinity])
@@ -611,6 +664,51 @@
                 #expect(Geo.Path(subpaths: [.init(start: at(0, 0), segments: [], isClosed: true)]).winding(around: at(0, 0)) == 0)
             }
 
+            @Test
+            func `A curve is reached by a straight line, wherever it starts`() throws {
+                func turn(_ angle: Double) -> Angle.Radian.Value<Double> { .init(_unchecked: angle) }
+                let arc = try #require(Geo.Arc(center: at(10, 0), radius: 1, start: turn(Double.pi / 2), end: turn(Double.pi)))
+                let curve = Geo.Bezier.cubic(from: at(10, 1), control1: at(9.5, 1), control2: at(9, 0.5), to: at(9, 0))
+                for segment in [Geo.Path.Segment.arc(arc), .bezier(curve)] {
+                    let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(0, 0, 10, -5), segment], isClosed: true)])
+                    #expect(path.winding(around: at(9.9, 0)) == 1)
+                    #expect(path.winding(around: at(8, 0.5)) == 0)
+                }
+                let above = try #require(Geo.Arc(center: at(0, 0), radius: 1, start: turn(Double.pi / 4), end: turn(Double.pi * 3 / 4)))
+                let fan = Geo.Path(subpaths: [.init(start: at(0, -1), segments: [.arc(above)], isClosed: true)])
+                #expect(fan.winding(around: at(0.3, 0.3)) == 1)
+                let rise = Geo.Bezier.cubic(from: at(1, 0), control1: at(1.5, 0.2), control2: at(1.5, 0.8), to: at(1, 1))
+                let sail = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [.bezier(rise)], isClosed: true)])
+                #expect(sail.winding(around: at(0.5, 1e-12)) == 1)
+                #expect(sail.winding(around: at(0.5, -1e-12)) == 0)
+            }
+
+            @Test
+            func `A curve that is one point or has no sweep is no detour`() throws {
+                let still = try #require(Geo.Arc(center: at(0, 9), radius: 1, start: .zero, end: .zero))
+                let lone = try Geo.Bezier(controlPoints: [at(0, 9)])
+                for segment in [Geo.Path.Segment.arc(still), .bezier(lone)] {
+                    let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(0, 0, 4, 0), line(4, 0, 4, 4), segment], isClosed: true)])
+                    #expect(path.winding(around: at(3, 1)) == 1)
+                    #expect(path.winding(around: at(1, 3)) == 0)
+                }
+            }
+
+            @Test
+            func `A curve with a point that is not finite counts as the line to its end, and an arc of no place as nothing`() throws {
+                let curve = Geo.Bezier.cubic(from: at(4, 0), control1: at(.nan, 1), control2: at(9, 9), to: at(4, 4))
+                let bent = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(0, 0, 4, 0), .bezier(curve), line(4, 4, 0, 4)], isClosed: true)])
+                #expect(bent.winding(around: at(2, 2)) == 1)
+                #expect(bent.winding(around: at(5, 4.5)) == 0)
+                let last = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [line(0, 0, 4, 0), .bezier(curve)], isClosed: true)])
+                #expect(last.winding(around: at(3, 1)) == 1)
+                for center in [at(.nan, 0), at(0, .nan), at(.infinity, 0), at(.nan, .nan)] {
+                    let arc = try #require(Geo.Arc(center: center, radius: 1, start: .zero, end: Angle.Radian.Value(_unchecked: 6)))
+                    let path = Geo.Path(subpaths: [.init(start: at(0, 0), segments: [.arc(arc)], isClosed: false)])
+                    #expect(path.winding(around: at(0, 0.5)) == 0)
+                }
+            }
+
             @Test(arguments: Direction::Direction.Winding.Rule.allCases)
             func `Containment is the rule applied to the winding number`(rule: Direction::Direction.Winding.Rule) throws {
                 let path = Geo.Path(subpaths: [square(0, 6), square(2, 4), try #require(circle(radius: 1, turns: -1))])
@@ -715,6 +813,23 @@
                     (0.25 + 0.5 * Double(column), 0.125 + 0.25 * Double(row))
                 }
                 #expect(points == [at(0.25, 0.125), at(1.75, 0.125), at(0.25, 1.375), at(1.75, 1.375)])
+            }
+
+            @Test
+            func `One row or one column of cells is enough, and cells are counted to two to the power 31`() {
+                let row = Geo.Path(subpaths: [polygon([(0, 0.25), (3, 0.25), (3, 0.75), (0, 0.75)])])
+                #expect(row.lattice(spacing: 1, rule: .nonzero) == [at(0.5, 0.5), at(1.5, 0.5), at(2.5, 0.5)])
+                let column = Geo.Path(subpaths: [polygon([(0.25, 0), (0.75, 0), (0.75, 2), (0.25, 2)])])
+                #expect(column.lattice(spacing: 1, rule: .nonzero) == [at(0.5, 0.5), at(0.5, 1.5)])
+                let far = 0x1p31
+                for (x, y) in [(far - 1, 0), (0, far - 1), (-far + 1, 0), (0, -far + 1)] {
+                    let last = Geo.Path(subpaths: [polygon([(x, y), (x + 0.75, y), (x + 0.75, y + 0.75), (x, y + 0.75)])])
+                    #expect(last.lattice(spacing: 1, rule: .nonzero) == [at(x + 0.5, y + 0.5)])
+                }
+                for (x, y) in [(far - 1, 0), (0, far - 1), (-far, 0), (0, -far)] {
+                    let past = Geo.Path(subpaths: [polygon([(x, y), (x + 1.75, y), (x + 1.75, y + 1.75), (x, y + 1.75)])])
+                    #expect(past.lattice(spacing: 1, rule: .nonzero).isEmpty)
+                }
             }
 
             @Test

@@ -29,12 +29,10 @@
 
         @inlinable
         public init(sector arc: Geometry.Arc) {
-            let turn: Scalar = 2 * Scalar.pi
+            let turn: Scalar = Scalar(2) * Scalar.pi
             let sweep: Scalar = Swift.min(Swift.max(arc.sweep.underlying, -turn), turn)
             var held = arc
-            do {
-                held.interval = try Angle.Sweep(start: arc.start, amount: Angle.Radian.Value(_unchecked: sweep))
-            } catch {}
+            if let interval = Self.interval(from: arc.start, through: Angle.Radian.Value(_unchecked: sweep)) { held.interval = interval }
             self.init(subpaths: [
                 Subpath(
                     start: held.center,
@@ -107,21 +105,24 @@
         ) throws(Error) -> Self {
             let allowance = tolerance.underlying
             guard allowance.isFinite, allowance > 0 else { throw .tolerance }
-            let half = abs(distance.underlying)
-            let stroke = Stroke(width: .quantized(half * 2), join: join, cap: .butt, cut: cut)
+            let half = distance.underlying.magnitude
+            let stroke = Stroke(width: .quantized(half * Scalar(2)), join: join, cap: .butt, cut: cut)
             try stroke.check()
 
             let share = allowance / 2
             let rings = try rings(tolerance: share)
             if isCancelled() { throw .cancelled }
-            if rings.count == 1, let moved = Subpath.convex(rings[0], left: distance.underlying, stroke) { return Self(loops: [moved]) }
+            if rings.count == 1, let moved = Subpath.convex(rings[0], left: distance.underlying, stroke) {
+                guard Self.isFinite(moved) else { throw .coordinate }
+                return Self(loops: [moved])
+            }
             let region = try Self.loops(rings, [], rule: rule, isCancelled: isCancelled) { one, _ in one }
             guard half > 0 else { return Self(loops: region) }
             var moved: [[(x: Scalar, y: Scalar, smooth: Bool)]] = []
             moved.reserveCapacity(region.count)
             for loop in region {
                 let ring = Subpath.moved(Self.eased(loop), left: distance.underlying, stroke, tolerance: share)
-                guard ring.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) else { throw .coordinate }
+                guard Self.isFinite(ring) else { throw .coordinate }
                 moved.append(ring)
             }
             return Self(loops: try Self.loops(moved, [], isCancelled: isCancelled) { turns in turns.x > 0 })
@@ -150,10 +151,15 @@
             rings.reserveCapacity(subpaths.count)
             for subpath in subpaths {
                 let ring = subpath.polyline(tolerance: tolerance)
-                guard ring.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) else { throw .coordinate }
+                guard Self.isFinite(ring) else { throw .coordinate }
                 rings.append(ring)
             }
             return rings
+        }
+
+        @inlinable
+        static func isFinite(_ ring: [(x: Scalar, y: Scalar, smooth: Bool)]) -> Bool {
+            ring.allSatisfy { $0.x.isFinite && $0.y.isFinite }
         }
 
         @inlinable
@@ -183,7 +189,7 @@
             try check()
             guard let grid = Grid(one + two) else { return [] }
             var arrangement = Arrangement()
-            arrangement.reserve(one.reduce(0) { $0 + $1.count } + two.reduce(0) { $0 + $1.count })
+            arrangement.reserve(one.reduce(0) { $0 &+ $1.count } &+ two.reduce(0) { $0 &+ $1.count })
             for ring in one {
                 for point in ring { arrangement.add(grid.corner(point)) }
                 arrangement.close(layer: 0)
@@ -198,24 +204,43 @@
 
         @inlinable
         static func eased(_ loop: [(x: Scalar, y: Scalar, smooth: Bool)]) -> [(x: Scalar, y: Scalar, smooth: Bool)] {
-            let count = loop.count
-            func turn(_ index: Int) -> Scalar {
-                let (before, corner, after) = (loop[(index + count - 1) % count], loop[index], loop[(index + 1) % count])
+            guard loop.count > 1, var before = loop.last else { return loop }
+            var earlier = loop[loop.count - 2]
+            var (corner, after) = (loop[0], loop[1])
+            var result: [(x: Scalar, y: Scalar, smooth: Bool)] = []
+            result.reserveCapacity(loop.count)
+            func turn(
+                _ before: (x: Scalar, y: Scalar, smooth: Bool),
+                _ corner: (x: Scalar, y: Scalar, smooth: Bool),
+                _ after: (x: Scalar, y: Scalar, smooth: Bool)
+            ) -> Scalar {
                 let (one, two) = ((x: corner.x - before.x, y: corner.y - before.y), (x: after.x - corner.x, y: after.y - corner.y))
-                return abs(Scalar.atan2(one.x * two.y - one.y * two.x, one.x * two.x + one.y * two.y))
+                return Scalar.atan2(one.x * two.y - one.y * two.x, one.x * two.x + one.y * two.y).magnitude
             }
-            return loop.indices.map { index in
-                var corner = loop[index]
-                guard !corner.smooth else { return corner }
-                let own = turn(index)
-                corner.smooth = [(index + count - 1) % count, (index + 1) % count].contains { loop[$0].smooth && own <= 2 * turn($0) }
-                return corner
+            func ease(before later: (x: Scalar, y: Scalar, smooth: Bool)) {
+                var smooth = corner.smooth
+                if !smooth, before.smooth || after.smooth {
+                    let own = turn(before, corner, after)
+                    smooth =
+                        before.smooth && own <= Scalar(2) * turn(earlier, before, corner)
+                        || after.smooth && own <= Scalar(2) * turn(corner, after, later)
+                }
+                result.append((corner.x, corner.y, smooth))
+                (earlier, before, corner, after) = (before, corner, after, later)
             }
+            for later in loop.dropFirst(2) { ease(before: later) }
+            ease(before: loop[0])
+            ease(before: loop[1])
+            return result
         }
 
         @inlinable
         init(loops: [[(x: Scalar, y: Scalar, smooth: Bool)]]) {
-            self.init(subpaths: loops.map { loop in Subpath.ring(loop.map { ($0.x, $0.y) }) })
+            self.init(
+                subpaths: loops.compactMap { loop in
+                    loop.first.map { first in Subpath.ring(from: (first.x, first.y), through: loop.dropFirst().lazy.map { ($0.x, $0.y) }) }
+                }
+            )
         }
     }
 #endif

@@ -62,6 +62,15 @@
         }
 
         @Test
+        func `An interval without a finite end is none`() throws {
+            func angle(_ value: Double) -> Angle.Radian.Value<Double> { .init(_unchecked: value) }
+            let whole = try #require(Geo.Path.interval(from: angle(1), through: angle(2)))
+            #expect(whole.start == angle(1) && whole.end == angle(3))
+            #expect(Geo.Path.interval(from: angle(1), through: angle(.infinity)) == nil)
+            #expect(Geo.Path.interval(from: angle(1e308), through: angle(1e308)) == nil)
+        }
+
+        @Test
         func `A sector of more than a turn is the whole disc, wound once`() throws {
             let path = Geo.Path(sector: try #require(arc(at(0, 0), 1, from: 0, through: 3 * Double.pi)))
             #expect(abs(try area(path) - Double.pi) < 1e-3)

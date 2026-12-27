@@ -238,6 +238,17 @@
                 #expect(try run([(0, 0), (.nan, 3), (10, 0)]).stroked(stroke, tolerance: 0.01) == plain)
             }
 
+            @Test(arguments: [false, true])
+            func `A vertex where the path runs straight on adds no join`(closed: Bool) throws {
+                let stroke = pen(2, .miter(limit: 4), .butt)
+                let bent = try run([(0, 0), (10, 0), (10, 10)], closed: closed).stroked(stroke, tolerance: 0.01)
+                let split = try run([(0, 0), (5, 0), (10, 0), (10, 10)], closed: closed).stroked(stroke, tolerance: 0.01)
+                #expect(split.subpaths.count == bent.subpaths.count + 1)
+                for point in grid(from: -2, to: 12, step: 0.37) {
+                    #expect(split.contains(at(point.0, point.1), rule: .nonzero) == bent.contains(at(point.0, point.1), rule: .nonzero))
+                }
+            }
+
             @Test
             func `Subpaths are stroked one after another, in order`() throws {
                 let first = run([(0, 0), (10, 0), (10, 10)])

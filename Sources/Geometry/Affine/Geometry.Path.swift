@@ -42,7 +42,11 @@
 
         @inlinable
         public var segmentCount: Int {
-            subpaths.reduce(0) { $0 + $1.segments.count }
+            var count = 0
+            for subpath in subpaths {
+                for _ in subpath.segments.indices { count += 1 }
+            }
+            return count
         }
     }
 
@@ -54,17 +58,16 @@
         @inlinable
         public var boundingBox: Geometry.Rectangle? {
             var box: Geometry.Rectangle?
-            var started = false
             for subpath in subpaths {
                 var last: Geometry.Point<2>?
                 for segment in subpath.segments {
                     switch segment {
                     case .line(let line):
-                        guard Self.include(Self.box(line.start, line.end), into: &box, started: &started) else { return nil }
+                        Self.include(Self.box(line.start, line.end), into: &box)
                         last = line.end
 
                     case .bezier(let bezier):
-                        guard Self.include(bezier.boundingBoxConservative, into: &box, started: &started) else { return nil }
+                        Self.include(bezier.boundingBoxConservative, into: &box)
                         last = bezier.end
 
                     case .arc(let arc):
@@ -72,10 +75,10 @@
                             continue
                         }
                         var angle = arc.start
-                        for _ in 0..<pieces.count {
+                        for _ in stride(from: 0, to: pieces.count, by: 1) {
                             let next: Angle.Radian.Value<Scalar> = angle + Angle.Radian.Value(_unchecked: pieces.angle)
                             let corners = Geometry.arcCorners(arc, from: angle, to: next)
-                            guard Self.include(Self.box(corners), into: &box, started: &started) else { return nil }
+                            Self.include(Self.box(corners), into: &box)
                             last = corners.3
                             angle = next
                         }
@@ -85,17 +88,17 @@
                             continue
                         }
                         var angle = arc.start
-                        for _ in 0..<pieces.count {
+                        for _ in stride(from: 0, to: pieces.count, by: 1) {
                             let next: Angle.Radian.Value<Scalar> = angle + Angle.Radian.Value(_unchecked: pieces.angle)
                             let corners = Geometry.ellipticalArcCorners(arc, from: angle, to: next)
-                            guard Self.include(Self.box(corners), into: &box, started: &started) else { return nil }
+                            Self.include(Self.box(corners), into: &box)
                             last = corners.3
                             angle = next
                         }
                     }
                 }
                 if subpath.isClosed, let last, last != subpath.start {
-                    guard Self.include(Self.box(last, subpath.start), into: &box, started: &started) else { return nil }
+                    Self.include(Self.box(last, subpath.start), into: &box)
                 }
             }
             return box
@@ -135,11 +138,8 @@
         }
 
         @inlinable
-        static func include(_ next: Geometry.Rectangle?, into box: inout Geometry.Rectangle?, started: inout Bool) -> Bool {
-            defer { started = true }
-            guard let next else { return started }
+        static func include(_ next: Geometry.Rectangle, into box: inout Geometry.Rectangle?) {
             box = box.map { $0.union(next) } ?? next
-            return true
         }
     }
 
@@ -148,27 +148,22 @@
         @inlinable
         public static func polygon(vertices: [Geometry.Point<2>]) -> Self? {
             guard vertices.count >= 3 else { return nil }
-            var segments: [Segment] = []
-            segments.reserveCapacity(vertices.endIndex - 1)
-            for i in vertices.indices.dropLast() {
-                segments.append(.line(.init(start: vertices[i], end: vertices[i + 1])))
-            }
             return Self(subpaths: [
-                .init(start: vertices[0], segments: segments, isClosed: true)
+                .init(start: vertices[0], segments: Self.lines(through: vertices), isClosed: true)
             ])
         }
 
         @inlinable
         public static func polyline(vertices: [Geometry.Point<2>]) -> Self? {
             guard vertices.count >= 2 else { return nil }
-            var segments: [Segment] = []
-            segments.reserveCapacity(vertices.endIndex - 1)
-            for i in vertices.indices.dropLast() {
-                segments.append(.line(.init(start: vertices[i], end: vertices[i + 1])))
-            }
             return Self(subpaths: [
-                .init(start: vertices[0], segments: segments, isClosed: false)
+                .init(start: vertices[0], segments: Self.lines(through: vertices), isClosed: false)
             ])
+        }
+
+        @inlinable
+        static func lines(through vertices: [Geometry.Point<2>]) -> [Segment] {
+            zip(vertices, vertices.dropFirst()).map { start, end in .line(.init(start: start, end: end)) }
         }
     }
 
@@ -209,8 +204,9 @@
             segments.reserveCapacity(8)
             func corner(_ x: Scalar, _ y: Scalar, _ round: Scalar, from start: Angle.Radian.Value<Scalar>) {
                 guard round > 0 else { return }
-                guard let arc = Geometry.Arc.quadrant(center: at(x, y), radius: Geometry.Radius.quantized(round), start: start) else { return }
-                segments.append(.arc(arc))
+                if let arc = Geometry.Arc.quadrant(center: at(x, y), radius: Geometry.Radius.quantized(round), start: start) {
+                    segments.append(.arc(arc))
+                }
             }
             segments.append(side(at(left + ll, lower), at(right - lr, lower)))
             corner(right - lr, lower + lr, lr, from: .zero - quarter)
@@ -224,38 +220,51 @@
         }
 
         @inlinable
+        static func interval(
+            from start: Angle.Radian.Value<Scalar>,
+            through amount: Angle.Radian.Value<Scalar>
+        ) -> Angle.Sweep<Scalar>? {
+            do {
+                return try Angle.Sweep(start: start, amount: amount)
+            } catch {
+                return nil
+            }
+        }
+
+        @inlinable
         public init(_ circle: Geometry.Circle) {
             let right = Geometry.Point(x: Geometry.X.quantized(circle.center.x.underlying + circle.radius.value), y: circle.center.y)
-            let turn: Angle.Sweep<Scalar>
-            do {
-                turn = try Angle.Sweep<Scalar>(start: .zero, amount: .pi.two)
-            } catch {
-                self.init(subpaths: [])
-                return
+            var subpaths: [Subpath] = []
+            if let turn = Self.interval(from: .zero, through: .pi.two) {
+                let arc = Geometry.Arc(center: circle.center, radius: circle.radius, interval: turn)
+                subpaths.append(Subpath(start: right, segments: [.arc(arc)], isClosed: true))
             }
-            let arc = Geometry.Arc(center: circle.center, radius: circle.radius, interval: turn)
-            self.init(subpaths: [Subpath(start: right, segments: [.arc(arc)], isClosed: true)])
+            self.init(subpaths: subpaths)
         }
 
         @inlinable
         public static func loop(through vertices: [Geometry.Point<2>]) -> Self? {
-            guard vertices.count >= 3 else { return nil }
-            let count = vertices.count
+            guard vertices.count >= 3, var before = vertices.last else { return nil }
             func at(_ x: Scalar, _ y: Scalar) -> Geometry.Point<2> { Geometry.Point<2>([x, y]) }
-            let segments = vertices.indices.map { index -> Segment in
-                let before = vertices[(index + count - 1) % count]
-                let from = vertices[index]
-                let to = vertices[(index + 1) % count]
-                let after = vertices[(index + 2) % count]
-                return .bezier(
-                    .cubic(
-                        from: from,
-                        control1: at(from[0] + (to[0] - before[0]) / 6, from[1] + (to[1] - before[1]) / 6),
-                        control2: at(to[0] - (after[0] - from[0]) / 6, to[1] - (after[1] - from[1]) / 6),
-                        to: to
+            var (from, to) = (vertices[0], vertices[1])
+            var segments: [Segment] = []
+            segments.reserveCapacity(vertices.count)
+            func side(before after: Geometry.Point<2>) {
+                segments.append(
+                    .bezier(
+                        .cubic(
+                            from: from,
+                            control1: at(from[0] + (to[0] - before[0]) / 6, from[1] + (to[1] - before[1]) / 6),
+                            control2: at(to[0] - (after[0] - from[0]) / 6, to[1] - (after[1] - from[1]) / 6),
+                            to: to
+                        )
                     )
                 )
+                (before, from, to) = (from, to, after)
             }
+            for after in vertices.dropFirst(2) { side(before: after) }
+            side(before: vertices[0])
+            side(before: vertices[1])
             return Self(subpaths: [Subpath(start: vertices[0], segments: segments, isClosed: true)])
         }
     }
@@ -292,9 +301,9 @@
         public func winding(around point: Geometry.Point<2>) -> Direction::Direction.Winding.Number {
             let target = (x: point[0], y: point[1])
             guard target.x.isFinite, target.y.isFinite else { return .zero }
-            var turns = 0
-            for subpath in subpaths { turns += subpath.turns(around: target) }
-            return Direction::Direction.Winding.Number(turns)
+            var winding = Winding(around: target)
+            for subpath in subpaths { winding.add(subpath) }
+            return Direction::Direction.Winding.Number(winding.turns)
         }
 
         @inlinable
@@ -312,19 +321,17 @@
             let low = (column: (box.llx.underlying / spacing).rounded(.down), row: (box.lly.underlying / spacing).rounded(.down))
             let high = (column: (box.urx.underlying / spacing).rounded(.down), row: (box.ury.underlying / spacing).rounded(.down))
             let reach: Scalar = 0x1p31
-            guard abs(low.column) < reach, abs(low.row) < reach, abs(high.column) < reach, abs(high.row) < reach else { return [] }
-            guard low.column <= high.column, low.row <= high.row else { return [] }
+            guard low.column.magnitude < reach, low.row.magnitude < reach, high.column.magnitude < reach, high.row.magnitude < reach,
+                let left = Int(exactly: low.column), let right = Int(exactly: high.column), left <= right,
+                let bottom = Int(exactly: low.row), let top = Int(exactly: high.row), bottom <= top
+            else { return [] }
             var points: [Geometry.Point<2>] = []
-            var row = Int(low.row)
-            while row <= Int(high.row) {
-                var column = Int(low.column)
-                while column <= Int(high.column) {
+            for row in bottom...top {
+                for column in left...right {
                     let share = place(column, row)
                     let point = Geometry.Point<2>([(Scalar(column) + share.x) * spacing, (Scalar(row) + share.y) * spacing])
                     if contains(point, rule: rule) { points.append(point) }
-                    column += 1
                 }
-                row += 1
             }
             return points
         }
@@ -355,7 +362,7 @@
         ) where Element == [Geometry<Scalar, Space>.Bezier] {
             self = path.subpaths.map { subpath in
                 var count = 1
-                for segment in subpath.segments { count += [Geometry<Scalar, Space>.Bezier].count(of: segment) }
+                for segment in subpath.segments { count &+= [Geometry<Scalar, Space>.Bezier].count(of: segment) }
                 var beziers: [Geometry<Scalar, Space>.Bezier] = []
                 beziers.reserveCapacity(count)
                 for segment in subpath.segments { beziers.append(segment: segment) }

@@ -61,5 +61,19 @@
     "claim": "unnoticeable",
     "reason": "The change matters only where height equals the largest height allowed. The box is then given the height it already has.",
     "writer": 9853
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Path.Segment.swift Array.count result",
+    "digest": "d814c39305cb4d01",
+    "claim": "unnoticeable",
+    "reason": "The number only says how much memory to reserve before the curves are appended. With another number the same curves come out, with more or fewer allocations.",
+    "writer": 10259
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Path.Subpath.swift Geometry.Path.Subpath.steps result",
+    "digest": "ae479d51e726237b",
+    "claim": "unnoticeable",
+    "reason": "The number only says how much memory to reserve before the vertices are appended. With another number the same vertices come out, with more or fewer allocations.",
+    "writer": 10259
   }
 ]

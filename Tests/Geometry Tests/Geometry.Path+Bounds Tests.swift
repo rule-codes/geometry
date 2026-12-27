@@ -43,5 +43,21 @@
                 #expect(bits(path.boundingBox) == bits(plain(path)))
             }
         }
+
+        @Test
+        func `An arc of any kind and direction is in the box, one with no sweep adds nothing`() throws {
+            func turn(_ angle: Double) -> Angle.Radian.Value<Double> { .init(_unchecked: angle) }
+            for (start, end) in [(0.0, 1.5), (1.5, 0), (2, 5), (3.2, 6), (0.3, 12), (4, 4)] {
+                let round = try #require(Geo.Arc(center: at(1, 1), radius: 2, start: turn(start), end: turn(end)))
+                let long = try #require(
+                    Geo.Ellipse.Arc(center: at(1, 1), semiaxes: .init(major: 3, minor: 1), orientation: turn(0.4), start: turn(start), end: turn(end))
+                )
+                for segment in [Geo.Path.Segment.arc(round), .ellipticalArc(long)] {
+                    let path = Geo.Path(subpaths: [.init(start: at(1, 1), segments: [segment], isClosed: true)])
+                    #expect(bits(path.boundingBox) == bits(plain(path)))
+                    #expect((path.boundingBox == nil) == (start == end))
+                }
+            }
+        }
     }
 #endif
