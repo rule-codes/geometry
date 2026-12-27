@@ -43,7 +43,7 @@
         @inline(__always)
         var centroid: Geometry.Point<2>? {
             guard area.magnitude > .ulpOfOne * square else { return nil }
-            let factor = 1 / (3 * area)
+            let factor = Scalar(1) / (Scalar(3) * area)
             let scale = 1 / unit
             let centre = (x: x + alongX * factor * scale, y: y + alongY * factor * scale)
             guard centre.x.isFinite, centre.y.isFinite else { return nil }

@@ -89,6 +89,18 @@
             #expect(Plane.Ngon<0>([]).centroid == nil)
         }
 
+        @Test
+        func `a huge shape whose middle lies past every finite number has none`() throws {
+            let slant = 0x1p-20
+            for (unit, isFinite) in [(0x1p900, true), (0x1p1015, false)] {
+                let flat = Plane.Triangle(a: Self.at(0, 0, in: unit), b: Self.at(1, slant, in: unit), c: Self.at(2, 0, in: unit))
+                #expect((flat.circumcircle != nil) == isFinite)
+                let crossed = Self.sides([(0, 0), (1, 1), (1, 0), (0, 1 + slant)], in: unit)
+                #expect((try Plane.Polygon(vertices: crossed).centroid != nil) == isFinite)
+                #expect((Plane.Ngon<4>(a: crossed[0], b: crossed[1], c: crossed[2], d: crossed[3]).centroid != nil) == isFinite)
+            }
+        }
+
         @Test(arguments: [0x1p-400, 0x1p-60, 0x1p-14, 1, 0x1p20, 0x1p400])
         func `what lies on a ray, an arc or a side does so in every unit of length`(_ unit: Double) throws {
             let ray = try Plane.Ray(from: Self.at(1, 1, in: unit), through: Self.at(4, 5, in: unit))

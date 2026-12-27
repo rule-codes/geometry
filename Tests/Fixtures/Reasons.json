@@ -1,28 +1,28 @@
 [
   {
     "place": "Sources/Geometry/Affine/Geometry.Ngon.swift init index",
-    "digest": "2983e83f2f2aa8f5-9c064d94069aa94c",
+    "digest": "2983e83f2f2aa8f5-40a30459139d3b80",
     "claim": "safe",
     "reason": "The loop on this line takes i from vertices.indices, the positions of the same array. zip only stops earlier; it changes no position.",
     "writer": 9853
   },
   {
     "place": "Sources/Geometry/Affine/Geometry.Ngon.swift edges index",
-    "digest": "b73bd77af1769563-18ebe51508a78892",
+    "digest": "b73bd77af1769563-5906a2f990df4d8a",
     "claim": "safe",
     "reason": "The loop on the line above takes i from segments.indices, the positions of the same array, in the opposite order. Their number never changes.",
     "writer": 9853
   },
   {
     "place": "Sources/Geometry/Affine/Geometry.Ngon.swift reversed index",
-    "digest": "7bcf0ad0bf2b9fe7-9c064d94069aa94c",
+    "digest": "7bcf0ad0bf2b9fe7-40a30459139d3b80",
     "claim": "safe",
     "reason": "The loop on this line takes i from vertices.indices. result is a copy of vertices with the type of the stored property vertices, InlineArray<N, Point<2>>, so both have the positions 0 to N - 1.",
     "writer": 9853
   },
   {
     "place": "Sources/Geometry/Affine/Geometry.Ngon.swift reversed index",
-    "digest": "b1dfdfe9931ddc06-9c064d94069aa94c",
+    "digest": "b1dfdfe9931ddc06-40a30459139d3b80",
     "claim": "safe",
     "reason": "The loop on this line takes j from vertices.indices, the positions of the same array, in the opposite order.",
     "writer": 9853
@@ -78,35 +78,35 @@
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift close range",
-    "digest": "b82fd18912fa409d-76145fd5c294f42c",
+    "digest": "b82fd18912fa409d-966cda27bba9368c",
     "claim": "safe",
     "reason": "start is 0 or the end of the last ring, which this function set to nodes.endIndex at that time. nodes only grows: add appends, and merge puts one corner in the place of another.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift loops index",
-    "digest": "ed2f961a7d758fbf-3e41db12bd76f6cb",
+    "digest": "ed2f961a7d758fbf-200a9dfcbcfb117d",
     "claim": "safe",
     "reason": "close makes places from the end of the ring before it to nodes.endIndex. Nothing takes a corner out of nodes afterwards: add appends, and merge puts one corner in the place of another.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift count index",
-    "digest": "e7993b55c98504cc-b0e300c3b5470083",
+    "digest": "e7993b55c98504cc-8a71fc55598ff015",
     "claim": "safe",
     "reason": "The condition before it on this line asks rounded.indices for place, and rounded does not change in between.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift merge index",
-    "digest": "78a4e422bac2db61-c6efb5cd913f0dad",
+    "digest": "78a4e422bac2db61-fc04307f3758eccb",
     "claim": "safe",
     "reason": "close makes places from the end of the ring before it to nodes.endIndex, and nodes never gets shorter: add appends, and this function puts one corner in the place of another.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift merge index",
-    "digest": "b535cd1c4f6dd910-c6efb5cd913f0dad",
+    "digest": "b535cd1c4f6dd910-fc04307f3758eccb",
     "claim": "safe",
     "reason": "The loop on this line takes index from ring.places, which close made within the positions of nodes. The assignment on this line keeps their number.",
     "writer": 9905
@@ -120,147 +120,147 @@
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift noded index",
-    "digest": "d2448bca011e0268-02f44fc60f697b6e",
+    "digest": "d2448bca011e0268-04d9561671fc7cb2",
     "claim": "safe",
     "reason": "The condition before it takes last from edges.indices.last, the last position of the same array, and edges does not change in between.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift boundary precondition",
-    "digest": "231914e6ee368e2e-569f86afa21f12a6",
+    "digest": "231914e6ee368e2e-d5649afd0ceac5ca",
     "claim": "safe",
     "reason": "ending is the positions of a slice of status that rest(of:from:) returns, so it starts at 0 or later.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift boundary unseen",
-    "digest": "05ac05eab7f07a8d-569f86afa21f12a6",
+    "digest": "05ac05eab7f07a8d-d5649afd0ceac5ca",
     "claim": "safe",
     "reason": "ending is the positions of a slice of status that rest(of:from:) returns, and status does not change between that line and this one, so the range lies within it.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift rings index",
-    "digest": "a191d787b8264b1e-0088e318d1a51018",
+    "digest": "a191d787b8264b1e-fd766a326b6c9b60",
     "claim": "safe",
     "reason": "place is start, a position of used, or a position of the slice of sides that rest(of:from:) returns below. used is made with as many entries as sides has.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift rings index",
-    "digest": "3ef498fd3bb0ccdc-0088e318d1a51018",
+    "digest": "3ef498fd3bb0ccdc-fd766a326b6c9b60",
     "claim": "safe",
     "reason": "place is start, a position of used, which is made with as many entries as sides has, or a position of the slice of sides that rest(of:from:) returns below. sides is a constant.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift lead index",
-    "digest": "0543a0fde2fcbffe-5b3fedd191a84811",
+    "digest": "0543a0fde2fcbffe-9ca311838568ab27",
     "claim": "safe",
     "reason": "Only rings calls this, after it removed each ring that isWide refuses. A ring of no corners has an area of 0 and is refused.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift lead index",
-    "digest": "abb61231319041e3-5b3fedd191a84811",
+    "digest": "abb61231319041e3-9ca311838568ab27",
     "claim": "safe",
     "reason": "Only rings calls this, after it removed each ring that isWide refuses. A ring of fewer than three corners has an area of 0 and is refused.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift parted index",
-    "digest": "1831ca96263f570f-5b3fedd191a84811",
+    "digest": "1831ca96263f570f-9ca311838568ab27",
     "claim": "safe",
     "reason": "places holds a corner only while it stands in trail, at the position trail.endIndex had when it was appended. The loop on the next line forgets the corners that are taken off.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift parted precondition",
-    "digest": "4f28913a8b25c371-5b3fedd191a84811",
+    "digest": "4f28913a8b25c371-9ca311838568ab27",
     "claim": "safe",
     "reason": "loop is made two lines above from trail[place...], the end of the same array, and trail does not change in between.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift canonical index",
-    "digest": "c5c30b0f62a245d7-dc8d0169fdf317a6",
+    "digest": "c5c30b0f62a245d7-7d9a133399c464ca",
     "claim": "safe",
     "reason": "The rest of a division by loop.count lies below loop.count. It is not negative, since every place handed over starts at 0 or later and only grows.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift canonical arithmetic",
-    "digest": "37c8c81926ad107c-dc8d0169fdf317a6",
+    "digest": "37c8c81926ad107c-7d9a133399c464ca",
     "claim": "safe",
     "reason": "loop is never empty: rings hands over a walk that holds at least the side it starts with, and parted hands over a trail that ends with the corner appended last, or the end of one from a corner in it.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift reverse index",
-    "digest": "771a4ddcabf9e7b3-5b3fedd191a84811",
+    "digest": "771a4ddcabf9e7b3-9ca311838568ab27",
     "claim": "safe",
     "reason": "low starts at from and high at to - 1, and they move toward each other while low is below high. canonical calls this with 0, a position of the array and its count as from and to.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift distinct index",
-    "digest": "072812d508d0c884-5b3fedd191a84811",
+    "digest": "072812d508d0c884-9ca311838568ab27",
     "claim": "safe",
     "reason": "kept grows by at most 1 for each position the loop has passed, so it is never beyond index, a position of the same array.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift distinct precondition",
-    "digest": "3dbc74120e12e5f1-5b3fedd191a84811",
+    "digest": "3dbc74120e12e5f1-9ca311838568ab27",
     "claim": "safe",
     "reason": "kept grows from 0 by at most 1 for each entry of nodes, so nodes.count - kept lies from 0 to nodes.count.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift rest index",
-    "digest": "7e33a848270c9b30-d03650cac324d0e2",
+    "digest": "7e33a848270c9b30-472ada153665693e",
     "claim": "safe",
     "reason": "The loop runs while low is below high. middle is low plus half their distance, rounded down, so it lies from low to below high, and both start at the ends of elements.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Arrangement.swift rest index",
-    "digest": "df77789702abf180-d03650cac324d0e2",
+    "digest": "df77789702abf180-472ada153665693e",
     "claim": "safe",
     "reason": "low starts at the start of elements and becomes at most middle + 1, which is at most high, so it stays from the start to the end of elements.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Geometry.Path.Grid.swift steps conversion",
-    "digest": "7196627ba409cc0f-7d35a23dbe7b5720",
+    "digest": "7196627ba409cc0f-9590ad95be0ab67c",
     "claim": "safe",
     "reason": "The initializer makes step at least 2 to the -39th of the binade of half the greater extent, so a corner lies at most 2 to the 41st steps from the middle. The corners are finite: rings(tolerance:) and inset throw before they hand over one that is not.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Geometry.Radial.swift vertices range",
-    "digest": "facfe8099479768a-3a8371e10bbc8253",
+    "digest": "facfe8099479768a-3c63639bdd3a2f09",
     "claim": "safe",
     "reason": "total is Int(clamping: count) of a Cardinal, a number that is not negative. A count past the largest integer gives the largest integer.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Geometry.Star.swift vertices range",
-    "digest": "8de731c157b5abf0-dbd56394a1645097",
+    "digest": "8de731c157b5abf0-6857fd50138e0705",
     "claim": "safe",
     "reason": "The initializer refuses a star of more than Int.max / 2 points, and points is a constant, so twice their number is an integer from 4 to Int.max.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Geometry.Superellipse.swift init conversion",
-    "digest": "105ab85d6c9faf51-b85ed55e82f98df0",
+    "digest": "105ab85d6c9faf51-b1c9db1177c2d9bc",
     "claim": "safe",
     "reason": "The condition on this line asks that wanted is finite, and wanted is a square root times a positive number, so the value lies from 0 to 1024.",
     "writer": 9905
   },
   {
     "place": "Sources/Geometry/Affine/Geometry.Superellipse.swift init index",
-    "digest": "d318844aa6f5c4a9-b85ed55e82f98df0",
+    "digest": "d318844aa6f5c4a9-b1c9db1177c2d9bc",
     "claim": "safe",
     "reason": "corner is called four times above, and each call appends at least one point.",
     "writer": 9905
@@ -288,21 +288,21 @@
   },
   {
     "place": "Sources/Geometry/Affine/Geometry.Polyline.swift ribbon index",
-    "digest": "a6dad9c4f0b07c6b-d52bfbeb86fb245c",
+    "digest": "a6dad9c4f0b07c6b-d52e8a482d5d005c",
     "claim": "safe",
     "reason": "The loop takes index from points.indices, and ribbon is made above with 2 * count entries, where count is points.count. So index lies below count, and nothing changes the number of entries.",
     "writer": 10005
   },
   {
     "place": "Sources/Geometry/Affine/Geometry.Polyline.swift ribbon index",
-    "digest": "c4744388c90ea100-d52bfbeb86fb245c",
+    "digest": "c4744388c90ea100-d52e8a482d5d005c",
     "claim": "safe",
     "reason": "The loop takes index from points.indices, so it lies from 0 to count - 1, and the place from count to 2 * count - 1. ribbon is made above with 2 * count entries, and nothing changes that number.",
     "writer": 10005
   },
   {
     "place": "Sources/Geometry/Affine/Polygon where Point is Geometry.Planar.swift triangulate index",
-    "digest": "970b5b84c49571cb-2176eb931e6a8d50",
+    "digest": "970b5b84c49571cb-d70271750917db1a",
     "claim": "safe",
     "reason": "The loop takes i from remaining.indices, and nothing changes remaining before this line. The loop ends right after it, so no position is used once a corner has gone.",
     "writer": 10005
@@ -355,5 +355,19 @@
     "claim": "unnoticeable",
     "reason": "The line only counts how much memory to reserve. Without it the same points come out, with more allocations.",
     "writer": 10005
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Ngon.swift Geometry.centroid call",
+    "digest": "44c892c8f7d513ae",
+    "claim": "unnoticeable",
+    "reason": "It only changes speed. Without the first sum the square of the size stays 0, which is not ordinary, so the shape is summed in a unit of its own size. That unit is a power of two, by which multiplying is exact, so the centre comes out the same.",
+    "writer": 10371
+  },
+  {
+    "place": "Sources/Geometry/Affine/Polygon where Point is Geometry.Planar.swift Polygon.centroid call",
+    "digest": "4e09c3058c8a11b9",
+    "claim": "unnoticeable",
+    "reason": "It only changes speed. Without the first sum the square of the size stays 0, which is not ordinary, so the shape is summed in a unit of its own size. That unit is a power of two, by which multiplying is exact, so the centre comes out the same.",
+    "writer": 10371
   }
 ]
