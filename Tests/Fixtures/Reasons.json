@@ -1,0 +1,65 @@
+[
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Ngon.swift init index",
+    "digest": "2983e83f2f2aa8f5-070c16fa10825708",
+    "claim": "safe",
+    "reason": "The loop on this line takes i from vertices.indices, the positions of the same array. zip only stops earlier; it changes no position.",
+    "writer": 9853
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Ngon.swift edges index",
+    "digest": "b73bd77af1769563-ef23d6046e3e9646",
+    "claim": "safe",
+    "reason": "The loop on the line above takes i from segments.indices, the positions of the same array, in the opposite order. Their number never changes.",
+    "writer": 9853
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Ngon.swift reversed index",
+    "digest": "7bcf0ad0bf2b9fe7-070c16fa10825708",
+    "claim": "safe",
+    "reason": "The loop on this line takes i from vertices.indices. result is a copy of vertices with the type of the stored property vertices, InlineArray<N, Point<2>>, so both have the positions 0 to N - 1.",
+    "writer": 9853
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Ngon.swift reversed index",
+    "digest": "b1dfdfe9931ddc06-070c16fa10825708",
+    "claim": "safe",
+    "reason": "The loop on this line takes j from vertices.indices, the positions of the same array, in the opposite order.",
+    "writer": 9853
+  },
+  {
+    "place": "Sources/Geometry/Geometry.Size.swift zip index",
+    "digest": "d88a1c5e1347cd21-b4af97bf5ed45ffa",
+    "claim": "safe",
+    "reason": "The loop on this line takes i from result.indices. result and other are both the property dimensions of a Size<N>, an InlineArray<N, Scalar>, so both have the positions 0 to N - 1.",
+    "writer": 9853
+  },
+  {
+    "place": "Sources/Geometry/Geometry.Size.swift - arithmetic",
+    "digest": "8f71ebc7651ab53e-b4af97bf5ed45ffa",
+    "claim": "precondition",
+    "reason": "The minus sign is the one SignedNumeric asks of the scalar, and that protocol lets it neither fail nor return nothing. It stops for the smallest value of a signed integer, which has no negative, as -Int.min does; for floating-point scalars it never stops.",
+    "writer": 9853
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Ngon.swift Geometry.Ngon.contains condition",
+    "digest": "f2e2ed7b7643e700",
+    "claim": "unnoticeable",
+    "reason": "A closed outline crosses the line through the point an even number of times. The change counts the crossings on the other side of the point, and of an even number both parts are odd or both are even, so the answer is the same.",
+    "writer": 9853
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Orthotope.swift Geometry.Orthotope.clamped comparison",
+    "digest": "74a92c8a0c5396bd",
+    "claim": "unnoticeable",
+    "reason": "The change matters only where width equals the largest width allowed. The box is then given the width it already has.",
+    "writer": 9853
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Orthotope.swift Geometry.Orthotope.clamped comparison",
+    "digest": "c2b0c9f6da651a06",
+    "claim": "unnoticeable",
+    "reason": "The change matters only where height equals the largest height allowed. The box is then given the height it already has.",
+    "writer": 9853
+  }
+]
