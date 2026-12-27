@@ -29,7 +29,7 @@
         struct `Rectangle` {
 
             @Test
-            func `computed corners are quantized`() {
+            func `computed corners are quantized`() throws {
                 let rect = QGeometry.Rectangle(
                     x: .quantized(84.0),
                     y: .quantized(100.0),
@@ -37,14 +37,14 @@
                     height: .quantized(43.6)
                 )
 
-                #expect(rect.llx.ticks == 8400)
-                #expect(rect.urx.ticks == 14940)
-                #expect(rect.lly.ticks == 10000)
-                #expect(rect.ury.ticks == 14360)
+                #expect(try rect.llx.ticks == 8400)
+                #expect(try rect.urx.ticks == 14940)
+                #expect(try rect.lly.ticks == 10000)
+                #expect(try rect.ury.ticks == 14360)
             }
 
             @Test
-            func `adjacent rectangles align exactly`() {
+            func `adjacent rectangles align exactly`() throws {
                 let startY: QGeometry.Y = .quantized(84.0)
                 let rowHeight: QGeometry.Height = .quantized(21.8)
 
@@ -75,11 +75,11 @@
                     height: spanHeight
                 )
 
-                #expect(row3.ury.ticks == span.ury.ticks)
+                #expect(try row3.ury.ticks == span.ury.ticks)
             }
 
             @Test
-            func `accumulated row heights match span`() {
+            func `accumulated row heights match span`() throws {
                 let startY: QGeometry.Y = .quantized(84.0)
                 let rowHeight: QGeometry.Height = .quantized(21.8)
 
@@ -102,9 +102,9 @@
                     height: rowHeight
                 )
 
-                #expect(row1.ury.ticks == 10580)
-                #expect(row2.ury.ticks == 12760)
-                #expect(row3.ury.ticks == 14940)
+                #expect(try row1.ury.ticks == 10580)
+                #expect(try row2.ury.ticks == 12760)
+                #expect(try row3.ury.ticks == 14940)
 
                 let spanHeight: QGeometry.Height = .quantized(65.4)
                 let span = QGeometry.Rectangle(
@@ -113,7 +113,7 @@
                     width: .quantized(100),
                     height: spanHeight
                 )
-                #expect(span.ury.ticks == 14940)
+                #expect(try span.ury.ticks == 14940)
             }
         }
     }
