@@ -172,8 +172,8 @@
         ) throws(Error) -> [[(x: Scalar, y: Scalar, smooth: Bool)]] {
             try loops(one, two, isCancelled: isCancelled) { turns in
                 keeping(
-                    rule.contains(Direction::Direction.Winding.Number(turns.x)),
-                    rule.contains(Direction::Direction.Winding.Number(turns.y))
+                    rule.contains(Direction::Direction.Winding.Number(exactly: turns.x)),
+                    rule.contains(Direction::Direction.Winding.Number(exactly: turns.y))
                 )
             }
         }

@@ -303,7 +303,7 @@
             guard target.x.isFinite, target.y.isFinite else { return .zero }
             var winding = Winding(around: target)
             for subpath in subpaths { winding.add(subpath) }
-            return Direction::Direction.Winding.Number(winding.turns)
+            return Direction::Direction.Winding.Number(exactly: winding.turns)
         }
 
         @inlinable
