@@ -243,31 +243,41 @@
         }
 
         @inlinable
+        @inline(__always)
+        static func around(
+            _ b: (x: Point.Component, y: Point.Component),
+            _ c: (x: Point.Component, y: Point.Component)
+        ) -> (x: Point.Component, y: Point.Component, radius: Point.Component)? {
+            let bSq = b.x * b.x + b.y * b.y
+            let cSq = c.x * c.x + c.y * c.y
+            let d = Point.Component(2) * (b.x * c.y - b.y * c.x)
+            guard d.magnitude > .ulpOfOne * max(bSq, cSq) else { return nil }
+            let x = (c.y * bSq - b.y * cSq) / d
+            let y = (b.x * cSq - c.x * bSq) / d
+            return (x, y, (x * x + y * y).squareRoot())
+        }
+
+        @inlinable
         public static func circumcircle(of triangle: Point.Plane.Triangle) -> Self? {
             let v = triangle.vertices
             let ax = v[0].x.underlying
             let ay = v[0].y.underlying
-            let (bx, by) = (v[1].x.underlying - ax, v[1].y.underlying - ay)
-            let (cx, cy) = (v[2].x.underlying - ax, v[2].y.underlying - ay)
-            let reach = max(bx.magnitude, by.magnitude, cx.magnitude, cy.magnitude)
-            guard let unit = Point.Plane.unit(of: reach) else { return nil }
+            let b: (x: Point.Component, y: Point.Component) = (v[1].x.underlying - ax, v[1].y.underlying - ay)
+            let c: (x: Point.Component, y: Point.Component) = (v[2].x.underlying - ax, v[2].y.underlying - ay)
+            let circle: (x: Point.Component, y: Point.Component, radius: Point.Component)
+            if Point.Plane.isOrdinary(max(b.x * b.x + b.y * b.y, c.x * c.x + c.y * c.y)) {
+                guard let around = around(b, c) else { return nil }
+                circle = around
+            } else {
+                guard let unit = Point.Plane.unit(b, c), let around = around((b.x * unit, b.y * unit), (c.x * unit, c.y * unit)) else { return nil }
+                let scale = 1 / unit
+                circle = (around.x * scale, around.y * scale, around.radius * scale)
+            }
+            guard circle.radius.isFinite else { return nil }
 
-            let b: (x: Point.Component, y: Point.Component) = (bx * unit, by * unit)
-            let c: (x: Point.Component, y: Point.Component) = (cx * unit, cy * unit)
-            let size = reach * unit
-            let d = Point.Component(2) * (b.x * c.y - b.y * c.x)
-            guard d.magnitude > .ulpOfOne * size * size else { return nil }
-
-            let bSq = b.x * b.x + b.y * b.y
-            let cSq = c.x * c.x + c.y * c.y
-            let ux = (c.y * bSq - b.y * cSq) / d
-            let uy = (b.x * cSq - c.x * bSq) / d
-
-            let center = Point(x: Point.Plane.X(_unchecked: ax + ux / unit), y: Point.Plane.Y(_unchecked: ay + uy / unit))
-            let radius = (ux * ux + uy * uy).squareRoot() / unit
-            guard radius.isFinite else { return nil }
+            let center = Point(x: Point.Plane.X(_unchecked: ax + circle.x), y: Point.Plane.Y(_unchecked: ay + circle.y))
             do {
-                return try Self(center: center, radius: Point.Plane.Radius(_unchecked: radius))
+                return try Self(center: center, radius: Point.Plane.Radius(_unchecked: circle.radius))
             } catch {
                 return nil
             }

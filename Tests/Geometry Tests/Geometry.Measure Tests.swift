@@ -74,6 +74,12 @@
             let triangle = Plane.Triangle(a: Self.at(0, 0, in: 1), b: Self.at(1, 0, in: 1), c: Self.at(0, 1, in: 1))
             #expect(triangle.barycentric(Self.at(.infinity, 0, in: 1)) == nil)
             #expect(triangle.barycentric(Self.at(.nan, 0, in: 1)) == nil)
+            for corner in [Self.at(.nan, 0, in: 1), Self.at(3, .nan, in: 1), Self.at(0, -.infinity, in: 1)] {
+                let broken = Plane.Triangle(a: Self.at(0, 0, in: 1), b: corner, c: Self.at(0, 1, in: 1))
+                #expect(broken.barycentric(Self.at(0, 0, in: 1)) == nil && broken.circumcircle == nil)
+                #expect(Plane.centroid(of: broken) == nil)
+                #expect(try Plane.Polygon(vertices: [broken.a, corner, broken.c]).centroid == nil)
+            }
             let open = Plane.Triangle(a: Self.at(0, 0, in: 1), b: Self.at(.infinity, 0, in: 1), c: Self.at(0, 1, in: 1))
             #expect(open.barycentric(Self.at(0, 0, in: 1)) == nil && open.circumcircle == nil)
             #expect(Plane.centroid(of: open) == nil)

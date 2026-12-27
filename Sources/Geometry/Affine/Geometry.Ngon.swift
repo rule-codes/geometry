@@ -424,7 +424,17 @@
         @inlinable
         public static func centroid<let N: Int>(of ngon: Ngon<N>) -> Point<2>?
         where Scalar: SignedNumeric {
-            ngon.vertices.isEmpty ? nil : centroid(from: ngon.vertices[0], ngon.sides)
+            guard !ngon.vertices.isEmpty else { return nil }
+            let first = ngon.vertices[0]
+            var moment = Moment(about: first)
+            ngon.sides { start, end in moment.add(start, end) }
+            if isOrdinary(moment.square) { return moment.centroid }
+
+            let box = ngon.bounds(from: first)
+            guard let unit = unit((box.width.underlying, box.height.underlying), (0, 0)) else { return nil }
+            moment = Moment(about: first, unit: unit)
+            ngon.sides { start, end in moment.add(start, end) }
+            return moment.centroid
         }
     }
 
@@ -668,25 +678,32 @@
         @inlinable
         public func barycentric(_ point: Geometry.Point<2>) -> (u: Scalar, v: Scalar, w: Scalar)? {
             let a = vertices[0]
-            let acx = (vertices[2].x - a.x).underlying
-            let acy = (vertices[2].y - a.y).underlying
-            let abx = (vertices[1].x - a.x).underlying
-            let aby = (vertices[1].y - a.y).underlying
-            guard let unit = Geometry.unit(of: max(acx.magnitude, acy.magnitude, abx.magnitude, aby.magnitude)) else { return nil }
+            return Self.barycentric(
+                ac: ((vertices[2].x - a.x).underlying, (vertices[2].y - a.y).underlying),
+                ab: ((vertices[1].x - a.x).underlying, (vertices[1].y - a.y).underlying),
+                ap: ((point.x - a.x).underlying, (point.y - a.y).underlying)
+            )
+        }
 
-            let v0: (x: Scalar, y: Scalar) = (acx * unit, acy * unit)
-            let v1: (x: Scalar, y: Scalar) = (abx * unit, aby * unit)
-            let v2: (x: Scalar, y: Scalar) = ((point.x - a.x).underlying * unit, (point.y - a.y).underlying * unit)
-
+        @inlinable
+        static func barycentric(
+            ac v0: (x: Scalar, y: Scalar),
+            ab v1: (x: Scalar, y: Scalar),
+            ap v2: (x: Scalar, y: Scalar)
+        ) -> (u: Scalar, v: Scalar, w: Scalar)? {
             let dot00: Scalar = v0.x * v0.x + v0.y * v0.y
             let dot01: Scalar = v0.x * v1.x + v0.y * v1.y
             let dot02: Scalar = v0.x * v2.x + v0.y * v2.y
             let dot11: Scalar = v1.x * v1.x + v1.y * v1.y
             let dot12: Scalar = v1.x * v2.x + v1.y * v2.y
 
-            let size: Scalar = max(dot00, dot11)
+            let square: Scalar = max(dot00, dot11)
+            guard Geometry.isOrdinary(square) else {
+                guard let unit = Geometry.unit(v0, v1), unit != 1 else { return nil }
+                return barycentric(ac: (v0.x * unit, v0.y * unit), ab: (v1.x * unit, v1.y * unit), ap: (v2.x * unit, v2.y * unit))
+            }
             let denom: Scalar = dot00 * dot11 - dot01 * dot01
-            guard denom > .ulpOfOne * size * size else { return nil }
+            guard denom > .ulpOfOne * square * square else { return nil }
 
             let one: Scalar = Scalar(1)
             let invDenom: Scalar = one / denom

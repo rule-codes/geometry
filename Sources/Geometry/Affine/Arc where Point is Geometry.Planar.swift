@@ -157,7 +157,7 @@
         public func contains(_ point: Point) -> Bool {
 
             let dist = center.distance(to: point)
-            let reach = max(radius.value, center.x.underlying.magnitude, center.y.underlying.magnitude)
+            let reach = radius.value + center.x.underlying.magnitude + center.y.underlying.magnitude
             let gap = (dist.underlying - radius.value).magnitude
             guard gap == 0 || gap < Point.Component.ulpOfOne * Point.Component(100) * reach else { return false }
 

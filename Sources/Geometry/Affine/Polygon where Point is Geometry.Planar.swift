@@ -66,9 +66,16 @@
 
         @inlinable
         public var centroid: Point? {
-            Point.Plane.centroid(from: first.planar) { body in
-                sides { start, end in body(start.planar, end.planar) }
-            }.map { Point(planar: $0) }
+            let first = first.planar
+            var moment = Point.Plane.Moment(about: first)
+            sides { start, end in moment.add(start.planar, end.planar) }
+            if !Point.Plane.isOrdinary(moment.square) {
+                let box = boundingBox
+                guard let unit = Point.Plane.unit((box.width.underlying, box.height.underlying), (0, 0)) else { return nil }
+                moment = Point.Plane.Moment(about: first, unit: unit)
+                sides { start, end in moment.add(start.planar, end.planar) }
+            }
+            return moment.centroid.map { Point(planar: $0) }
         }
     }
 
@@ -163,17 +170,16 @@
 
         @inlinable
         public func isOnBoundary(_ point: Point) -> Bool {
-            let reach = vertices.reduce(0 as Point.Component) { max($0, $1.x.underlying.magnitude, $1.y.underlying.magnitude) }
-            let threshold = Point.Plane.Distance(_unchecked: .ulpOfOne * 100 * reach)
+            var reach: Point.Component = 0
+            var nearest: Point.Component = .infinity
             for index in vertices.indices {
                 let start = vertices[index].planar
                 let next = (index + 1) % vertices.count
                 let end = vertices[next].planar
-                if Point.Plane.distance(from: Point.Plane.LineSegment(start: start, end: end), to: point.planar) <= threshold {
-                    return true
-                }
+                reach = max(reach, max(start.x.underlying.magnitude, start.y.underlying.magnitude))
+                nearest = min(nearest, Point.Plane.distance(from: Point.Plane.LineSegment(start: start, end: end), to: point.planar).underlying)
             }
-            return false
+            return nearest <= .ulpOfOne * 100 * reach
         }
     }
 
