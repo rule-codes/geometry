@@ -424,25 +424,7 @@
         @inlinable
         public static func centroid<let N: Int>(of ngon: Ngon<N>) -> Point<2>?
         where Scalar: SignedNumeric {
-
-            let a = shoelace(of: ngon).underlying
-            guard a.magnitude > .ulpOfOne else { return nil }
-
-            var cx: Scalar = .zero
-            var cy: Scalar = .zero
-
-            ngon.sides { start, end in
-                let xi = start.x.underlying
-                let yi = start.y.underlying
-                let xj = end.x.underlying
-                let yj = end.y.underlying
-                let cross = xi * yj - xj * yi
-                cx += (xi + xj) * cross
-                cy += (yi + yj) * cross
-            }
-
-            let factor = Scalar(1) / (Scalar(3) * a)
-            return Point(x: X(cx * factor), y: Y(cy * factor))
+            ngon.vertices.isEmpty ? nil : centroid(from: ngon.vertices[0], ngon.sides)
         }
     }
 
@@ -685,33 +667,33 @@
 
         @inlinable
         public func barycentric(_ point: Geometry.Point<2>) -> (u: Scalar, v: Scalar, w: Scalar)? {
-            let v0: Geometry.Vector<2> = Geometry.Vector(
-                dx: vertices[2].x - vertices[0].x,
-                dy: vertices[2].y - vertices[0].y
-            )
-            let v1: Geometry.Vector<2> = Geometry.Vector(
-                dx: vertices[1].x - vertices[0].x,
-                dy: vertices[1].y - vertices[0].y
-            )
-            let v2: Geometry.Vector<2> = Geometry.Vector(
-                dx: point.x - vertices[0].x,
-                dy: point.y - vertices[0].y
-            )
+            let a = vertices[0]
+            let acx = (vertices[2].x - a.x).underlying
+            let acy = (vertices[2].y - a.y).underlying
+            let abx = (vertices[1].x - a.x).underlying
+            let aby = (vertices[1].y - a.y).underlying
+            guard let unit = Geometry.unit(of: max(acx.magnitude, acy.magnitude, abx.magnitude, aby.magnitude)) else { return nil }
 
-            let dot00: Scalar = v0.dot(v0)
-            let dot01: Scalar = v0.dot(v1)
-            let dot02: Scalar = v0.dot(v2)
-            let dot11: Scalar = v1.dot(v1)
-            let dot12: Scalar = v1.dot(v2)
+            let v0: (x: Scalar, y: Scalar) = (acx * unit, acy * unit)
+            let v1: (x: Scalar, y: Scalar) = (abx * unit, aby * unit)
+            let v2: (x: Scalar, y: Scalar) = ((point.x - a.x).underlying * unit, (point.y - a.y).underlying * unit)
 
+            let dot00: Scalar = v0.x * v0.x + v0.y * v0.y
+            let dot01: Scalar = v0.x * v1.x + v0.y * v1.y
+            let dot02: Scalar = v0.x * v2.x + v0.y * v2.y
+            let dot11: Scalar = v1.x * v1.x + v1.y * v1.y
+            let dot12: Scalar = v1.x * v2.x + v1.y * v2.y
+
+            let size: Scalar = max(dot00, dot11)
             let denom: Scalar = dot00 * dot11 - dot01 * dot01
-            guard denom.magnitude > Scalar.ulpOfOne else { return nil }
+            guard denom > .ulpOfOne * size * size else { return nil }
 
             let one: Scalar = Scalar(1)
             let invDenom: Scalar = one / denom
             let w: Scalar = (dot11 * dot02 - dot01 * dot12) * invDenom
             let v: Scalar = (dot00 * dot12 - dot01 * dot02) * invDenom
             let u: Scalar = one - v - w
+            guard u.isFinite else { return nil }
 
             return (u, v, w)
         }

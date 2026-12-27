@@ -66,26 +66,9 @@
 
         @inlinable
         public var centroid: Point? {
-            let a = shoelace.underlying
-            guard a.magnitude > .ulpOfOne else { return nil }
-
-            var cx: Point.Component = .zero
-            var cy: Point.Component = .zero
-
-            sides { start, end in
-                let xi = start.x.underlying
-                let yi = start.y.underlying
-                let xj = end.x.underlying
-                let yj = end.y.underlying
-
-                let cross = xi * yj - xj * yi
-
-                cx += (xi + xj) * cross
-                cy += (yi + yj) * cross
-            }
-
-            let factor: Point.Component = 1 / (3 * a)
-            return Point(x: Point.Plane.X(_unchecked: cx * factor), y: Point.Plane.Y(_unchecked: cy * factor))
+            Point.Plane.centroid(from: first.planar) { body in
+                sides { start, end in body(start.planar, end.planar) }
+            }.map { Point(planar: $0) }
         }
     }
 
@@ -180,12 +163,13 @@
 
         @inlinable
         public func isOnBoundary(_ point: Point) -> Bool {
-            let threshold = Point.Plane.Distance(_unchecked: .ulpOfOne * 100)
+            let reach = vertices.reduce(0 as Point.Component) { max($0, $1.x.underlying.magnitude, $1.y.underlying.magnitude) }
+            let threshold = Point.Plane.Distance(_unchecked: .ulpOfOne * 100 * reach)
             for index in vertices.indices {
                 let start = vertices[index].planar
                 let next = (index + 1) % vertices.count
                 let end = vertices[next].planar
-                if Point.Plane.distance(from: Point.Plane.LineSegment(start: start, end: end), to: point.planar) < threshold {
+                if Point.Plane.distance(from: Point.Plane.LineSegment(start: start, end: end), to: point.planar) <= threshold {
                     return true
                 }
             }

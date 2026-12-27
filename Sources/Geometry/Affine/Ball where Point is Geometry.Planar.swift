@@ -24,7 +24,7 @@
         @inlinable
         public init?(_ ellipse: Ellipse<Point, Radius, Radius>) {
             let diff = ellipse.semiaxes.major.value - ellipse.semiaxes.minor.value
-            guard diff.magnitude < Radius.ulpOfOne else { return nil }
+            guard diff == 0 || diff.magnitude < Radius.ulpOfOne * ellipse.semiaxes.minor.value else { return nil }
             self.init(center: ellipse.center, radius: ellipse.semiaxes.major)
         }
     }
@@ -247,24 +247,27 @@
             let v = triangle.vertices
             let ax = v[0].x.underlying
             let ay = v[0].y.underlying
-            let bx = v[1].x.underlying
-            let by = v[1].y.underlying
-            let cx = v[2].x.underlying
-            let cy = v[2].y.underlying
+            let (bx, by) = (v[1].x.underlying - ax, v[1].y.underlying - ay)
+            let (cx, cy) = (v[2].x.underlying - ax, v[2].y.underlying - ay)
+            let reach = max(bx.magnitude, by.magnitude, cx.magnitude, cy.magnitude)
+            guard let unit = Point.Plane.unit(of: reach) else { return nil }
 
-            let d = Point.Component(2) * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
-            guard d.magnitude > Point.Component.ulpOfOne else { return nil }
+            let b: (x: Point.Component, y: Point.Component) = (bx * unit, by * unit)
+            let c: (x: Point.Component, y: Point.Component) = (cx * unit, cy * unit)
+            let size = reach * unit
+            let d = Point.Component(2) * (b.x * c.y - b.y * c.x)
+            guard d.magnitude > .ulpOfOne * size * size else { return nil }
 
-            let aSq = ax * ax + ay * ay
-            let bSq = bx * bx + by * by
-            let cSq = cx * cx + cy * cy
+            let bSq = b.x * b.x + b.y * b.y
+            let cSq = c.x * c.x + c.y * c.y
+            let ux = (c.y * bSq - b.y * cSq) / d
+            let uy = (b.x * cSq - c.x * bSq) / d
 
-            let ux = (aSq * (by - cy) + bSq * (cy - ay) + cSq * (ay - by)) / d
-            let uy = (aSq * (cx - bx) + bSq * (ax - cx) + cSq * (bx - ax)) / d
-
-            let center = Point(x: Point.Plane.X(_unchecked: ux), y: Point.Plane.Y(_unchecked: uy))
+            let center = Point(x: Point.Plane.X(_unchecked: ax + ux / unit), y: Point.Plane.Y(_unchecked: ay + uy / unit))
+            let radius = (ux * ux + uy * uy).squareRoot() / unit
+            guard radius.isFinite else { return nil }
             do {
-                return try Self(center: center, radius: center.distance(to: Point(planar: v[0])))
+                return try Self(center: center, radius: Point.Plane.Radius(_unchecked: radius))
             } catch {
                 return nil
             }

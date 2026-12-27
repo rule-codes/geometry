@@ -79,13 +79,15 @@
         }
 
         @Test
-        func `a triangle without extent has no circle in it or around it`() {
+        func `a triangle without extent has no circle in it or around it`() throws {
             let point = Plane.Triangle(a: at(1, 1), b: at(1, 1), c: at(1, 1))
             #expect(Plane.Circle.incircle(of: point) == nil)
             #expect(Plane.Circle.circumcircle(of: point) == nil)
             let huge = Plane.Triangle(a: at(0, 0), b: at(1e200, 0), c: at(0, 1e200))
             #expect(Plane.Circle.incircle(of: huge) == nil)
-            #expect(Plane.Circle.circumcircle(of: huge) == nil)
+            let around = try #require(Plane.Circle.circumcircle(of: huge))
+            #expect(around.center == at(5e199, 5e199))
+            #expect(isNear(around.radius.value / 1e200, 0.5.squareRoot()))
         }
 
         @Test

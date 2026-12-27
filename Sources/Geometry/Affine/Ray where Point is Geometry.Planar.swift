@@ -58,9 +58,11 @@
             let vy: Linear<Point.Component, Point.Frame>.Dy = point.y - origin.y
             let t: Scale<1, Point.Component> = (direction.dx * vx + direction.dy * vy) / lenSq
             guard t >= 0 else { return false }
-            let distance = point.distance(to: self.point(at: t))
-            let tolerance: Linear<Point.Component, Point.Frame>.Area = Tagged(Point.Component.ulpOfOne * 100)
-            return distance * distance < tolerance
+            let nearest = self.point(at: t)
+            let dx: Linear<Point.Component, Point.Frame>.Dx = point.x - nearest.x
+            let dy: Linear<Point.Component, Point.Frame>.Dy = point.y - nearest.y
+            let tolerance = Scale<1, Point.Component>(Point.Component.ulpOfOne * 100)
+            return dx * dx + dy * dy <= tolerance * (vx * vx + vy * vy)
         }
     }
 
