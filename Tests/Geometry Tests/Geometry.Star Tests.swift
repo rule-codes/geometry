@@ -75,7 +75,7 @@
         func `A star has no more points than an array can hold corners for`() {
             let most = Cardinal(UInt(Int.max / 2))
             #expect(Geo.Star(points: most, outer: 1, inner: 1)?.points == most)
-            #expect(Geo.Star(points: most + .one, outer: 1, inner: 1) == nil)
+            #expect(Geo.Star(points: Cardinal(UInt(Int.max / 2) + 1), outer: 1, inner: 1) == nil)
             #expect(Geo.Star(points: .max, outer: 1, inner: 1) == nil)
             let many = Data(#"{"center":[0,0],"points":9223372036854775807,"outer":1,"inner":0.5}"#.utf8)
             #expect(throws: DecodingError.self) { try JSONDecoder().decode(Geo.Star.self, from: many) }
