@@ -4,6 +4,7 @@
     import Direction
     import Geometry
     import Linear
+    import Rotation
     import Scale
     import Testing
     import Vector
@@ -74,7 +75,7 @@
             let points = try circle(0, 0, 5.2).intersection(with: circle(1, 0, 4.2))
             #expect(points.count == 1)
             #expect(points.allSatisfy { isNear($0, 5.2, 0) })
-            #expect(try circle(0, 0, 1e200).intersection(with: circle(1e200, 0, 1e200)) == [])
+            #expect(try circle(0, 0, 1e200).intersection(with: circle(1, 0, 1e200)) == [])
         }
 
         @Test
@@ -249,6 +250,106 @@
             let square = try Plane.Polygon(vertices: [at(0, 0), at(4, 0), at(4, 4), at(0, 4)])
             #expect(square.isConvex)
             #expect(square.reversed.isConvex)
+        }
+
+        @Test
+        func `an arc of a whole turn or more passes every angle, and one of no turn only its own`() throws {
+            let half = Double.pi / 2
+            for (start, end, count) in [(0, 2 * .pi, 4), (1, 1 - 2 * .pi, 4), (0, 5 * .pi, 4), (0, 0, 1), (half, 0, 2), (0, 3 * half, 4), (3 * half, 5 * half, 3)] {
+                let arc = try #require(Plane.Arc(center: at(0, 0), radius: 1, start: Radians(_unchecked: start), end: Radians(_unchecked: end)))
+                let points = [at(1, 0), at(0, 1), at(-1, 0), at(0, -1)]
+                #expect(points.filter(arc.contains).count == count, "\(start) to \(end)")
+                #expect(points.filter(Plane.Ellipse.Arc(arc).contains).count == count, "\(start) to \(end)")
+            }
+        }
+
+        @Test
+        func `the bounds of a clockwise arc are those of the arc run back`() throws {
+            let forward = try #require(Plane.Arc(center: at(0, 0), radius: 2, start: Radians(_unchecked: 0.25 * .pi), end: Radians(_unchecked: 0.75 * .pi)))
+            let backward = try #require(Plane.Arc(center: at(0, 0), radius: 2, start: Radians(_unchecked: 0.75 * .pi), end: Radians(_unchecked: 0.25 * .pi)))
+            #expect(isNear(Plane.bounds(of: forward).ury.underlying, 2))
+            #expect(isNear(Plane.bounds(of: backward).ury.underlying, 2))
+            #expect(isNear(Plane.bounds(of: backward).lly.underlying, 2.0.squareRoot()))
+        }
+
+        @Test
+        func `a point off an arc by the whole tolerance is not on it`() throws {
+            let arc = try #require(Plane.Arc.quadrant(center: at(0, 0), radius: 1))
+            #expect(arc.contains(at(1 + 99 * Double.ulpOfOne, 0)))
+            #expect(!arc.contains(at(1 + 100 * Double.ulpOfOne, 0)))
+            let elliptical = Plane.Ellipse.Arc(arc)
+            #expect(elliptical.contains(at(1 + 499 * Double.ulpOfOne, 0)))
+            #expect(!elliptical.contains(at(1 + 500 * Double.ulpOfOne, 0)))
+        }
+
+        @Test
+        func `an ellipse, a triangle and a polygon that differ from nothing by the smallest step count as nothing`() throws {
+            let step = Double.ulpOfOne
+            #expect(Plane.Circle(Plane.Ellipse(center: at(0, 0), semiaxes: .init(major: 1, minor: 1))) != nil)
+            #expect(Plane.Circle(Plane.Ellipse(center: at(0, 0), semiaxes: try .init(major: 1 + step, minor: 1))) == nil)
+            #expect(Plane.Circle.circumcircle(of: Plane.Triangle(a: at(0, 0), b: at(1, 0), c: at(0, step / 2))) == nil)
+            #expect(Plane.Circle.circumcircle(of: Plane.Triangle(a: at(0, 0), b: at(1, 0), c: at(0, step))) != nil)
+            #expect(try Plane.Polygon(vertices: [at(0, 0), at(1, 0), at(0, step)]).centroid == nil)
+            #expect(try Plane.Polygon(vertices: [at(0, 0), at(1, 0), at(0, 2 * step)]).centroid != nil)
+        }
+
+        @Test
+        func `a path keeps an arc of up to 4096 quarter turns and leaves out a longer one`() throws {
+            for (quarters, pieces) in [(4096.0, 4096), (4097, 0)] {
+                let end = Radians(_unchecked: quarters * (Double.pi / 2))
+                let arc = try #require(Plane.Arc(center: at(0, 0), radius: 1, start: .zero, end: end))
+                let path = Plane.Path(subpaths: [.init(start: at(1, 0), segments: [.arc(arc)], isClosed: false)])
+                #expect(try path.flattened(tolerance: 2).segmentCount == pieces)
+            }
+        }
+
+        @Test
+        func `a ray too short to square meets only its origin`() throws {
+            let ray = try Plane.Ray(origin: at(1, 1), direction: Plane.Vector<2>(dx: 1e-200, dy: 0))
+            #expect(ray.unitDirection == nil)
+            #expect(ray.contains(at(1, 1)))
+            #expect(!ray.contains(at(2, 1)))
+            #expect(ray.closest(to: at(3, 4)) == at(1, 1))
+            #expect(ray.distance(to: at(4, 5)) == 5)
+        }
+
+        @Test
+        func `a ray meets a segment at either end of it`() throws {
+            let ray = try Plane.Ray(origin: at(0, 0), direction: Plane.Vector<2>(dx: 1, dy: 0))
+            #expect(ray.intersection(with: Plane.LineSegment(start: at(2, 1), end: at(2, 0))) == at(2, 0))
+            #expect(ray.intersection(with: Plane.LineSegment(start: at(2, 0), end: at(2, 1))) == at(2, 0))
+            #expect(ray.intersection(with: Plane.LineSegment(start: at(2, 2), end: at(2, 1))) == nil)
+        }
+
+        @Test
+        func `a rotation of the plane written from its second axis to its first turns back`() throws {
+            let angle = Radians(_unchecked: 0.5)
+            let there = try Rotation<2, Double>.Plane(first: .primary, second: .secondary, angle: angle)
+            let back = try Rotation<2, Double>.Plane(first: .secondary, second: .primary, angle: angle)
+            #expect(Rotation(there).angle.underlying == 0.5)
+            #expect(Rotation(back).angle.underlying == -0.5)
+            #expect(Rotation(planes: [there, back]).angle.underlying == 0)
+        }
+
+        private func area(_ triangles: [Plane.Triangle]) -> [Double] { triangles.map { $0.area.underlying } }
+
+        @Test
+        func `triangles cover a polygon with a notch or a corner on a straight side, and none is flat`() throws {
+            let notched = try Plane.Polygon(vertices: [at(0, 0), at(4, 0), at(4, 4), at(2, 1), at(0, 4)])
+            let parts = area(try #require(notched.triangulate()))
+            #expect(parts.count == 3)
+            #expect(isNear(parts.reduce(0, +), notched.area.underlying))
+            let straight = try Plane.Polygon(vertices: [at(1, 0), at(2, 0), at(2, 2), at(0, 2), at(0, 0)])
+            let pieces = area(try #require(straight.triangulate()))
+            #expect(pieces.count == 3)
+            #expect(pieces.allSatisfy { $0 > 0 })
+            #expect(isNear(pieces.reduce(0, +), 4))
+        }
+
+        @Test
+        func `a polygon on one line has no triangles`() throws {
+            let flat = try Plane.Polygon(vertices: [at(0, 0), at(1, 0), at(2, 0), at(3, 0)])
+            #expect(flat.triangulate() == nil)
         }
     }
 #endif

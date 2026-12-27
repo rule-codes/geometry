@@ -170,8 +170,9 @@
 
             let yExtremaAngle = Point.Component._atan2(b, a * tanPhi)
 
+            let passage = Point.Plane.Passage(interval)
             for baseAngle in [xExtremaAngle, xExtremaAngle + .pi, yExtremaAngle, yExtremaAngle + .pi] {
-                if containsAngle(Angle.Radian.Value(_unchecked: baseAngle)) {
+                if passage.contains(Angle.Radian.Value(_unchecked: baseAngle)) {
                     let pt = pointAtAngle(Angle.Radian.Value(_unchecked: baseAngle))
                     minX = min(minX, pt.x.underlying)
                     maxX = max(maxX, pt.x.underlying)
@@ -186,26 +187,6 @@
                 urx: Point.Plane.X.quantized(maxX),
                 ury: Point.Plane.Y.quantized(maxY)
             )
-        }
-
-        @inlinable
-        func containsAngle(_ angle: Angle.Radian.Value<Point.Component>) -> Bool {
-            let a = angle.underlying
-            let s = start.underlying
-            let e = end.underlying
-            let sweepVal = sweep.underlying
-
-            let twoPi = Point.Component.pi * Point.Component(2)
-            let normA = a - (a / twoPi).rounded(.down) * twoPi
-            let normS = s - (s / twoPi).rounded(.down) * twoPi
-            let normE = e - (e / twoPi).rounded(.down) * twoPi
-
-            guard sweepVal >= 0 else {
-                guard normS >= normE else { return normA <= normS || normA >= normE }
-                return normA <= normS && normA >= normE
-            }
-            guard normS <= normE else { return normA >= normS || normA <= normE }
-            return normA >= normS && normA <= normE
         }
     }
 
@@ -234,7 +215,7 @@
             guard (ellipseVal - Point.Component(1)).magnitude < tolerance else { return false }
 
             let pointAngle = Angle.Radian.Value(_unchecked: Point.Component._atan2(localY / b, localX / a))
-            return containsAngle(pointAngle)
+            return Point.Plane.Passage(interval).contains(pointAngle)
         }
     }
 

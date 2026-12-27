@@ -45,35 +45,21 @@
             var minY = min(arc.point(at: 0).y.underlying, arc.point(at: 1).y.underlying)
             var maxY = max(arc.point(at: 0).y.underlying, arc.point(at: 1).y.underlying)
 
-            let start = arc.start.normalized
-            let end = arc.end.normalized
-            let sweep = arc.sweep.underlying
+            let passage = Passage(arc.interval)
 
-            func containsAngle(_ angle: Angle.Radian.Value<Scalar>) -> Bool {
-                let a = angle.underlying
-                let s = start.underlying
-                let e = end.underlying
-                guard sweep >= 0 else {
-                    guard s >= e else { return a <= s || a >= e }
-                    return a <= s && a >= e
-                }
-                guard s <= e else { return a >= s || a <= e }
-                return a >= s && a <= e
-            }
-
-            if containsAngle(Angle.Radian.Value<Scalar>.zero) {
+            if passage.contains(Angle.Radian.Value<Scalar>.zero) {
                 maxX = max(maxX, cx + r)
             }
 
-            if containsAngle(Angle.Radian.Value<Scalar>.pi.half) {
+            if passage.contains(Angle.Radian.Value<Scalar>.pi.half) {
                 maxY = max(maxY, cy + r)
             }
 
-            if containsAngle(Angle.Radian.Value(_unchecked: Scalar.pi)) {
+            if passage.contains(Angle.Radian.Value(_unchecked: Scalar.pi)) {
                 minX = min(minX, cx - r)
             }
 
-            if containsAngle(Angle.Radian.Value(_unchecked: Scalar.pi * 1.5)) {
+            if passage.contains(Angle.Radian.Value(_unchecked: Scalar.pi * 1.5)) {
                 minY = min(minY, cy - r)
             }
 

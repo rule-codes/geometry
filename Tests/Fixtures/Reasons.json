@@ -302,9 +302,58 @@
   },
   {
     "place": "Sources/Geometry/Affine/Polygon where Point is Geometry.Planar.swift triangulate index",
-    "digest": "e3f19b07d384c108-2176eb931e6a8d50",
+    "digest": "970b5b84c49571cb-2176eb931e6a8d50",
     "claim": "safe",
     "reason": "The loop takes i from remaining.indices, and nothing changes remaining before this line. The loop ends right after it, so no position is used once a corner has gone.",
+    "writer": 10005
+  },
+  {
+    "place": "Sources/Geometry/Affine/Ellipse.Arc where Point is Geometry.Planar.swift Ellipse.Arc.steps comparison",
+    "digest": "cd276de117bc592f",
+    "claim": "unnoticeable",
+    "reason": "The change matters only where the tolerance equals the radius. A step is then half a turn, so the arc asks for at most half as many steps as it has quarter turns, and the greater of the two numbers is the quarter turns either way.",
+    "writer": 10005
+  },
+  {
+    "place": "Sources/Geometry/Affine/Ellipse.Arc where Point is Geometry.Planar.swift Ellipse.Arc.steps comparison",
+    "digest": "3b535b4828e5ceb4",
+    "claim": "unnoticeable",
+    "reason": "The change matters only where 65536 steps are asked for. That number then comes from the line below, and it is greater than the quarter turns, which are at most 4096.",
+    "writer": 10005
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Polyline.swift Geometry.Polyline.pieces comparison",
+    "digest": "5dcd6060adcf5214",
+    "claim": "unnoticeable",
+    "reason": "The change matters only where wanted equals least. Rounding down then gives least, the number that is returned without the change.",
+    "writer": 10005
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Polyline.swift Geometry.Polyline.pieces comparison",
+    "digest": "09de00719e8c2701",
+    "claim": "unnoticeable",
+    "reason": "The change matters only where wanted is 65536. Rounding down then gives 65536, the number that is returned without the change.",
+    "writer": 10005
+  },
+  {
+    "place": "Sources/Geometry/Affine/Polygon where Point is Geometry.Planar.swift Polygon.contains condition",
+    "digest": "2283c1cc45f1bcd2",
+    "claim": "unnoticeable",
+    "reason": "A closed outline crosses the line through the point an even number of times. The change counts the crossings on the other side of the point, and of an even number both parts are odd or both are even, so the answer is the same.",
+    "writer": 10005
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Polyline.swift Geometry.Polyline.spline call",
+    "digest": "1f3c62c16ee8c146",
+    "claim": "unnoticeable",
+    "reason": "The line only counts how much memory to reserve. Without it the same points come out, with more allocations.",
+    "writer": 10005
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Polyline.swift Geometry.Polyline.subdivided call",
+    "digest": "b54fa69f2e420f36",
+    "claim": "unnoticeable",
+    "reason": "The line only counts how much memory to reserve. Without it the same points come out, with more allocations.",
     "writer": 10005
   }
 ]

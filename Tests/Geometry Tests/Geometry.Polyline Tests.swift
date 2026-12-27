@@ -153,6 +153,10 @@
             #expect(abs(n.y - 0.6) < 1e-12)
             #expect(Plane.Polyline.unit(of: .zero) == .zero)
             #expect(Plane.Polyline.normal(of: .zero) == .zero)
+            #expect(Plane.Polyline.unit(of: Vector(x: 1e-9, y: 0)) == .zero)
+            #expect(Plane.Polyline.normal(of: Vector(x: 1e-9, y: 0)) == .zero)
+            #expect(Plane.Polyline.unit(of: Vector(x: 2e-9, y: 0)) != .zero)
+            #expect(Plane.Polyline.normal(of: Vector(x: 2e-9, y: 0)).y == 1)
 
             let line = [Plane.Point<2>([0, 0]), Plane.Point<2>([3, 4]), Plane.Point<2>([3, 9])]
             let lengths = Plane.Polyline.lengths(of: line)

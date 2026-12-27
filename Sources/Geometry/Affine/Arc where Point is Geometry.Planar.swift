@@ -163,25 +163,7 @@
             let dy = point.y - center.y
             let pointAngle: Angle.Radian.Value<Point.Component> = Angle.Radian.Value.atan2(y: dy, x: dx)
 
-            return angleIsInArc(pointAngle)
-        }
-
-        @inlinable
-        func angleIsInArc(_ angle: Angle.Radian.Value<Point.Component>) -> Bool {
-            let normAngle = angle.normalized
-            let normStart = start.normalized
-            let normEnd = end.normalized
-
-            guard sweep.underlying >= 0 else {
-                guard normStart >= normEnd else {
-                    return normAngle <= normStart || normAngle >= normEnd
-                }
-                return normAngle <= normStart && normAngle >= normEnd
-            }
-            guard normStart <= normEnd else {
-                return normAngle >= normStart || normAngle <= normEnd
-            }
-            return normAngle >= normStart && normAngle <= normEnd
+            return Point.Plane.Passage(interval).contains(pointAngle)
         }
     }
 

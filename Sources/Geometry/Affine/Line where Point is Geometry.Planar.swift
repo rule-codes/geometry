@@ -84,11 +84,10 @@
         public func intersections<let N: Int>(with ngon: Point.Plane.Ngon<N>) -> [Point] {
             var result: [Point] = []
             result.reserveCapacity(N)
-            let edges = ngon.edges
-            for i in edges.segments.indices {
-                let seg = edges.segments[i]
-                let start = Point(planar: seg.start)
-                let end = Point(planar: seg.end)
+            let vertices = ngon.vertices
+            for i in vertices.indices {
+                let start = Point(planar: vertices[i])
+                let end = Point(planar: i + 1 < vertices.count ? vertices[i + 1] : vertices[0])
                 let segLine: Self
                 do {
                     segLine = try Self(from: start, to: end)

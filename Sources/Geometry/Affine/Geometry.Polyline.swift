@@ -36,16 +36,17 @@
 
         @inlinable
         static func spans(
-            of points: [Geometry.Point<2>],
+            from first: Geometry.Point<2>,
+            through second: Geometry.Point<2>,
+            _ rest: ArraySlice<Geometry.Point<2>>,
+            to last: Geometry.Point<2>,
             closure: Closure,
             _ body: (_ before: Geometry.Point<2>, _ start: Geometry.Point<2>, _ end: Geometry.Point<2>, _ after: Geometry.Point<2>) -> Void
         ) {
-            let rest = points.dropFirst()
-            guard let first = points.first, let second = rest.first, let last = points.last else { return }
             var before = closure == .closed ? last : first
             var start = first
             var end = second
-            for after in rest.dropFirst() {
+            for after in rest {
                 body(before, start, end, after)
                 (before, start, end) = (start, end, after)
             }
@@ -65,14 +66,16 @@
             closure: Closure,
             step: Scalar = 2.5
         ) -> [Geometry.Point<2>] {
-            guard points.count >= 2 else { return points }
+            let following = points.dropFirst()
+            guard let first = points.first, let second = following.first, let last = points.last else { return points }
+            let rest = following.dropFirst()
             var output: [Geometry.Point<2>] = []
-            var total = closure == .open ? 1 : 0
-            spans(of: points, closure: closure) { _, start, end, _ in
+            var total = 1
+            spans(from: first, through: second, rest, to: last, closure: closure) { _, start, end, _ in
                 total &+= pieces(from: start, to: end, step: step, least: 2)
             }
             output.reserveCapacity(total)
-            spans(of: points, closure: closure) { p0, p1, p2, p3 in
+            spans(from: first, through: second, rest, to: last, closure: closure) { p0, p1, p2, p3 in
                 let pieces = pieces(from: p1, to: p2, step: step, least: 2)
                 for part in stride(from: 0, to: pieces, by: 1) {
                     let t = Scalar(part) / Scalar(pieces)
@@ -83,9 +86,7 @@
                     output.append(Geometry.Point<2>([x, y]))
                 }
             }
-            if closure == .open, let last = points.last {
-                output.append(last)
-            }
+            if closure == .open { output.append(last) }
             return output
         }
 
@@ -111,7 +112,7 @@
             step: Scalar
         ) -> [Geometry.Point<2>] {
             var output: [Geometry.Point<2>] = []
-            var total = closure == .open ? 1 : 0
+            var total = 1
             sides(of: points, closure: closure) { start, end in
                 total &+= pieces(from: start, to: end, step: step, least: 1)
             }
