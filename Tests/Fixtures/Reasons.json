@@ -75,5 +75,215 @@
     "claim": "unnoticeable",
     "reason": "The number only says how much memory to reserve before the vertices are appended. With another number the same vertices come out, with more or fewer allocations.",
     "writer": 10259
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift close range",
+    "digest": "b82fd18912fa409d-2a971ec72a8c6af0",
+    "claim": "safe",
+    "reason": "start is 0 or the end of the last ring, which this function set to nodes.endIndex at that time. nodes only grows: add appends, and merge puts one corner in the place of another.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift loops index",
+    "digest": "ed2f961a7d758fbf-b0c4a4be36319ee3",
+    "claim": "safe",
+    "reason": "close makes places from the end of the ring before it to nodes.endIndex. Nothing takes a corner out of nodes afterwards: add appends, and merge puts one corner in the place of another.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift count index",
+    "digest": "e7993b55c98504cc-52771ca25787f4eb",
+    "claim": "safe",
+    "reason": "The condition before it on this line asks rounded.indices for place, and rounded does not change in between.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift merge index",
+    "digest": "78a4e422bac2db61-95c9a321e9e632a1",
+    "claim": "safe",
+    "reason": "close makes places from the end of the ring before it to nodes.endIndex, and nodes never gets shorter: add appends, and this function puts one corner in the place of another.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift merge index",
+    "digest": "b535cd1c4f6dd910-95c9a321e9e632a1",
+    "claim": "safe",
+    "reason": "The loop on this line takes index from ring.places, which close made within the positions of nodes. The assignment on this line keeps their number.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift crossing arithmetic",
+    "digest": "157df818eee289d2",
+    "claim": "safe",
+    "reason": "whole is not 0: the guard above lets on only a start and an end on opposite sides of 0, and whole is the distance between them. Both are cross products of steps below 2 to the 42nd, which Geometry.Path.Grid makes, so twice the distance is below 2 to the 87th and does not wrap to 0.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift noded index",
+    "digest": "d2448bca011e0268-d13a39f97da22d1e",
+    "claim": "safe",
+    "reason": "The condition before it takes last from edges.indices.last, the last position of the same array, and edges does not change in between.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift boundary precondition",
+    "digest": "231914e6ee368e2e-4371f4c242f38ab6",
+    "claim": "safe",
+    "reason": "ending is the positions of a slice of status that rest(of:from:) returns, so it starts at 0 or later.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift boundary unseen",
+    "digest": "05ac05eab7f07a8d-4371f4c242f38ab6",
+    "claim": "safe",
+    "reason": "ending is the positions of a slice of status that rest(of:from:) returns, and status does not change between that line and this one, so the range lies within it.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift rings index",
+    "digest": "a191d787b8264b1e-c3882e8374bdd844",
+    "claim": "safe",
+    "reason": "place is start, a position of used, or a position of the slice of sides that rest(of:from:) returns below. used is made with as many entries as sides has.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift rings index",
+    "digest": "3ef498fd3bb0ccdc-c3882e8374bdd844",
+    "claim": "safe",
+    "reason": "place is start, a position of used, which is made with as many entries as sides has, or a position of the slice of sides that rest(of:from:) returns below. sides is a constant.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift lead index",
+    "digest": "0543a0fde2fcbffe-5c2ebbe6188c6c1d",
+    "claim": "safe",
+    "reason": "Only rings calls this, after it removed each ring that isWide refuses. A ring of no corners has an area of 0 and is refused.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift lead index",
+    "digest": "abb61231319041e3-5c2ebbe6188c6c1d",
+    "claim": "safe",
+    "reason": "Only rings calls this, after it removed each ring that isWide refuses. A ring of fewer than three corners has an area of 0 and is refused.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift parted index",
+    "digest": "1831ca96263f570f-5c2ebbe6188c6c1d",
+    "claim": "safe",
+    "reason": "places holds a corner only while it stands in trail, at the position trail.endIndex had when it was appended. The loop on the next line forgets the corners that are taken off.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift parted precondition",
+    "digest": "4f28913a8b25c371-5c2ebbe6188c6c1d",
+    "claim": "safe",
+    "reason": "loop is made two lines above from trail[place...], the end of the same array, and trail does not change in between.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift canonical index",
+    "digest": "c5c30b0f62a245d7-1a48479be5e207b6",
+    "claim": "safe",
+    "reason": "The rest of a division by loop.count lies below loop.count. It is not negative, since every place handed over starts at 0 or later and only grows.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift canonical arithmetic",
+    "digest": "37c8c81926ad107c-1a48479be5e207b6",
+    "claim": "safe",
+    "reason": "loop is never empty: rings hands over a walk that holds at least the side it starts with, and parted hands over a trail that ends with the corner appended last, or the end of one from a corner in it.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift reverse index",
+    "digest": "771a4ddcabf9e7b3-5c2ebbe6188c6c1d",
+    "claim": "safe",
+    "reason": "low starts at from and high at to - 1, and they move toward each other while low is below high. canonical calls this with 0, a position of the array and its count as from and to.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift distinct index",
+    "digest": "072812d508d0c884-5c2ebbe6188c6c1d",
+    "claim": "safe",
+    "reason": "kept grows by at most 1 for each position the loop has passed, so it is never beyond index, a position of the same array.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift distinct precondition",
+    "digest": "3dbc74120e12e5f1-5c2ebbe6188c6c1d",
+    "claim": "safe",
+    "reason": "kept grows from 0 by at most 1 for each entry of nodes, so nodes.count - kept lies from 0 to nodes.count.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift rest index",
+    "digest": "7e33a848270c9b30-3da7390e976917ca",
+    "claim": "safe",
+    "reason": "The loop runs while low is below high. middle is low plus half their distance, rounded down, so it lies from low to below high, and both start at the ends of elements.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift rest index",
+    "digest": "df77789702abf180-3da7390e976917ca",
+    "claim": "safe",
+    "reason": "low starts at the start of elements and becomes at most middle + 1, which is at most high, so it stays from the start to the end of elements.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Path.Grid.swift steps conversion",
+    "digest": "7196627ba409cc0f-95e583a3d8405c74",
+    "claim": "safe",
+    "reason": "The initializer makes step at least 2 to the -39th of the binade of half the greater extent, so a corner lies at most 2 to the 41st steps from the middle. The corners are finite: rings(tolerance:) and inset throw before they hand over one that is not.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Radial.swift vertices range",
+    "digest": "29b723d443ba45e3-1b8d737573722819",
+    "claim": "safe",
+    "reason": "total is Int(clamping: count) of a Cardinal, a number that is not negative. A count past the largest integer gives the largest integer.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Star.swift vertices range",
+    "digest": "ee6bd195ead87686-be74021bdc6fe9c7",
+    "claim": "safe",
+    "reason": "The initializer refuses a star of more than Int.max / 2 points, and points is a constant, so twice their number is an integer from 4 to Int.max.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Superellipse.swift init conversion",
+    "digest": "859653e1519f109f-7c68d71b4a303cfc",
+    "claim": "safe",
+    "reason": "The condition on this line asks that wanted is finite, and wanted is a square root times a positive number, so the value lies from 0 to 1024.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Geometry.Superellipse.swift init index",
+    "digest": "34effcae33ec057c-7c68d71b4a303cfc",
+    "claim": "safe",
+    "reason": "corner is called four times above, and each call appends at least one point.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift Arrangement.loops comparison",
+    "digest": "27086d45423e25c9",
+    "claim": "unnoticeable",
+    "reason": "The change recomputes the places when a ring has a side, not when one has none. The ends of all sides are the places unless a ring has none, so recomputing gives the same places; and where every ring is without a side, there is no side to part and the result is empty either way.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift Arrangement.crowded result",
+    "digest": "4d44bca9b286b327",
+    "claim": "unnoticeable",
+    "reason": "The change merges corners that are not crowded. merge joins only corners at most one step apart in both directions, and this function has just found that there are none, so every corner stays as it is.",
+    "writer": 9905
+  },
+  {
+    "place": "Sources/Geometry/Affine/Arrangement.swift Arrangement.noded call",
+    "digest": "64f57b58432239a3",
+    "claim": "unnoticeable",
+    "reason": "The line only keeps the list short. A side that ends before the new one starts cannot cross it, and crossing answers nil for the two.",
+    "writer": 9905
   }
 ]
