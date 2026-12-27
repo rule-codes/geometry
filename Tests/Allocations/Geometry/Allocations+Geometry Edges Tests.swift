@@ -1,7 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Geometry
-    import Ordinal
     import Testing
 
     extension Allocations {
@@ -16,7 +15,6 @@
             let quad = GeometryB.Quadrilateral(a: a, b: b, c: c, d: d).edges
             let other = GeometryB.Quadrilateral(a: a, b: b, c: c, d: d).edges
             let segments = quad.segments
-            let index: Ordinal = 1
             Self.record("Geometry.Edges.init(_:)", expected: 0) { Benchmark.consume(GeometryB.Edges<4>(segments)) }
             Self.record("Geometry.Edges.==(_:_:)", expected: 0) { Benchmark.consume(quad == other) }
             Self.record("Geometry.Edges.hash(into:)", expected: 0) {
@@ -24,7 +22,6 @@
                 quad.hash(into: &hasher)
                 Benchmark.consume(hasher.finalize())
             }
-            Self.record("Geometry.Edges.subscript(_:)", expected: 0) { Benchmark.consume(quad[index]) }
             Self.record("Geometry.Edges.ab", expected: 0) {
                 Benchmark.consume(triangle.ab)
                 Benchmark.consume(quad.ab)

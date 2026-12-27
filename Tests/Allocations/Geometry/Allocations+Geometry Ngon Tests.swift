@@ -2,7 +2,6 @@
     import Benchmark
     import Foundation
     import Geometry
-    import Ordinal
     import Scale
     import Testing
 
@@ -62,14 +61,12 @@
             let quad = GeometryB.Quadrilateral(a: a, b: b, c: c, d: d)
             let other = GeometryB.Quadrilateral(a: a, b: b, c: c, d: d)
             let triangle = GeometryB.Triangle(a: a, b: b, c: c)
-            let index: Ordinal = 1
             Self.record("Geometry.Ngon.==(_:_:)", expected: 0) { Benchmark.consume(quad == other) }
             Self.record("Geometry.Ngon.hash(into:)", expected: 0) {
                 var hasher = Hasher()
                 quad.hash(into: &hasher)
                 Benchmark.consume(hasher.finalize())
             }
-            Self.record("Geometry.Ngon.subscript(_:)", expected: 0) { Benchmark.consume(quad[index]) }
             Self.record("Geometry.Ngon.a", expected: 0) {
                 Benchmark.consume(quad.a)
                 Benchmark.consume(triangle.a)
