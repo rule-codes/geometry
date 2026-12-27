@@ -272,6 +272,9 @@
             func singleValueContainer() throws -> any SingleValueDecodingContainer { fatalError("unused") }
             mutating func decodeNil() throws -> Bool { false }
             mutating func decode<T: Decodable>(_ type: T.Type) throws -> T {
+                guard !isAtEnd else {
+                    throw DecodingError.valueNotFound(type, .init(codingPath: codingPath, debugDescription: "No point is left"))
+                }
                 defer { currentIndex += 1 }
                 guard let point = values[currentIndex] as? T else { fatalError("unused") }
                 return point
