@@ -24,7 +24,7 @@
         @inlinable
         public init?(_ ellipse: Ellipse<Point, Radius, Radius>) {
             let diff = ellipse.semiaxes.major.value - ellipse.semiaxes.minor.value
-            guard abs(diff) < Radius.ulpOfOne else { return nil }
+            guard diff.magnitude < Radius.ulpOfOne else { return nil }
             self.init(center: ellipse.center, radius: ellipse.semiaxes.major)
         }
     }
@@ -61,7 +61,7 @@
 
         @inlinable
         public var circumference: Point.Plane.Circumference {
-            Point.Plane.Circumference(_unchecked: 2 * Point.Component.pi * radius.value)
+            Point.Plane.Circumference(_unchecked: Point.Component(2) * Point.Component.pi * radius.value)
         }
 
         @inlinable
@@ -116,21 +116,21 @@
             let r = radius.value
 
             let a = dx * dx + dy * dy
-            let b = 2 * (fx * dx + fy * dy)
+            let b = Point.Component(2) * (fx * dx + fy * dy)
             let c = fx * fx + fy * fy - r * r
 
-            let discriminant = b * b - 4 * a * c
+            let discriminant = b * b - Point.Component(4) * a * c
 
             guard discriminant >= 0 else { return [] }
 
             if discriminant == 0 {
-                let t = -b / (2 * a)
+                let t = -b / (Point.Component(2) * a)
                 return [line.point(at: Scale<1, Point.Component>(t))]
             }
 
             let sqrtDisc = discriminant.squareRoot()
-            let t1 = (-b - sqrtDisc) / (2 * a)
-            let t2 = (-b + sqrtDisc) / (2 * a)
+            let t1 = (-b - sqrtDisc) / (Point.Component(2) * a)
+            let t2 = (-b + sqrtDisc) / (Point.Component(2) * a)
             return [line.point(at: Scale<1, Point.Component>(t1)), line.point(at: Scale<1, Point.Component>(t2))]
         }
 
@@ -148,11 +148,11 @@
             let r1 = radius.value
             let r2 = other.radius.value
 
-            let a = (r1 * r1 - r2 * r2 + d * d) / (2 * d)
+            let a = (r1 * r1 - r2 * r2 + d * d) / (Point.Component(2) * d)
             let hSq = r1 * r1 - a * a
 
-            guard hSq >= 0 else { return [] }
-            let h = hSq.squareRoot()
+            guard hSq.isFinite else { return [] }
+            let h = max(hSq, 0).squareRoot()
 
             let cx = center.x.underlying
             let cy = center.y.underlying
@@ -253,7 +253,7 @@
             let cy = v[2].y.underlying
 
             let d = Point.Component(2) * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
-            guard abs(d) > Point.Component.ulpOfOne else { return nil }
+            guard d.magnitude > Point.Component.ulpOfOne else { return nil }
 
             let aSq = ax * ax + ay * ay
             let bSq = bx * bx + by * by

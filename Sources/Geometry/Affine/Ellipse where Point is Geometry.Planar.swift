@@ -52,7 +52,7 @@
 
         @inlinable
         public func axis(_ axis: Axis) -> Point.Plane.Length {
-            Point.Plane.Length.quantized(semiaxes.length(axis).value * 2)
+            Point.Plane.Length.quantized(semiaxes.length(axis).value * Angular(2))
         }
 
         @inlinable
@@ -76,7 +76,7 @@
             let diff = a - b
             let sum = a + b
             let h = (diff * diff) / (sum * sum)
-            let factor = 1 + 3 * h / (10 + (4 - 3 * h).squareRoot())
+            let factor = Angular(1) + Angular(3) * h / (Angular(10) + (Angular(4) - Angular(3) * h).squareRoot())
             return Point.Plane.Perimeter.quantized(Angular.pi * sum * factor)
         }
 
@@ -146,7 +146,7 @@
             let total = Int(bitPattern: count)
             guard total > 0 else { return [] }
             return (0..<total).map { index in
-                point(at: Angle.Radian.Value(_unchecked: 2 * Angular.pi * Angular(index) / Angular(total)))
+                point(at: Angle.Radian.Value(_unchecked: Angular(2) * Angular.pi * Angular(index) / Angular(total)))
             }
         }
 

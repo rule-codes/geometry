@@ -66,13 +66,13 @@
 
         @inlinable
         public static func area(of sphere: Sphere) -> Scalar {
-            4 * Scalar.pi * sphere.radius.value * sphere.radius.value
+            Scalar(4) * Scalar.pi * sphere.radius.value * sphere.radius.value
         }
 
         @inlinable
         public static func volume(of sphere: Sphere) -> Scalar {
             let radius = sphere.radius.value
-            return (4 / 3) * Scalar.pi * radius * radius * radius
+            return (Scalar(4) / Scalar(3)) * Scalar.pi * radius * radius * radius
         }
     }
 

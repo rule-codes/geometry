@@ -45,7 +45,7 @@
             guard mag.underlying != 0 else { return nil }
             let v = Displacement(dx: other.x - point.x, dy: other.y - point.y)
             let cross = direction.dx * v.dy - direction.dy * v.dx
-            return Point.Plane.Distance(_unchecked: abs(cross.underlying) / mag.underlying)
+            return Point.Plane.Distance(_unchecked: cross.underlying.magnitude / mag.underlying)
         }
 
         @inlinable
@@ -84,9 +84,9 @@
         public func intersections<let N: Int>(with ngon: Point.Plane.Ngon<N>) -> [Point] {
             var result: [Point] = []
             result.reserveCapacity(N)
-            let edges = ngon.edges
-            for i in 0..<N {
-                let seg = edges.segments[i]
+            let segments = ngon.edges.segments
+            for i in segments.indices {
+                let seg = segments[i]
                 let start = Point(planar: seg.start)
                 let end = Point(planar: seg.end)
                 let segLine: Self

@@ -44,23 +44,20 @@
 
         @inlinable
         public func derivative(at t: Scale<1, Point.Component>) -> Linear<Point.Component, Point.Frame>.Vector<2>? {
-            guard degree > 0 else { return nil }
-            let n = Point.Component(degree)
-            var differences: [Point.Plane.Point<2>] = []
-            differences.reserveCapacity(degree)
-            for i in controlPoints.indices.dropLast() {
-                let dx = controlPoints[i + 1].x.underlying - controlPoints[i].x.underlying
-                let dy = controlPoints[i + 1].y.underlying - controlPoints[i].y.underlying
-                differences.append(Point.Plane.Point<2>(x: .init(_unchecked: dx), y: .init(_unchecked: dy)))
+            var differences = zip(controlPoints, controlPoints.dropFirst()).map { start, end in
+                Point.Plane.Point<2>(
+                    x: .init(_unchecked: end.x.underlying - start.x.underlying),
+                    y: .init(_unchecked: end.y.underlying - start.y.underlying)
+                )
             }
-            var count = differences.count
-            while count > 1 {
-                for index in 0..<(count - 1) {
+            while differences.count > 1 {
+                for index in differences.indices where index + 1 < differences.count {
                     differences[index] = differences[index].lerp(to: differences[index + 1], t: t)
                 }
-                count -= 1
+                differences.removeLast()
             }
-            let p = differences[0]
+            guard let p = differences.first else { return nil }
+            let n = Point.Component(degree)
             return Linear<Point.Component, Point.Frame>.Vector<2>(
                 dx: .init(_unchecked: n * p.x.underlying),
                 dy: .init(_unchecked: n * p.y.underlying)
@@ -94,7 +91,7 @@
             let count = Int(bitPattern: segments)
             guard count > 0 else { return [] }
             var points: [Point] = []
-            points.reserveCapacity(count + 1)
+            points.reserveCapacity(count &+ 1)
             for i in 0...count {
                 points.append(point(at: .init(Point.Component(i) / Point.Component(count))))
             }
@@ -266,19 +263,14 @@
             var work = points
             var left: [(x: Point.Component, y: Point.Component)] = []
             var right: [(x: Point.Component, y: Point.Component)] = []
-            var remaining = work.count
-            while remaining > 0 {
-                left.append(work[0])
-                right.append(work[remaining - 1])
-                remaining -= 1
-                var index = 0
-                while index < remaining {
-                    work[index] = (
-                        work[index].x / 2 + work[index + 1].x / 2,
-                        work[index].y / 2 + work[index + 1].y / 2
-                    )
-                    index += 1
+            while let first = work.first, let last = work.last {
+                left.append(first)
+                right.append(last)
+                for index in work.indices where index + 1 < work.count {
+                    let (start, end) = (work[index], work[index + 1])
+                    work[index] = (start.x / 2 + end.x / 2, start.y / 2 + end.y / 2)
                 }
+                work.removeLast()
             }
             right.reverse()
             return (left, right)

@@ -109,7 +109,7 @@
 
         @inlinable
         public var isFullCircle: Bool {
-            abs(sweep.underlying) >= Angle.Radian.Value<Point.Component>.pi.two.underlying
+            sweep.underlying.magnitude >= Angle.Radian.Value<Point.Component>.pi.two.underlying
         }
     }
 
@@ -141,7 +141,7 @@
         @inlinable
         public var length: Point.Plane.ArcLength {
 
-            measure * Scale(abs(sweep.underlying))
+            measure * Scale(sweep.underlying.magnitude)
         }
     }
 
@@ -157,7 +157,7 @@
         public func contains(_ point: Point) -> Bool {
 
             let dist = center.distance(to: point)
-            guard abs(dist.underlying - radius.value) < Point.Component.ulpOfOne * 100 else { return false }
+            guard (dist.underlying - radius.value).magnitude < Point.Component.ulpOfOne * Point.Component(100) else { return false }
 
             let dx = point.x - center.x
             let dy = point.y - center.y

@@ -13,6 +13,19 @@
     public import Polygon
     public import Segment
 
+    extension Polygon where Point: Geometry.Planar {
+
+        @inlinable
+        func sides(_ body: (_ start: Point, _ end: Point) -> Void) {
+            var start = first
+            for end in vertices.dropFirst() {
+                body(start, end)
+                start = end
+            }
+            body(start, first)
+        }
+    }
+
     extension Polygon where Point: Geometry.Planar, Point.Component: SignedNumeric {
 
         @inlinable
@@ -21,13 +34,11 @@
             let zeroY = Point.Plane.Y.zero
             var sum: Linear<Point.Component, Point.Frame>.Area = Tagged(_unchecked: .zero)
 
-            for i in vertices.indices {
-                let j = (i + 1) % vertices.count
-
-                let xi = vertices[i].x - zeroX
-                let yi = vertices[i].y - zeroY
-                let xj = vertices[j].x - zeroX
-                let yj = vertices[j].y - zeroY
+            sides { start, end in
+                let xi = start.x - zeroX
+                let yi = start.y - zeroY
+                let xj = end.x - zeroX
+                let yj = end.y - zeroY
 
                 sum = sum + xi * yj - xj * yi
             }
@@ -46,10 +57,7 @@
         @inlinable
         public var perimeter: Point.Plane.Perimeter {
             var sum: Point.Plane.Length = .zero
-            for i in vertices.indices {
-                let j = (i + 1) % vertices.count
-                sum += vertices[i].planar.distance(to: vertices[j].planar)
-            }
+            sides { start, end in sum += start.planar.distance(to: end.planar) }
             return sum
         }
     }
@@ -59,18 +67,16 @@
         @inlinable
         public var centroid: Point? {
             let a = shoelace.underlying
-            guard abs(a) > .ulpOfOne else { return nil }
+            guard a.magnitude > .ulpOfOne else { return nil }
 
             var cx: Point.Component = .zero
             var cy: Point.Component = .zero
 
-            for i in vertices.indices {
-                let j = (i + 1) % vertices.count
-
-                let xi = vertices[i].x.underlying
-                let yi = vertices[i].y.underlying
-                let xj = vertices[j].x.underlying
-                let yj = vertices[j].y.underlying
+            sides { start, end in
+                let xi = start.x.underlying
+                let yi = start.y.underlying
+                let xj = end.x.underlying
+                let yj = end.y.underlying
 
                 let cross = xi * yj - xj * yi
 
@@ -87,7 +93,7 @@
 
         @inlinable
         public var boundingBox: Point.Plane.Rectangle {
-            let first = vertices[0]
+            let first = first
 
             var minX = first.x.underlying
             var maxX = first.x.underlying
@@ -158,21 +164,15 @@
         @inlinable
         public func contains(_ point: Point) -> Bool {
             var inside = false
-            var j = vertices.endIndex - 1
-
-            for i in vertices.indices {
-                let vi = vertices[i]
-                let vj = vertices[j]
-
+            sides { vj, vi in
                 if (vi.y.underlying > point.y.underlying) != (vj.y.underlying > point.y.underlying) {
                     let slope =
                         (vj.x.underlying - vi.x.underlying) / (vj.y.underlying - vi.y.underlying)
                     let xIntersect = vi.x.underlying + slope * (point.y.underlying - vi.y.underlying)
                     if point.x.underlying < xIntersect {
-                        inside.toggle()
+                        inside = !inside
                     }
                 }
-                j = i
             }
 
             return inside
@@ -183,7 +183,8 @@
             let threshold = Point.Plane.Distance(_unchecked: .ulpOfOne * 100)
             for index in vertices.indices {
                 let start = vertices[index].planar
-                let end = vertices[(index + 1) % vertices.count].planar
+                let next = (index + 1) % vertices.count
+                let end = vertices[next].planar
                 if Point.Plane.distance(from: Point.Plane.LineSegment(start: start, end: end), to: point.planar) < threshold {
                     return true
                 }
@@ -232,11 +233,13 @@
                 return [Point.Plane.Triangle(a: remaining[0], b: remaining[1], c: remaining[2])]
             }
 
-            for i in 0..<count {
-                let side = Point.Plane.LineSegment(start: remaining[i], end: remaining[(i + 1) % count])
-                for j in stride(from: i + 2, to: count, by: 1)
-                where (j + 1) % count != i {
-                    let other = Point.Plane.LineSegment(start: remaining[j], end: remaining[(j + 1) % count])
+            for i in remaining.indices {
+                let next = (i + 1) % remaining.count
+                let side = Point.Plane.LineSegment(start: remaining[i], end: remaining[next])
+                for j in remaining.indices where j > i && j != next {
+                    let after = (j + 1) % remaining.count
+                    if after == i { continue }
+                    let other = Point.Plane.LineSegment(start: remaining[j], end: remaining[after])
                     if Point.Plane.intersects(side, other) { return nil }
                 }
             }
@@ -245,7 +248,11 @@
             var triangles: [Point.Plane.Triangle] = []
             triangles.reserveCapacity(count - 2)
 
-            while remaining.count > 3 {
+            while true {
+                if remaining.count == 3 {
+                    triangles.append(Point.Plane.Triangle(a: remaining[0], b: remaining[1], c: remaining[2]))
+                    return triangles
+                }
                 var earFound = false
 
                 for i in remaining.indices {
@@ -281,10 +288,6 @@
 
                 if !earFound { return nil }
             }
-
-            triangles.append(Point.Plane.Triangle(a: remaining[0], b: remaining[1], c: remaining[2]))
-
-            return triangles
         }
     }
 

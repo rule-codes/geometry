@@ -58,9 +58,9 @@
         ) -> [Point<2>] {
             var result: [Point<2>] = []
             result.reserveCapacity(N)
-            let edges = ngon.edges
-            for i in 0..<N {
-                if let point = intersection(segment, edges.segments[i]) {
+            let segments = ngon.edges.segments
+            for i in segments.indices {
+                if let point = intersection(segment, segments[i]) {
                     result.append(point)
                 }
             }

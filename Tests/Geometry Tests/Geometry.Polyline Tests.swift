@@ -75,6 +75,73 @@
         }
 
         @Test
+        func `a polyline of no points or one has no pieces`() {
+            let one = [Plane.Point<2>([1, 2])]
+            for closure in [Plane.Polyline.Closure.open, .closed] {
+                #expect(Plane.Polyline.spline([], closure: closure).isEmpty)
+                #expect(Plane.Polyline.spline(one, closure: closure) == one)
+                #expect(Plane.Polyline.subdivided([], closure: closure, step: 1).isEmpty)
+                #expect(Plane.Polyline.subdivided(one, closure: closure, step: 1) == one)
+            }
+            #expect(Plane.Polyline.normals(of: []).isEmpty)
+            #expect(Plane.Polyline.normals(of: one) == [.zero])
+            #expect(Plane.Polyline.lengths(of: []).isEmpty)
+            #expect(Plane.Polyline.lengths(of: one) == [0])
+            #expect(Plane.Polyline.point(at: 1, along: []) == nil)
+            #expect(Plane.Polyline.point(atShare: 1, along: []) == nil)
+            #expect(Plane.Polyline.point(atShare: 1, along: one) == one[0])
+            #expect(Plane.Polyline.prefix([], length: 1).isEmpty)
+        }
+
+        @Test
+        func `a point along a polyline before its start is the start, and a point twice changes nothing`() {
+            let first = Plane.Point<2>([0, 0])
+            let rest = [first, Plane.Point<2>([4, 0]), Plane.Point<2>([4, 0]), Plane.Point<2>([4, 4])]
+            #expect(Plane.Polyline.point(at: -1, from: first, through: rest) == first)
+            #expect(Plane.Polyline.point(at: 4, from: first, through: rest) == rest[1])
+            #expect(Plane.Polyline.point(at: 6, from: first, through: rest) == Plane.Point<2>([4, 2]))
+            #expect(Plane.Polyline.point(atShare: .nan, from: first, through: rest) == first)
+            #expect(Plane.Polyline.point(atShare: -1, from: first, through: rest) == first)
+            #expect(Plane.Polyline.prefix(rest, length: 6) == [first, rest[1], rest[1], Plane.Point<2>([4, 2])])
+            #expect(Plane.Polyline.prefix(rest, length: 99) == rest)
+        }
+
+        @Test
+        func `subdivided gives each side as many pieces as steps fit in it`() {
+            let points = [Plane.Point<2>([0, 0]), Plane.Point<2>([4, 0]), Plane.Point<2>([4, 1])]
+            let open = Plane.Polyline.subdivided(points, closure: .open, step: 2)
+            #expect(open == [[0, 0], [2, 0], [4, 0], [4, 1]].map(Plane.Point<2>.init))
+            let closed = Plane.Polyline.subdivided(points, closure: .closed, step: 3)
+            #expect(closed == [[0, 0], [4, 0], [4, 1]].map(Plane.Point<2>.init))
+        }
+
+        @Test
+        func `a spline through a square keeps to the points before and after each side`() {
+            let square = [[0, 0], [8, 0], [8, 8], [0, 8]].map(Plane.Point<2>.init)
+            let closed = Plane.Polyline.spline(square, closure: .closed, step: 4)
+            #expect(closed == [[0, 0], [4, -1], [8, 0], [9, 4], [8, 8], [4, 9], [0, 8], [-1, 4]].map(Plane.Point<2>.init))
+            let open = Plane.Polyline.spline(square, closure: .open, step: 4)
+            #expect(open == [[0, 0], [4, -0.5], [8, 0], [9, 4], [8, 8], [4, 8.5], [0, 8]].map(Plane.Point<2>.init))
+            let two = Plane.Polyline.spline(Array(square.prefix(2)), closure: .closed, step: 4)
+            #expect(two == [[0, 0], [4, 0], [8, 0], [4, 0]].map(Plane.Point<2>.init))
+        }
+
+        @Test(arguments: [0, -0.0, 1e-300, Double.nan, -1])
+        func `a step too small for a side stops at 65536 pieces, and one that is no size gives the fewest`(step: Double) {
+            let points = [Plane.Point<2>([0, 0]), Plane.Point<2>([4, 0])]
+            let full = step >= 0 && step.sign == .plus ? 65537 : nil
+            #expect(Plane.Polyline.subdivided(points, closure: .open, step: step).count == full ?? 2)
+            #expect(Plane.Polyline.spline(points, closure: .open, step: step).count == full ?? 3)
+        }
+
+        @Test
+        func `points out of reach of the numbers do not stop a polyline`() {
+            let points = [Plane.Point<2>([0, 0]), Plane.Point<2>([.infinity, 0]), Plane.Point<2>([.nan, 0])]
+            #expect(Plane.Polyline.subdivided(points, closure: .open, step: 1).count == 65538)
+            #expect(Plane.Polyline.spline(points, closure: .open, step: 1).count == 65539)
+        }
+
+        @Test
         func `unit, normal, normals, and lengths compute Euclidean geometry`() {
             let v = Vector<2, Double>(x: 3, y: 4)
             let u = Plane.Polyline.unit(of: v)

@@ -90,10 +90,10 @@
 
         @inlinable
         static func arcPieces(sweep: Scalar, start: Scalar, end: Scalar) -> (count: Int, angle: Scalar)? {
-            guard abs(sweep) > 0 else { return nil }
-            let demand = (abs(sweep) / (Scalar.pi / 2)).rounded(.up)
-            guard start.isFinite, end.isFinite, sweep.isFinite, demand <= Scalar(arcBezierSegmentLimit) else { return nil }
-            let count = Int(demand)
+            guard sweep.magnitude > 0 else { return nil }
+            let demand = (sweep.magnitude / (Scalar.pi / 2)).rounded(.up)
+            guard start.isFinite, end.isFinite, sweep.isFinite, demand <= Scalar(arcBezierSegmentLimit), let count = Int(exactly: demand)
+            else { return nil }
             return (count, sweep / Scalar(count))
         }
 

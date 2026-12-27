@@ -69,7 +69,7 @@
 
         @inlinable
         public var isFullEllipse: Bool {
-            abs(sweep.underlying) >= Angle.Radian.Value<Point.Component>.pi.two.underlying
+            sweep.underlying.magnitude >= Angle.Radian.Value<Point.Component>.pi.two.underlying
         }
     }
 
@@ -195,7 +195,7 @@
             let e = end.underlying
             let sweepVal = sweep.underlying
 
-            let twoPi = Point.Component.pi * 2
+            let twoPi = Point.Component.pi * Point.Component(2)
             let normA = a - (a / twoPi).rounded(.down) * twoPi
             let normS = s - (s / twoPi).rounded(.down) * twoPi
             let normE = e - (e / twoPi).rounded(.down) * twoPi
@@ -230,8 +230,8 @@
             let yTerm: Point.Component = (localY * localY) / bSq
             let ellipseVal: Point.Component = xTerm + yTerm
 
-            let tolerance: Point.Component = Point.Component.ulpOfOne * 1000
-            guard abs(ellipseVal - 1) < tolerance else { return false }
+            let tolerance: Point.Component = Point.Component.ulpOfOne * Point.Component(1000)
+            guard (ellipseVal - Point.Component(1)).magnitude < tolerance else { return false }
 
             let pointAngle = Angle.Radian.Value(_unchecked: Point.Component._atan2(localY / b, localX / a))
             return containsAngle(pointAngle)
@@ -258,8 +258,8 @@
 
             if x1 == x2 && y1 == y2 { return nil }
 
-            var rxVal = abs(rx.underlying)
-            var ryVal = abs(ry.underlying)
+            var rxVal = rx.underlying.magnitude
+            var ryVal = ry.underlying.magnitude
 
             if rxVal == 0 || ryVal == 0 { return nil }
 
@@ -299,7 +299,7 @@
             }
 
             let cxPrime: Point.Component = sqrtVal * rxVal * y1Prime / ryVal
-            let cyPrime: Point.Component = sqrtVal * ryVal * x1Prime / rxVal * (-1)
+            let cyPrime: Point.Component = -(sqrtVal * ryVal * x1Prime / rxVal)
 
             let midX = (x1 + x2) / 2
             let midY = (y1 + y2) / 2
@@ -319,9 +319,9 @@
             var dTheta = Self.angleBetween(ux: vx, uy: vy, vx: wx, vy: wy)
 
             if direction == .negative && dTheta > 0 {
-                dTheta -= Point.Component.pi * 2
+                dTheta -= Point.Component.pi * Point.Component(2)
             } else if direction == .positive && dTheta < 0 {
-                dTheta += Point.Component.pi * 2
+                dTheta += Point.Component.pi * Point.Component(2)
             }
 
             let endAngleVal: Point.Component = startAngleVal + dTheta
@@ -403,7 +403,7 @@
             let sense: Point.Component = minor < 0 ? -1 : 1
             let semiaxes: Ellipse<Geometry<Point.Component, Target>.Point<2>, Point.Component, Point.Component>.Semiaxes
             do {
-                semiaxes = try .init(major: q + r, minor: abs(minor))
+                semiaxes = try .init(major: q + r, minor: minor.magnitude)
             } catch {
                 return nil
             }
@@ -438,21 +438,20 @@
             let sweep = self.sweep.underlying
             guard start.underlying.isFinite, end.underlying.isFinite, sweep.isFinite, sweep != 0
             else { return nil }
-            let demand = (abs(sweep) / (Point.Component.pi / 2)).rounded(.up)
+            let demand = (sweep.magnitude / (Point.Component.pi / 2)).rounded(.up)
             guard demand <= Point.Component(Point.Plane.arcBezierSegmentLimit) else { return nil }
-            return Int(demand)
+            return Int(exactly: demand)
         }
 
         @inlinable
         func steps(tolerance: Point.Component) -> Int? {
             guard let quarters else { return nil }
-            let radius = max(abs(semiaxes.major.value), abs(semiaxes.minor.value))
-            guard radius.isFinite else { return nil }
+            let radius = max(semiaxes.major.value, semiaxes.minor.value)
             guard tolerance < radius else { return quarters }
-            let step = 2 * Point.Component.acos(1 - tolerance / radius)
-            let demand = (abs(sweep.underlying) / step).rounded(.up)
-            guard demand < 65536 else { return 65536 }
-            return max(Int(demand), quarters)
+            let step = Point.Component(2) * Point.Component.acos(Point.Component(1) - tolerance / radius)
+            let demand = (sweep.underlying.magnitude / step).rounded(.up)
+            guard demand < 65536, let steps = Int(exactly: demand) else { return 65536 }
+            return max(steps, quarters)
         }
     }
 
