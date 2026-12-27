@@ -153,7 +153,7 @@
         public init(x: Geometry.X, y: Geometry.Y, z: Geometry.Z) { self.init([x.underlying, y.underlying, z.underlying]) }
     }
 
-    extension Geometry.Point where N == 2, Scalar: Swift::Numeric {
+    extension Geometry.Point where N == 2, Scalar: FloatingPoint {
 
         @inlinable
         public func transformed<Target>(

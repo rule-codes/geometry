@@ -214,7 +214,7 @@
         }
     }
 
-    extension Bezier where Point: Geometry.Planar, Point.Component: Swift::Numeric {
+    extension Bezier where Point: Geometry.Planar, Point.Component: FloatingPoint {
 
         @inlinable
         public func transformed<Target>(
