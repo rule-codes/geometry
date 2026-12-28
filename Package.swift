@@ -70,6 +70,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ellipse", branch: "main"),
         .package(url: "https://github.com/rule-codes/bezier", branch: "main"),
         .package(url: "https://github.com/rule-codes/polygon", branch: "main"),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
     ],
     targets: [
         .target(
@@ -124,6 +125,7 @@ let package = Package(
                 .product(name: "Direction", package: "direction"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Finite", package: "finite"),
+                .product(name: "Random", package: "random", condition: .when(traits: ["Affine"])),
             ],
             path: "Tests/Geometry Tests"
         ),

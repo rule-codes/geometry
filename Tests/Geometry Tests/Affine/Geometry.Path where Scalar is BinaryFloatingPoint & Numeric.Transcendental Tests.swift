@@ -2,23 +2,12 @@
     import Direction
     @testable import Geometry
     import Numeric
+    import Random
     import Scale
     import Testing
 
     private typealias Geo = Geometry<Double, Void>
     private typealias Narrow = Geometry<Float, Void>
-
-    private struct Seeded: RandomNumberGenerator {
-        var state: UInt64
-
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var mixed = state
-            mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
-            return mixed ^ (mixed >> 31)
-        }
-    }
 
     private let fine = Geo.Length.quantized(1e-3)
 
@@ -52,7 +41,7 @@
 
     private func close(_ one: Double, _ two: Double, within: Double = 1e-8) -> Bool { abs(one - two) <= within }
 
-    private func scribble(_ count: Int, using source: inout Seeded) -> Geo.Path {
+    private func scribble(_ count: Int, using source: inout Random.Splitmix64) -> Geo.Path {
         path((0..<count).map { _ in (Double.random(in: 0...10, using: &source), Double.random(in: 0...10, using: &source)) })
     }
 
@@ -61,7 +50,7 @@
 
         @Test(arguments: 0..<60 as Range<UInt64>, [Direction.Winding.Rule.nonzero, .evenodd])
         func `The areas of random regions obey the laws of sets`(seed: UInt64, rule: Direction.Winding.Rule) throws {
-            var source = Seeded(state: seed)
+            var source = Random.Splitmix64(seed: seed)
             let one = scribble(3 + Int(seed % 9), using: &source)
             let two = scribble(3 + Int(seed % 7), using: &source)
             let union = try one.union(two, rule: rule, tolerance: fine)
@@ -89,7 +78,7 @@
 
         @Test(arguments: 0..<30 as Range<UInt64>)
         func `Loops meet at corners only, turn at each, and start at the lowest`(seed: UInt64) throws {
-            var source = Seeded(state: seed)
+            var source = Random.Splitmix64(seed: seed)
             func points(_ count: Int) -> [Narrow.Point<2>] {
                 (0..<count).map { _ in .init([.random(in: 0...1, using: &source), .random(in: 0...1, using: &source)]) }
             }
@@ -322,7 +311,7 @@
 
         @Test(arguments: 0..<60 as Range<UInt64>)
         func `A convex region alone and beside another moves the same way`(seed: UInt64) throws {
-            var source = Seeded(state: seed)
+            var source = Random.Splitmix64(seed: seed)
             let count = 3 + Int(seed % 8)
             let angles = (0..<count).map { (Double($0) + .random(in: 0...0.7, using: &source)) * 2 * .pi / Double(count) }
             let ring = angles.map { (3 * Double.cos($0), 2 * Double.sin($0)) }
@@ -384,7 +373,7 @@
 
         @Test(arguments: 0..<12 as Range<UInt64>)
         func `A round inset keeps the points farther than the distance from the outline`(seed: UInt64) throws {
-            var source = Seeded(state: seed)
+            var source = Random.Splitmix64(seed: seed)
             let region = scribble(7, using: &source)
             let outline = try region.simplified(rule: .nonzero, tolerance: fine)
             let inner = try region.inset(by: .quantized(0.4), join: .round, rule: .nonzero, tolerance: fine)
