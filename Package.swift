@@ -124,7 +124,8 @@ let package = Package(
                 .product(name: "Matrix", package: "matrix"),
                 .product(name: "Direction", package: "direction"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Finite", package: "finite"),
+                .product(name: "Angle", package: "angle"),
+                .product(name: "Rotation", package: "rotation"),
                 .product(name: "Random", package: "random", condition: .when(traits: ["Affine"])),
             ],
             path: "Tests/Geometry Tests"
