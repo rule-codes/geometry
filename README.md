@@ -4,13 +4,17 @@ Use this package when you compute with shapes in a coordinate space: points, lin
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/geometry", branch: "main")`
 - `.product(name: "Geometry", package: "geometry")`
 - `.product(name: "Geometry Boundary", package: "geometry")`, which needs `traits: ["Boundary"]` on the `.package` line
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -72,6 +76,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Geometry.Path.Segment` (enum)
 - `Geometry.Path.Stroke` (struct)
 - `Geometry.Path.Stroke.Cap` (enum)
+- `Geometry.Path.Stroke.Cut` (enum)
 - `Geometry.Path.Stroke.Join` (enum)
 - `Geometry.Path.Subpath` (struct)
 - `Geometry.Pentagon` (typealias)
