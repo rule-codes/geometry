@@ -28,13 +28,6 @@
     "writer": 9853
   },
   {
-    "place": "Sources/Geometry/Geometry.Size.swift zip index",
-    "digest": "d88a1c5e1347cd21-b4af97bf5ed45ffa",
-    "claim": "safe",
-    "reason": "The loop on this line takes i from result.indices. result and other are both the property dimensions of a Size<N>, an InlineArray<N, Scalar>, so both have the positions 0 to N - 1.",
-    "writer": 9853
-  },
-  {
     "place": "Sources/Geometry/Geometry.Size.swift - arithmetic",
     "digest": "8f71ebc7651ab53e-b4af97bf5ed45ffa",
     "claim": "precondition",
@@ -88,13 +81,6 @@
     "digest": "ed2f961a7d758fbf-200a9dfcbcfb117d",
     "claim": "safe",
     "reason": "close makes places from the end of the ring before it to nodes.endIndex. Nothing takes a corner out of nodes afterwards: add appends, and merge puts one corner in the place of another.",
-    "writer": 9905
-  },
-  {
-    "place": "Sources/Geometry/Affine/Arrangement.swift count index",
-    "digest": "e7993b55c98504cc-8a71fc55598ff015",
-    "claim": "safe",
-    "reason": "The condition before it on this line asks rounded.indices for place, and rounded does not change in between.",
     "writer": 9905
   },
   {
@@ -238,13 +224,6 @@
     "writer": 9905
   },
   {
-    "place": "Sources/Geometry/Affine/Geometry.Radial.swift vertices range",
-    "digest": "facfe8099479768a-3c63639bdd3a2f09",
-    "claim": "safe",
-    "reason": "total is Int(clamping: count) of a Cardinal, a number that is not negative. A count past the largest integer gives the largest integer.",
-    "writer": 9905
-  },
-  {
     "place": "Sources/Geometry/Affine/Geometry.Star.swift vertices range",
     "digest": "8de731c157b5abf0-6857fd50138e0705",
     "claim": "safe",
@@ -298,13 +277,6 @@
     "digest": "c4744388c90ea100-d52e8a482d5d005c",
     "claim": "safe",
     "reason": "The loop takes index from points.indices, so it lies from 0 to count - 1, and the place from count to 2 * count - 1. ribbon is made above with 2 * count entries, and nothing changes that number.",
-    "writer": 10005
-  },
-  {
-    "place": "Sources/Geometry/Affine/Polygon where Point is Geometry.Planar.swift triangulate index",
-    "digest": "970b5b84c49571cb-d70271750917db1a",
-    "claim": "safe",
-    "reason": "The loop takes i from remaining.indices, and nothing changes remaining before this line. The loop ends right after it, so no position is used once a corner has gone.",
     "writer": 10005
   },
   {
