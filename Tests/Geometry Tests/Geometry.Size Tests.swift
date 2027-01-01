@@ -1,6 +1,7 @@
 import Foundation
 import Geometry
 import Scale
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Geometry.Size Tests` {}
@@ -75,7 +76,7 @@ extension `Geometry.Size Tests` {
 
 extension `Geometry.Size Tests` {
     @Suite struct `Legacy signed size limits` {
-        @Test(.timeLimit(.minutes(1))) func `the negative of a size goes to the largest scalar and no further`() async {
+        @Test(.hang) func `the negative of a size goes to the largest scalar and no further`() async {
             #expect((-Geometry<Int, Void>.Size<2>([.max, -.max])).dimensions[0] == -.max)
             await #expect(processExitsWith: .failure) { _ = -Geometry<Int, Void>.Size<2>([.min, 0]) }
         }

@@ -71,6 +71,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/bezier", branch: "main"),
         .package(url: "https://github.com/rule-codes/polygon", branch: "main"),
         .package(url: "https://github.com/rule-codes/random", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -127,6 +128,7 @@ let package = Package(
                 .product(name: "Angle", package: "angle"),
                 .product(name: "Rotation", package: "rotation"),
                 .product(name: "Random", package: "random", condition: .when(traits: ["Affine"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Geometry Tests"
         ),
