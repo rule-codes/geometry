@@ -4,6 +4,7 @@
     import Scale
     import Quantizer
     @testable import Geometry
+    import Geometry_Test_Support
     import Affine
     import Space
     import Linear
@@ -661,6 +662,17 @@
                 let inverted = scale.inverted
                 #expect(inverted.x == 0.5)
                 #expect(inverted.y == 0.25)
+            }
+        }
+    }
+
+    extension `Geometry Tests` {
+        @Suite
+        struct Laws {
+            @Test
+            func `a point is rebuilt from its coordinates and its planar value`() {
+                let point = Geometry<Double, Void>.Point<2>([3, 4])
+                #expect(Geometry<Double, Void>.Laws.coordinates(point))
             }
         }
     }

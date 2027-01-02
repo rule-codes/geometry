@@ -14,6 +14,10 @@ let package = Package(
     products: [
         .library(name: "Geometry", targets: ["Geometry"]),
         .library(name: "Geometry Boundary", targets: ["Geometry Boundary"]),
+        .library(
+            name: "Geometry Test Support",
+            targets: ["Geometry Test Support"]
+        ),
     ],
     traits: [
         .trait(name: "Boundary", description: "Boundary integration", enabledTraits: ["Affine"]),
@@ -109,9 +113,17 @@ let package = Package(
             ],
             path: "Sources/Geometry"
         ),
+        .target(
+            name: "Geometry Test Support",
+            dependencies: [
+                .target(name: "Geometry")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Geometry Tests",
             dependencies: [
+                .target(name: "Geometry Test Support"),
                 .target(name: "Geometry"),
                 .product(name: "Affine", package: "affine"),
                 .product(name: "Space", package: "space"),
