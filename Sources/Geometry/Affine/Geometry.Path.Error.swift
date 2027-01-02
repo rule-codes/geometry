@@ -2,7 +2,7 @@
     extension Geometry.Path {
 
         // UNFROZEN: errors gain cases as path operations grow.
-        public enum Error: Swift::Error, Sendable, Hashable {
+        public enum Error: Swift::Error, Hashable {
 
             case tolerance
 

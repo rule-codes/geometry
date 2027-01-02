@@ -1,7 +1,7 @@
 #if Affine
     extension Geometry.Path.Stroke {
 
-        @frozen public enum Cut: Sendable, Hashable, CaseIterable {
+        @frozen public enum Cut: Hashable, CaseIterable {
 
             case bevel
 
